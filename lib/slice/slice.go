@@ -1,0 +1,71 @@
+package slice
+
+func Slice[T any](slice ...T) []T {
+	return slice
+}
+
+func Has[T comparable](slice []T, item T) bool {
+	for _, s := range slice {
+		if s == item {
+			return true
+		}
+	}
+	return false
+}
+
+func AssertEqual[T comparable](slice1, slice2 []T) bool {
+	if len(slice1) != len(slice2) {
+		return false
+	}
+	for i, item := range slice1 {
+		if item != slice2[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func Map[I, O any](slice []I, fn func(I) O) []O {
+	result := make([]O, 0, len(slice))
+	for _, item := range slice {
+		result = append(result, fn(item))
+	}
+	return result
+}
+
+func RemoveDuplicates[T comparable](slice []T) []T {
+	keys := make(map[T]bool)
+	list := []T{}
+	for _, entry := range slice {
+		if _, value := keys[entry]; !value {
+			keys[entry] = true
+			list = append(list, entry)
+		}
+	}
+	return list
+}
+
+func HasDuplicate[T comparable](slice []T) bool {
+	keys := make(map[T]bool)
+	for _, entry := range slice {
+		if _, value := keys[entry]; value {
+			return true
+		}
+		keys[entry] = true
+	}
+	return false
+}
+
+func Intersect[T comparable](slice1 []T, slice2 []T) []T {
+	m := make(map[T]bool)
+	for _, item := range slice2 {
+		m[item] = true
+	}
+	list := []T{}
+	for _, item := range slice1 {
+		if _, value := m[item]; value {
+			list = append(list, item)
+		}
+	}
+	return list
+}
