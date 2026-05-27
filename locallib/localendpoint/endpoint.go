@@ -1,7 +1,6 @@
-package endpoint
+package localendpoint
 
 import (
-	"context"
 	"net/http"
 )
 
@@ -12,14 +11,11 @@ type Endpoint struct {
 	Handler http.Handler
 }
 
-func Endpoints(endpoints ...Endpoint) []Endpoint {
+func Endpoints(endpoints ...Config) []Config {
 	return endpoints
 }
 
-func NewEndpoint[TRequest, TResponse any](
-	config Config,
-	fn func(ctx context.Context, request TRequest) (response TResponse, err error),
-) Endpoint {
+func NewEndpoint[TRequest, TResponse any](config HandlerConfig[TRequest, TResponse]) Endpoint {
 	var handler http.Handler
 
 	err := config.Validate()
@@ -31,10 +27,12 @@ func NewEndpoint[TRequest, TResponse any](
 	case JSON:
 		fallthrough
 	default:
-		handler = JSONHandler(config, fn)
+		handler = JSONHandler(config.Handler)
 	}
 
 	handler = methodHandler(config.Method, handler)
+
+	handler = txRunnerMiddleware(config.txRunner, handler)
 
 	return Endpoint{
 		Path:    config.Path,

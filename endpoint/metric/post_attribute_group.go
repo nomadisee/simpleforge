@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/metric/cmd"
-	"simpleforge/libz/endpoint"
-	"simpleforge/libz/slicez"
+	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
 )
@@ -15,34 +15,32 @@ type CreateAttributeGroupCommand interface {
 }
 
 type PostAttributeRequest struct {
-	Name string
+	Name string `json:"name"`
 }
 
 type PostAttributeGroupRequest struct {
-	Name       string
-	Attributes []PostAttributeRequest
+	Name       string                 `json:"name"`
+	Attributes []PostAttributeRequest `json:"attributes"`
 }
 
 type PostAttributeResponse struct {
-	GroupId uuid.UUID
-	Name    string
+	Id   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
 }
 type PostAttributeGroupResponse struct {
-	GroupId    uuid.UUID
-	Name       string
-	Attributes []PostAttributeResponse
+	Id         uuid.UUID               `json:"id"`
+	Name       string                  `json:"name"`
+	Attributes []PostAttributeResponse `json:"attributes"`
 }
 
-func NewPostAttributeGroup(createAttributeGroupCommand CreateAttributeGroupCommand) endpoint.Endpoint {
-	return endpoint.NewEndpoint(
-		endpoint.Config{
-			Path:   endpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute_group", endpoint.Tenant)),
-			Method: endpoint.POST,
-		},
-		func(ctx context.Context, request PostAttributeGroupRequest) (PostAttributeGroupResponse, error) {
+func NewPostAttributeGroup(createAttributeGroupCommand CreateAttributeGroupCommand) localendpoint.Config {
+	return localendpoint.HandlerConfig[PostAttributeGroupRequest, PostAttributeGroupResponse]{
+		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute_group", localendpoint.Tenant)),
+		Method: localendpoint.POST,
+		Handler: func(ctx context.Context, request PostAttributeGroupRequest) (PostAttributeGroupResponse, error) {
 			input := cmd.CreateAttributeGroupInput{
 				Name: request.Name,
-				Attributes: slicez.Map(request.Attributes, func(attribute PostAttributeRequest) cmd.CreateAttributeInput {
+				Attributes: localslice.Map(request.Attributes, func(attribute PostAttributeRequest) cmd.CreateAttributeInput {
 					return cmd.CreateAttributeInput{
 						Name: attribute.Name,
 					}
@@ -55,18 +53,18 @@ func NewPostAttributeGroup(createAttributeGroupCommand CreateAttributeGroupComma
 			}
 
 			return PostAttributeGroupResponse{
-				GroupId: response.GroupId,
-				Name:    response.Name,
-				Attributes: slicez.Map(
+				Id:   response.GroupId,
+				Name: response.Name,
+				Attributes: localslice.Map(
 					response.Attributes,
 					func(attribute cmd.CreateAttributeOutput) PostAttributeResponse {
 						return PostAttributeResponse{
-							GroupId: attribute.AttributeId,
-							Name:    attribute.Name,
+							Id:   attribute.AttributeId,
+							Name: attribute.Name,
 						}
 					},
 				),
 			}, nil
 		},
-	)
+	}
 }

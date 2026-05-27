@@ -3,7 +3,7 @@ package db
 import (
 	"context"
 	"simpleforge/domain/metric"
-	"simpleforge/libz/dbz"
+	"simpleforge/locallib/localdb"
 
 	"github.com/google/uuid"
 )
@@ -14,10 +14,10 @@ type GroupModel struct {
 }
 
 type GroupDb struct {
-	Db *dbz.DB
+	Db *localdb.DB
 }
 
-func NewGroupDb(db *dbz.DB) GroupDb {
+func NewGroupDb(db *localdb.DB) GroupDb {
 	return GroupDb{Db: db}
 }
 
@@ -29,7 +29,7 @@ func (d GroupDb) InsertGroup(ctx context.Context, group metric.Group) (uuid.UUID
 
 	model := d.GroupToModel(group)
 
-	id, err := dbz.QueryOne(ctx, d.Db, query, dbz.OneScanner[uuid.UUID], model.Name)
+	id, err := localdb.QueryOne(ctx, d.Db, query, localdb.OneScanner[uuid.UUID], model.Name)
 	if err != nil {
 		return uuid.UUID{}, err
 	}

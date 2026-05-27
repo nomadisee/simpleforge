@@ -4,7 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
-	"simpleforge/libz/slicez"
+	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
 )
@@ -44,7 +44,7 @@ func NewCreateAttributeGroupCmd(groupRepo GroupRepo) GroupCmd {
 }
 
 func (c GroupCmd) Execute(ctx context.Context, input CreateAttributeGroupInput) (CreateAttributeGroupOutput, error) {
-	group, err := metric.NewGroup(generic.Name(input.Name), slicez.Map(input.Attributes, func(a CreateAttributeInput) generic.Name {
+	group, err := metric.NewGroup(generic.Name(input.Name), localslice.Map(input.Attributes, func(a CreateAttributeInput) generic.Name {
 		return generic.Name(a.Name)
 	}))
 	if err != nil {
@@ -59,7 +59,7 @@ func (c GroupCmd) Execute(ctx context.Context, input CreateAttributeGroupInput) 
 	return CreateAttributeGroupOutput{
 		GroupId: group.Id().UUID(),
 		Name:    group.Name().String(),
-		Attributes: slicez.Map(
+		Attributes: localslice.Map(
 			group.Attributes(),
 			func(attribute metric.Attribute) CreateAttributeOutput {
 				return CreateAttributeOutput{

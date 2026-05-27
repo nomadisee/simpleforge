@@ -14,7 +14,7 @@ import (
 	"simpleforge/endpoint/metric"
 	"simpleforge/gateway/cache"
 	"simpleforge/gateway/db"
-	"simpleforge/libz/dbz"
+	"simpleforge/locallib/localdb"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -42,7 +42,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	database := dbz.NewDb(pool)
+	database := localdb.NewDb(pool)
 
 	redisClient := redis.NewClient(
 		&redis.Options{
@@ -73,21 +73,22 @@ func main() {
 	cacheHealthQuery := query.NewCacheHealthQuery(cacheHealthRepo)
 
 	// ENDPOINT
-	endpoints := health.Endpoints(
+	endpointsConfigs := health.Endpoints(
 		dbHealthQuery,
 		cacheHealthQuery,
 	)
 
-	endpoints = append(
-		endpoints,
+	endpointsConfigs = append(
+		endpointsConfigs,
 		metric.Endpoints(
 			createAttributeGroupCmd,
 		)...,
 	)
 
-	if len(endpoints) > 0 {
-		for _, ep := range endpoints {
-			http.Handle(ep.Path.String(), ep.Handler)
+	if len(endpointsConfigs) > 0 {
+		for _, config := range endpointsConfigs {
+			endpoint := config.Build(database.RunTx)
+			http.Handle(endpoint.Path.String(), endpoint.Handler)
 		}
 	}
 

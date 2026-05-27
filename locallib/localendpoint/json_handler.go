@@ -1,16 +1,16 @@
-package endpoint
+package localendpoint
 
 import (
 	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
+	"simpleforge/locallib/localctx"
 
 	kithttp "github.com/go-kit/kit/transport/http"
 )
 
 func JSONHandler[TRequest any, TResponse any](
-	config Config,
 	specificEndpoint func(ctx context.Context, request TRequest) (response TResponse, err error),
 ) http.Handler {
 	genericEndpoint := func(ctx context.Context, request any) (any, error) {
@@ -26,8 +26,6 @@ func JSONHandler[TRequest any, TResponse any](
 
 		return response, err
 	}
-
-	genericEndpoint = WithContextMiddleware(config, genericEndpoint)
 
 	return kithttp.NewServer(
 		genericEndpoint,
@@ -47,5 +45,13 @@ func JSONHandler[TRequest any, TResponse any](
 			w.Header().Set("Content-Type", "application/json")
 			return json.NewEncoder(w).Encode(response)
 		},
+
+		kithttp.ServerBefore(func(ctx context.Context, r *http.Request) context.Context {
+			if tenant := r.PathValue(Tenant); tenant != "" {
+				ctx = context.WithValue(ctx, localctx.TenantCtxKey{}, tenant)
+			}
+
+			return ctx
+		}),
 	)
 }

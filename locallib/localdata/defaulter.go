@@ -1,4 +1,4 @@
-package data
+package localdata
 
 type Defaulter interface {
 	Default()

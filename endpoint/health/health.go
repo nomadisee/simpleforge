@@ -2,24 +2,22 @@ package health
 
 import (
 	"context"
-	"simpleforge/libz/endpoint"
+	"simpleforge/locallib/localendpoint"
 )
 
 type ServiceResponse struct {
 	Status string `json:"status"`
 }
 
-func NewGetServiceHealth() endpoint.Endpoint {
-	return endpoint.NewEndpoint(
-		endpoint.Config{
-			Path:   "/health",
-			Method: endpoint.GET,
-			Codec:  endpoint.JSON,
-		},
-		func(ctx context.Context, request any) (ServiceResponse, error) {
+func NewGetServiceHealth() localendpoint.Config {
+	return localendpoint.HandlerConfig[any, ServiceResponse]{
+		Path:   "/health",
+		Method: localendpoint.GET,
+		Codec:  localendpoint.JSON,
+		Handler: func(ctx context.Context, request any) (ServiceResponse, error) {
 			return ServiceResponse{
 				Status: "ok",
 			}, nil
 		},
-	)
+	}
 }

@@ -1,8 +1,8 @@
-package endpoint
+package localendpoint
 
 import (
 	"errors"
-	"simpleforge/libz/slicez"
+	"simpleforge/locallib/localslice"
 )
 
 type Codec int
@@ -23,7 +23,7 @@ func (c *Codec) Default() {
 }
 
 func (c *Codec) Validate() error {
-	if !slicez.Has(codecs, *c) {
+	if !localslice.Has(codecs, *c) {
 		return errors.New("codec is not supported")
 	}
 

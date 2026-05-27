@@ -1,11 +1,11 @@
 package metric
 
 import (
-	"simpleforge/libz/endpoint"
+	"simpleforge/locallib/localendpoint"
 )
 
-func Endpoints(createAttributeGroupCommand CreateAttributeGroupCommand) []endpoint.Endpoint {
-	return endpoint.Endpoints(
+func Endpoints(createAttributeGroupCommand CreateAttributeGroupCommand) []localendpoint.Config {
+	return localendpoint.Endpoints(
 		NewPostAttributeGroup(createAttributeGroupCommand),
 	)
 }

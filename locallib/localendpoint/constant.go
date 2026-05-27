@@ -1,4 +1,4 @@
-package endpoint
+package localendpoint
 
 const (
 	Tenant = "tenant"

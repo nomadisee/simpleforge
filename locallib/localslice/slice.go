@@ -1,4 +1,4 @@
-package slicez
+package localslice
 
 func Slice[T any](slice ...T) []T {
 	return slice

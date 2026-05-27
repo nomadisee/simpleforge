@@ -1,11 +1,11 @@
 package health
 
 import (
-	"simpleforge/libz/endpoint"
+	"simpleforge/locallib/localendpoint"
 )
 
-func Endpoints(dbHealthRepo DbHealthQuery, cacheHealthQuery CacheHealthQuery) []endpoint.Endpoint {
-	return endpoint.Endpoints(
+func Endpoints(dbHealthRepo DbHealthQuery, cacheHealthQuery CacheHealthQuery) []localendpoint.Config {
+	return localendpoint.Endpoints(
 		NewGetServiceHealth(),
 		NewGetDbHealth(dbHealthRepo),
 		NewGetCacheHealth(cacheHealthQuery),

@@ -1,4 +1,4 @@
-package endpoint
+package localendpoint
 
 import "errors"
 
