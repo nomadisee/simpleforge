@@ -2,20 +2,19 @@ package db
 
 import (
 	"context"
-
-	"github.com/jackc/pgx"
+	"simpleforge/libz/dbz"
 )
 
 type HealthDb struct {
-	conn *pgx.Conn
+	db *dbz.DB
 }
 
-func NewHealthDb(db *pgx.Conn) HealthDb {
-	return HealthDb{conn: db}
+func NewHealthDb(db *dbz.DB) HealthDb {
+	return HealthDb{db: db}
 }
 
-func (db *HealthDb) GetHealth(ctx context.Context) error {
-	err := db.conn.Ping(ctx)
+func (d *HealthDb) GetHealth(ctx context.Context) error {
+	err := d.db.Ping(ctx)
 	if err != nil {
 		return err
 	}

@@ -4,8 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"simpleforge/lib/localctx"
+	"simpleforge/domain/client"
 
+	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -26,7 +27,7 @@ func (r *Redis[T]) ZAdd(ctx context.Context, members ...redis.Z) *redis.IntCmd {
 }
 
 func (r *Redis[T]) GetAllOrdered(ctx context.Context) ([]T, error) {
-	clientId, _ := localctx.GetClientId(ctx)
+	clientId := client.ClientId(uuid.New()) //localctx.GetClientId(ctx)
 	prefix := fmt.Sprintf("client:%s:key:%s", clientId, r.key)
 
 	ids, err := r.cache.ZRangeArgs(ctx, redis.ZRangeArgs{Key: fmt.Sprintf("%s:score", prefix), Start: 0, Stop: -1}).Result()

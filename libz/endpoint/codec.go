@@ -2,7 +2,7 @@ package endpoint
 
 import (
 	"errors"
-	"simpleforge/lib/slice"
+	"simpleforge/libz/slicez"
 )
 
 type Codec int
@@ -23,7 +23,7 @@ func (c *Codec) Default() {
 }
 
 func (c *Codec) Validate() error {
-	if !slice.Has(codecs, *c) {
+	if !slicez.Has(codecs, *c) {
 		return errors.New("codec is not supported")
 	}
 

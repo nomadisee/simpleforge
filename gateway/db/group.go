@@ -3,9 +3,9 @@ package db
 import (
 	"context"
 	"simpleforge/domain/metric"
+	"simpleforge/libz/dbz"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx"
 )
 
 type GroupModel struct {
@@ -14,31 +14,22 @@ type GroupModel struct {
 }
 
 type GroupDb struct {
-	conn *pgx.Conn
+	Db *dbz.DB
 }
 
-func NewGroupDb(db *pgx.Conn) GroupDb {
-	return GroupDb{conn: db}
+func NewGroupDb(db *dbz.DB) GroupDb {
+	return GroupDb{Db: db}
 }
 
-func (db *GroupDb) InsertGroup(ctx context.Context, group metric.Group) (uuid.UUID, error) {
+func (d GroupDb) InsertGroup(ctx context.Context, group metric.Group) (uuid.UUID, error) {
 	query := `
-	INSERT INTO metric_group (id, name) VALUES
-	($1, $2)
+	INSERT INTO {{metric_group}} (name) VALUES
+	($1)
 	RETURNING id`
 
-	var id uuid.UUID
-	model := db.GroupToModel(group)
+	model := d.GroupToModel(group)
 
-	err := db.conn.QueryRow(
-		query,
-		`
-		INSERT INTO metric_group (name)
-		VALUES ($1)
-		RETURNING id
-		`,
-		model.Name,
-	).Scan(&id)
+	id, err := dbz.QueryOne(ctx, d.Db, query, dbz.OneScanner[uuid.UUID], model.Name)
 	if err != nil {
 		return uuid.UUID{}, err
 	}

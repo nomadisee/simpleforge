@@ -3,13 +3,13 @@ package player
 import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
-	"simpleforge/lib/slice"
+	"simpleforge/libz/slicez"
 	"testing"
 )
 
 func TestIsGTEByMetric(t *testing.T) {
 	rankAttributeName := generic.Name("rank")
-	ranks := slice.Map(
+	ranks := slicez.Map(
 		[]string{"diamond", "platinum", "gold", "silver", "bronze"},
 		func(rank string) generic.Name {
 			return generic.Name(rank)
@@ -17,7 +17,7 @@ func TestIsGTEByMetric(t *testing.T) {
 	)
 
 	locationsAttributeName := generic.Name("location")
-	locations := slice.Map(
+	locations := slicez.Map(
 		[]string{"US", "EU", "ASIA"},
 		func(rank string) generic.Name {
 			return generic.Name(rank)

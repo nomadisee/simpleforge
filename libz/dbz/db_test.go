@@ -1,4 +1,4 @@
-package db
+package dbz
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 
 	"simpleforge/domain/client"
 	"simpleforge/domain/generic"
-	"simpleforge/lib/localctx"
+	"simpleforge/libz/localctx"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"

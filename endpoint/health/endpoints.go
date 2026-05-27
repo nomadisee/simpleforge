@@ -1,7 +1,7 @@
 package health
 
 import (
-	"simpleforge/lib/endpoint"
+	"simpleforge/libz/endpoint"
 )
 
 func Endpoints(dbHealthRepo DbHealthQuery, cacheHealthQuery CacheHealthQuery) []endpoint.Endpoint {

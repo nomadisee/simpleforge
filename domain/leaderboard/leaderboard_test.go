@@ -12,14 +12,14 @@ func TestNewBoard(t *testing.T) {
 	tests := []struct {
 		name            string
 		boardName       string
-		stat            generic.Name
+		metric          generic.Name
 		whereAttributes map[generic.Name]string
 		wantErr         bool
 	}{
 		{
 			name:      "valid board",
 			boardName: "Top Players",
-			stat:      validStat,
+			metric:    validStat,
 			whereAttributes: map[generic.Name]string{
 				"rank": "platinum",
 			},
@@ -28,7 +28,7 @@ func TestNewBoard(t *testing.T) {
 		{
 			name:      "empty where attribute value",
 			boardName: "Top Players",
-			stat:      validStat,
+			metric:    validStat,
 			whereAttributes: map[generic.Name]string{
 				"rank": "   ",
 			},
@@ -37,7 +37,7 @@ func TestNewBoard(t *testing.T) {
 		{
 			name:      "empty where attribute name",
 			boardName: "Top Players",
-			stat:      validStat,
+			metric:    validStat,
 			whereAttributes: map[generic.Name]string{
 				"   ": " platinum ",
 			},
@@ -46,14 +46,14 @@ func TestNewBoard(t *testing.T) {
 		{
 			name:            "empty name",
 			boardName:       "   ",
-			stat:            validStat,
+			metric:          validStat,
 			whereAttributes: map[generic.Name]string{},
 			wantErr:         true,
 		},
 		{
-			name:            "empty stat",
+			name:            "empty metric",
 			boardName:       "Board",
-			stat:            generic.Name(""),
+			metric:          generic.Name(""),
 			whereAttributes: map[generic.Name]string{},
 			wantErr:         true,
 		},
@@ -63,7 +63,7 @@ func TestNewBoard(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			_, err := NewBoard(
 				tt.boardName,
-				tt.stat,
+				tt.metric,
 				query.NewDescOrder(),
 				tt.whereAttributes,
 				nil,

@@ -3,7 +3,7 @@ package metric
 import (
 	"errors"
 	"simpleforge/domain/generic"
-	"simpleforge/lib/slice"
+	"simpleforge/libz/slicez"
 	"strings"
 
 	"github.com/google/uuid"
@@ -30,7 +30,7 @@ func NewGroup(name generic.Name, attributeNames []generic.Name) (Group, error) {
 		return Group{}, errors.New("group cannot be empty")
 	}
 
-	if slice.HasDuplicate(attributeNames) {
+	if slicez.HasDuplicate(attributeNames) {
 		return Group{}, errors.New("group cannot contain duplicates")
 	}
 
@@ -53,7 +53,7 @@ func NewGroup(name generic.Name, attributeNames []generic.Name) (Group, error) {
 
 func (g *Group) AddAttribute(attribute Attribute) {
 	appended := append(g.attributes, attribute)
-	if !slice.HasDuplicate(appended) {
+	if !slicez.HasDuplicate(appended) {
 		g.attributes = appended
 	}
 }
@@ -72,11 +72,11 @@ func (g *Group) Name() generic.Name {
 }
 
 func (g *Group) Has(value Attribute) bool {
-	return slice.Has(g.attributes, value)
+	return slicez.Has(g.attributes, value)
 }
 
 func (g *Group) HasByName(name generic.Name) bool {
-	return slice.Has(slice.Map(g.attributes, func(a Attribute) generic.Name { return a.Name() }), name)
+	return slicez.Has(slicez.Map(g.attributes, func(a Attribute) generic.Name { return a.Name() }), name)
 }
 
 func (g *Group) Attributes() []Attribute {
@@ -131,7 +131,7 @@ func (g *Group) Dto() GroupDto {
 	dto := GroupDto{
 		Id:         g.id.UUID(),
 		Name:       g.name.String(),
-		Attributes: slice.Map(g.attributes, func(a Attribute) AttributeDto { return a.dto() }),
+		Attributes: slicez.Map(g.attributes, func(a Attribute) AttributeDto { return a.dto() }),
 	}
 
 	for _, attribute := range dto.Attributes {

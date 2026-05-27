@@ -3,7 +3,7 @@ package endpoint
 import (
 	"errors"
 	"net/http"
-	"simpleforge/lib/slice"
+	"simpleforge/libz/slicez"
 )
 
 type Method string
@@ -22,7 +22,7 @@ func (m Method) Validate() error {
 		return errors.New("method cannot be empty")
 	}
 
-	if !slice.Has(methods, m) {
+	if !slicez.Has(methods, m) {
 		return errors.New("method is not supported")
 	}
 

@@ -1,6 +1,6 @@
 package endpoint
 
-import "simpleforge/lib/data"
+import "simpleforge/libz/data"
 
 type Config struct {
 	Path   Path

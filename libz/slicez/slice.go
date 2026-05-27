@@ -1,4 +1,4 @@
-package slice
+package slicez
 
 func Slice[T any](slice ...T) []T {
 	return slice
@@ -23,6 +23,16 @@ func AssertEqual[T comparable](slice1, slice2 []T) bool {
 		}
 	}
 	return true
+}
+
+func Filter[T any](slice []T, fn func(T) bool) []T {
+	result := make([]T, 0, len(slice))
+	for _, item := range slice {
+		if fn(item) {
+			result = append(result, item)
+		}
+	}
+	return result
 }
 
 func Map[I, O any](slice []I, fn func(I) O) []O {

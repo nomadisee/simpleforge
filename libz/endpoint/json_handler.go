@@ -10,6 +10,7 @@ import (
 )
 
 func JSONHandler[TRequest any, TResponse any](
+	config Config,
 	specificEndpoint func(ctx context.Context, request TRequest) (response TResponse, err error),
 ) http.Handler {
 	genericEndpoint := func(ctx context.Context, request any) (any, error) {
@@ -25,6 +26,8 @@ func JSONHandler[TRequest any, TResponse any](
 
 		return response, err
 	}
+
+	genericEndpoint = WithContextMiddleware(config, genericEndpoint)
 
 	return kithttp.NewServer(
 		genericEndpoint,

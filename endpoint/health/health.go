@@ -2,7 +2,7 @@ package health
 
 import (
 	"context"
-	"simpleforge/lib/endpoint"
+	"simpleforge/libz/endpoint"
 )
 
 type ServiceResponse struct {

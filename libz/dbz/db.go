@@ -1,9 +1,10 @@
-package db
+package dbz
 
 import (
 	"context"
 	"errors"
 	"regexp"
+	"simpleforge/libz/localctx"
 	"strings"
 	"sync"
 
@@ -22,7 +23,6 @@ var (
 
 var tenantTableTokenRE = regexp.MustCompile(`\{\{([a-zA-Z_][a-zA-Z0-9_]*)\}\}`)
 
-type tenantSchemaKey struct{}
 type unsafeWithoutTenantKey struct{}
 type txStateKey struct{}
 
@@ -35,7 +35,7 @@ func NewDb(pool *pgxpool.Pool) *DB {
 }
 
 func GetTenantSchema(ctx context.Context) string {
-	v := ctx.Value(tenantSchemaKey{})
+	v := ctx.Value(localctx.TenantCtxKey{})
 	if strv, ok := v.(string); ok {
 		return strv
 	}
@@ -43,11 +43,11 @@ func GetTenantSchema(ctx context.Context) string {
 }
 
 func WithTenantSchema(ctx context.Context, schema string) context.Context {
-	return context.WithValue(ctx, tenantSchemaKey{}, schema)
+	return context.WithValue(ctx, localctx.TenantCtxKey{}, schema)
 }
 
 func TenantSchemaFromContext(ctx context.Context) (string, bool) {
-	schema, ok := ctx.Value(tenantSchemaKey{}).(string)
+	schema, ok := ctx.Value(localctx.TenantCtxKey{}).(string)
 	return schema, ok && schema != ""
 }
 
@@ -143,6 +143,10 @@ func QueryOptional[T any](
 	}
 
 	return item, true, nil
+}
+
+func (db *DB) Ping(ctx context.Context) error {
+	return db.pool.Ping(ctx)
 }
 
 func (db *DB) Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error) {

@@ -16,7 +16,7 @@ type BoardID uuid.UUID
 type Board struct {
 	ID              BoardID
 	Name            string
-	SelectedStat    generic.Name
+	SelectedMetric  generic.Name
 	SortOrder       query.SortOrder
 	WhereAttributes map[generic.Name]string
 	TimeRange       *time.TimeRange
@@ -30,7 +30,7 @@ func NewBoard(
 	timeRange *time.TimeRange,
 ) (Board, error) {
 	if selectedStat.IsEmpty() {
-		return Board{}, errors.New("selected stat can not be empty")
+		return Board{}, errors.New("selected metric can not be empty")
 	}
 
 	trimmedBoardName := strings.TrimSpace(boardName)
@@ -55,7 +55,7 @@ func NewBoard(
 	return Board{
 		ID:              BoardID(uuid.New()),
 		Name:            trimmedBoardName,
-		SelectedStat:    selectedStat,
+		SelectedMetric:  selectedStat,
 		SortOrder:       sortOrder,
 		WhereAttributes: whereAttributes,
 		TimeRange:       timeRange,

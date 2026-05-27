@@ -3,7 +3,7 @@ package health
 import (
 	"context"
 	"simpleforge/app/health/query"
-	"simpleforge/lib/endpoint"
+	"simpleforge/libz/endpoint"
 )
 
 type CacheHealthQuery interface {

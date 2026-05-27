@@ -4,7 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
-	"simpleforge/lib/slice"
+	"simpleforge/libz/slicez"
 
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
@@ -34,7 +34,7 @@ func (c GroupCache) UpsertGroups(ctx context.Context, groups map[metric.GroupId]
 	var attributes []redis.Z
 	for _, group := range groups {
 		score := 0.0
-		attributes = append(attributes, slice.Map(group.Attributes(), func(a metric.Attribute) redis.Z {
+		attributes = append(attributes, slicez.Map(group.Attributes(), func(a metric.Attribute) redis.Z {
 			score++
 			return redis.Z{
 				Score:  score,
@@ -49,7 +49,7 @@ func (c GroupCache) UpsertGroups(ctx context.Context, groups map[metric.GroupId]
 
 func (c GroupCache) UpsertGroup(ctx context.Context, group metric.Group) error {
 	score := 0.0
-	attributes := slice.Map(group.Attributes(), func(a metric.Attribute) redis.Z {
+	attributes := slicez.Map(group.Attributes(), func(a metric.Attribute) redis.Z {
 		score++
 		return redis.Z{
 			Score:  score,

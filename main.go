@@ -1,16 +1,22 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"net/http"
+	"net/url"
 	"simpleforge/app/health/query"
 	"simpleforge/app/health/queryrepo"
+	"simpleforge/app/metric/cmd"
+	"simpleforge/app/metric/cmdrepo"
 	"simpleforge/config"
 	"simpleforge/endpoint/health"
+	"simpleforge/endpoint/metric"
 	"simpleforge/gateway/cache"
 	"simpleforge/gateway/db"
+	"simpleforge/libz/dbz"
 
-	"github.com/jackc/pgx"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -20,15 +26,23 @@ func main() {
 		panic(err)
 	}
 
-	conn, err := pgx.Connect(
-		pgx.ConnConfig{
-			Host:     cfg.Database.Host,
-			Port:     uint16(cfg.Database.Port),
-			Database: cfg.Database.Name,
-			User:     cfg.Database.User,
-			Password: cfg.Database.Password,
-		},
-	)
+	dbURL := url.URL{
+		Scheme: "postgres",
+		User:   url.UserPassword(cfg.Database.User, cfg.Database.Password),
+		Host:   fmt.Sprintf("%s:%d", cfg.Database.Host, cfg.Database.Port),
+		Path:   cfg.Database.Name,
+	}
+
+	poolConfig, err := pgxpool.ParseConfig(dbURL.String())
+	if err != nil {
+		panic(err)
+	}
+
+	pool, err := pgxpool.NewWithConfig(context.Background(), poolConfig)
+	if err != nil {
+		panic(err)
+	}
+	database := dbz.NewDb(pool)
 
 	redisClient := redis.NewClient(
 		&redis.Options{
@@ -40,7 +54,8 @@ func main() {
 	}
 
 	// DB
-	dbHealthDb := db.NewHealthDb(conn)
+	dbHealthDb := db.NewHealthDb(database)
+	groupDb := db.NewGroupDb(database)
 
 	// CACHE
 	cacheHealthCache := cache.NewHealthCache(redisClient)
@@ -48,14 +63,26 @@ func main() {
 	// REPO
 	dbHealthRepo := queryrepo.NewDbHealthRepo(&dbHealthDb)
 	cacheHealthRepo := queryrepo.NewCacheHealthRepo(cacheHealthCache)
+	attributeGroupRepo := cmdrepo.NewGroupRepo(groupDb)
+
+	// COMMAND
+	createAttributeGroupCmd := cmd.NewCreateAttributeGroupCmd(attributeGroupRepo)
 
 	// QUERY
 	dbHealthQuery := query.NewDbHealthQuery(dbHealthRepo)
 	cacheHealthQuery := query.NewCacheHealthQuery(cacheHealthRepo)
 
+	// ENDPOINT
 	endpoints := health.Endpoints(
 		dbHealthQuery,
 		cacheHealthQuery,
+	)
+
+	endpoints = append(
+		endpoints,
+		metric.Endpoints(
+			createAttributeGroupCmd,
+		)...,
 	)
 
 	if len(endpoints) > 0 {
