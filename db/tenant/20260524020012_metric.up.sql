@@ -9,7 +9,7 @@ CREATE TABLE metric
     stat_value      NUMERIC,
     stat_min        NUMERIC,
     stat_max        NUMERIC,
-    attribute_id    INT,
+    attribute_id    UUID,
 
     CONSTRAINT fk_metric_type
         FOREIGN KEY (metric_type_id)

@@ -9,81 +9,105 @@ import (
 	"github.com/google/uuid"
 )
 
-type GroupDto struct {
+type AttributeGroupDto struct {
 	Id         uuid.UUID
 	Name       string
 	Attributes []AttributeDto
 }
 
-type Group struct {
+type AttributeGroup struct {
 	id         GroupId
 	name       generic.Name
 	attributes []Attribute
 }
 
-func NewGroup(name generic.Name, attributeNames []generic.Name) (Group, error) {
-	if strings.TrimSpace(name.String()) == "" {
-		return Group{}, errors.New("group name cannot be empty")
+func NewGroup(dto AttributeGroupDto) (AttributeGroup, error) {
+	if strings.TrimSpace(dto.Name) == "" {
+		return AttributeGroup{}, errors.New("group name cannot be empty")
 	}
 
-	if len(attributeNames) == 0 {
-		return Group{}, errors.New("group cannot be empty")
+	group := AttributeGroup{id: GroupId(uuid.New()), name: generic.Name(dto.Name)}
+	err := group.NewAttributes(dto.Attributes)
+	if err != nil {
+		return AttributeGroup{}, err
 	}
-
-	if localslice.HasDuplicate(attributeNames) {
-		return Group{}, errors.New("group cannot contain duplicates")
-	}
-
-	group := Group{id: GroupId(uuid.New()), name: name}
-
-	var attributes []Attribute
-	for _, attributeName := range attributeNames {
-		attribute, err := newAttribute(attributeName, &group)
-		if err != nil {
-			return Group{}, err
-		}
-
-		attributes = append(attributes, attribute)
-	}
-
-	group.attributes = attributes
 
 	return group, nil
 }
 
-func (g *Group) AddAttribute(attribute Attribute) {
+func (g *AttributeGroup) NewAttributes(attributeDtos []AttributeDto) error {
+	if len(attributeDtos) == 0 {
+		return errors.New("group cannot be empty")
+	}
+
+	if localslice.HasDuplicate(localslice.Map(attributeDtos, func(a AttributeDto) string { return a.Name })) {
+		return errors.New("group cannot contain duplicates")
+	}
+
+	g.attributes = []Attribute{}
+	for _, attributeName := range attributeDtos {
+		attribute, err := newAttribute(attributeName, g)
+		if err != nil {
+			return err
+		}
+
+		g.attributes = append(g.attributes, attribute)
+	}
+
+	return nil
+}
+
+func (g *AttributeGroup) SetAttributes(attributes []Attribute) error {
+	if len(attributes) == 0 {
+		return errors.New("group cannot be empty")
+	}
+
+	if localslice.HasDuplicate(localslice.Map(attributes, func(a Attribute) string { return a.Name().String() })) {
+		return errors.New("group cannot contain duplicates")
+	}
+
+	g.attributes = attributes
+
+	return nil
+}
+
+func (g *AttributeGroup) AddAttribute(attribute Attribute) {
 	appended := append(g.attributes, attribute)
 	if !localslice.HasDuplicate(appended) {
 		g.attributes = appended
 	}
 }
 
-func (g *Group) Id() GroupId {
+func (g *AttributeGroup) Id() GroupId {
 	return g.id
 }
 
-func (g *Group) SetId(uuid uuid.UUID) GroupId {
+func (g *AttributeGroup) SetId(uuid uuid.UUID) GroupId {
 	g.id = GroupId(uuid)
 	return g.id
 }
 
-func (g *Group) Name() generic.Name {
+func (g *AttributeGroup) Name() generic.Name {
 	return g.name
 }
 
-func (g *Group) Has(value Attribute) bool {
+func (g *AttributeGroup) Has(value Attribute) bool {
 	return localslice.Has(g.attributes, value)
 }
 
-func (g *Group) HasByName(name generic.Name) bool {
+func (g *AttributeGroup) HasByName(name generic.Name) bool {
 	return localslice.Has(localslice.Map(g.attributes, func(a Attribute) generic.Name { return a.Name() }), name)
 }
 
-func (g *Group) Attributes() []Attribute {
+func (g *AttributeGroup) Attributes() []Attribute {
 	return g.attributes
 }
 
-func (g *Group) GetAttributeByName(name generic.Name) (Attribute, bool) {
+func (g *AttributeGroup) AttributeDtos() []AttributeDto {
+	return localslice.Map(g.attributes, func(a Attribute) AttributeDto { return a.dto() })
+}
+
+func (g *AttributeGroup) GetAttributeByName(name generic.Name) (Attribute, bool) {
 	for _, attribute := range g.attributes {
 		if attribute.Name() == name {
 			return attribute, true
@@ -92,14 +116,14 @@ func (g *Group) GetAttributeByName(name generic.Name) (Attribute, bool) {
 	return Attribute{}, false
 }
 
-func (g *Group) Equals(other *Group) bool {
+func (g *AttributeGroup) Equals(other *AttributeGroup) bool {
 	if g == nil || other == nil {
 		return false
 	}
 	return g.id == other.id
 }
 
-func (g *Group) GetOrDefault(a Attribute, defaultVid Attribute) Attribute {
+func (g *AttributeGroup) GetOrDefault(a Attribute, defaultVid Attribute) Attribute {
 	for _, attribute := range g.attributes {
 		if attribute.id == a.id {
 			return attribute
@@ -109,8 +133,8 @@ func (g *Group) GetOrDefault(a Attribute, defaultVid Attribute) Attribute {
 	return defaultVid
 }
 
-func (g *Group) IsGTE(a, b Attribute) bool {
-	if !g.Equals(a.group) || !g.Equals(b.group) {
+func (g *AttributeGroup) IsGTE(a, b Attribute) bool {
+	if !g.Equals(a.attributeGroup) || !g.Equals(b.attributeGroup) {
 		return false
 	}
 
@@ -127,8 +151,8 @@ func (g *Group) IsGTE(a, b Attribute) bool {
 	return false
 }
 
-func (g *Group) Dto() GroupDto {
-	dto := GroupDto{
+func (g *AttributeGroup) Dto() AttributeGroupDto {
+	dto := AttributeGroupDto{
 		Id:         g.id.UUID(),
 		Name:       g.name.String(),
 		Attributes: localslice.Map(g.attributes, func(a Attribute) AttributeDto { return a.dto() }),
@@ -141,6 +165,17 @@ func (g *Group) Dto() GroupDto {
 	return dto
 }
 
-func ReconstituteGroup(id GroupId, name generic.Name, attributes []Attribute) *Group {
-	return &Group{id: id, name: name, attributes: attributes}
+func ReconstituteAttributeGroup(attributeGroupDto AttributeGroupDto) AttributeGroup {
+	group := AttributeGroup{
+		id:   GroupId(attributeGroupDto.Id),
+		name: generic.Name(attributeGroupDto.Name),
+	}
+
+	attributes := localslice.Map(attributeGroupDto.Attributes, func(dto AttributeDto) Attribute {
+		return ReconstituteAttribute(dto, &group)
+	})
+
+	group.attributes = attributes
+
+	return group
 }

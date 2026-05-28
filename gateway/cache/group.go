@@ -2,7 +2,6 @@ package cache
 
 import (
 	"context"
-	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localslice"
 
@@ -30,7 +29,7 @@ func NewGroupCache(client *redis.Client) *GroupCache {
 	}
 }
 
-func (c GroupCache) UpsertGroups(ctx context.Context, groups map[metric.GroupId]metric.Group) error {
+func (c GroupCache) UpsertGroups(ctx context.Context, groups map[metric.GroupId]metric.AttributeGroup) error {
 	var attributes []redis.Z
 	for _, group := range groups {
 		score := 0.0
@@ -47,7 +46,7 @@ func (c GroupCache) UpsertGroups(ctx context.Context, groups map[metric.GroupId]
 	return nil
 }
 
-func (c GroupCache) UpsertGroup(ctx context.Context, group metric.Group) error {
+func (c GroupCache) UpsertGroup(ctx context.Context, group metric.AttributeGroup) error {
 	score := 0.0
 	attributes := localslice.Map(group.Attributes(), func(a metric.Attribute) redis.Z {
 		score++
@@ -61,7 +60,7 @@ func (c GroupCache) UpsertGroup(ctx context.Context, group metric.Group) error {
 	return nil
 }
 
-func (c GroupCache) GetGroups(ctx context.Context) (map[metric.GroupId]metric.Group, bool, error) {
+func (c GroupCache) GetGroups(ctx context.Context) (map[metric.GroupId]metric.AttributeGroup, bool, error) {
 	records, err := c.GetAllOrdered(ctx)
 	if err != nil {
 		if err == redis.Nil {
@@ -70,7 +69,7 @@ func (c GroupCache) GetGroups(ctx context.Context) (map[metric.GroupId]metric.Gr
 		return nil, false, err
 	}
 
-	groups := make(map[metric.GroupId]metric.Group)
+	groups := make(map[metric.GroupId]metric.AttributeGroup)
 	for _, record := range records {
 		groupUuid, err := uuid.Parse(record.groupId)
 		if err != nil {
@@ -78,7 +77,7 @@ func (c GroupCache) GetGroups(ctx context.Context) (map[metric.GroupId]metric.Gr
 		}
 		groupId := metric.GroupId(groupUuid)
 
-		var group metric.Group
+		var group metric.AttributeGroup
 		if existing, ok := groups[groupId]; ok {
 			group = existing
 		}
@@ -87,9 +86,14 @@ func (c GroupCache) GetGroups(ctx context.Context) (map[metric.GroupId]metric.Gr
 		if err != nil {
 			return nil, false, err
 		}
-		attributeId := metric.AttributeId(attributeUuid)
 
-		attribute := metric.ReconstituteAttribute(attributeId, generic.Name(record.name), &group)
+		attribute := metric.ReconstituteAttribute(
+			metric.AttributeDto{
+				Id:   attributeUuid,
+				Name: record.name,
+			},
+			&group,
+		)
 
 		group.AddAttribute(attribute)
 		groups[groupId] = group
@@ -98,7 +102,7 @@ func (c GroupCache) GetGroups(ctx context.Context) (map[metric.GroupId]metric.Gr
 	return groups, true, nil
 }
 
-func (c GroupCache) groupRecord(group metric.Group, attribute metric.Attribute) groupRecord {
+func (c GroupCache) groupRecord(group metric.AttributeGroup, attribute metric.Attribute) groupRecord {
 	return groupRecord{
 		groupId:     group.Id().String(),
 		attributeId: attribute.Id().String(),

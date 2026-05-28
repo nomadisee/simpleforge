@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"simpleforge/app/health/query"
-	"simpleforge/app/health/queryrepo"
+	health_query "simpleforge/app/health/query"
+	health_queryrepo "simpleforge/app/health/queryrepo"
 	"simpleforge/app/metric/cmd"
 	"simpleforge/app/metric/cmdrepo"
+	metric_query "simpleforge/app/metric/query"
+	metric_queryrepo "simpleforge/app/metric/queryrepo"
 	"simpleforge/config"
 	"simpleforge/endpoint/health"
 	"simpleforge/endpoint/metric"
@@ -55,22 +57,25 @@ func main() {
 
 	// DB
 	dbHealthDb := db.NewHealthDb(database)
-	groupDb := db.NewGroupDb(database)
+	attributeGroupDb := db.NewGroupDb(database)
 
 	// CACHE
 	cacheHealthCache := cache.NewHealthCache(redisClient)
+	attributeGroupCache := cache.NewGroupCache(redisClient)
 
 	// REPO
-	dbHealthRepo := queryrepo.NewDbHealthRepo(&dbHealthDb)
-	cacheHealthRepo := queryrepo.NewCacheHealthRepo(cacheHealthCache)
-	attributeGroupRepo := cmdrepo.NewGroupRepo(groupDb)
+	dbHealthRepo := health_queryrepo.NewDbHealthRepo(&dbHealthDb)
+	cacheHealthRepo := health_queryrepo.NewCacheHealthRepo(cacheHealthCache)
+	attributeGroupCmdRepo := cmdrepo.NewGroupRepo(attributeGroupDb)
+	attributeGroupQueryRepo := metric_queryrepo.NewGroupQuery(attributeGroupCache, attributeGroupDb)
 
 	// COMMAND
-	createAttributeGroupCmd := cmd.NewCreateAttributeGroupCmd(attributeGroupRepo)
+	createAttributeGroupCmd := cmd.NewCreateAttributeGroupCmd(attributeGroupCmdRepo)
 
 	// QUERY
-	dbHealthQuery := query.NewDbHealthQuery(dbHealthRepo)
-	cacheHealthQuery := query.NewCacheHealthQuery(cacheHealthRepo)
+	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
+	cacheHealthQuery := health_query.NewCacheHealthQuery(cacheHealthRepo)
+	getAttributeGroupQuery := metric_query.NewGroupQuery(attributeGroupQueryRepo)
 
 	// ENDPOINT
 	endpointsConfigs := health.Endpoints(
@@ -82,13 +87,14 @@ func main() {
 		endpointsConfigs,
 		metric.Endpoints(
 			createAttributeGroupCmd,
+			getAttributeGroupQuery,
 		)...,
 	)
 
 	if len(endpointsConfigs) > 0 {
 		for _, config := range endpointsConfigs {
 			endpoint := config.Build(database.RunTx)
-			http.Handle(endpoint.Path.String(), endpoint.Handler)
+			http.Handle(fmt.Sprintf("%s %s", endpoint.Method.String(), endpoint.Path.String()), endpoint.Handler)
 		}
 	}
 

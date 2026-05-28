@@ -4,8 +4,12 @@ import (
 	"simpleforge/locallib/localendpoint"
 )
 
-func Endpoints(createAttributeGroupCommand CreateAttributeGroupCommand) []localendpoint.Config {
+func Endpoints(
+	createAttributeGroupCommand CreateAttributeGroupCommand,
+	getAttributeGroupQuery GetAttributeGroupQuery,
+) []localendpoint.Config {
 	return localendpoint.Endpoints(
 		NewPostAttributeGroup(createAttributeGroupCommand),
+		NewGetAttributeGroup(getAttributeGroupQuery),
 	)
 }

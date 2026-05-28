@@ -79,3 +79,11 @@ func Intersect[T comparable](slice1 []T, slice2 []T) []T {
 	}
 	return list
 }
+
+func IntSeq1N(n uint) []int {
+	ns := make([]int, n)
+	for i := range ns {
+		ns[i] = i + 1
+	}
+	return ns
+}

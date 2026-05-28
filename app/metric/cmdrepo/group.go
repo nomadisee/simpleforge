@@ -3,31 +3,61 @@ package cmdrepo
 import (
 	"context"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/localctx"
 
 	"github.com/google/uuid"
 )
 
-type GroupDb interface {
-	InsertGroup(ctx context.Context, group metric.Group) (uuid.UUID, error)
+type AttributeGroupDb interface {
+	InsertAttributeGroup(ctx context.Context, attributeGroup metric.AttributeGroup) (uuid.UUID, error)
+	InsertAttributes(ctx context.Context, attributes []metric.Attribute) ([]metric.AttributeDto, error)
+	InsertAttributeGroupAttributeRelations(ctx context.Context, attributeGroup metric.AttributeGroup) error
 }
 
 type GroupRepo struct {
-	groupDb GroupDb
+	attributeGroupDb AttributeGroupDb
 }
 
-func NewGroupRepo(groupDb GroupDb) GroupRepo {
+func NewGroupRepo(attributeGroupDb AttributeGroupDb) GroupRepo {
 	return GroupRepo{
-		groupDb: groupDb,
+		attributeGroupDb: attributeGroupDb,
 	}
 }
 
-func (r GroupRepo) InsertGroup(ctx context.Context, group metric.Group) (metric.Group, error) {
-	uuid, err := r.groupDb.InsertGroup(ctx, group)
+func (r GroupRepo) InsertGroup(ctx context.Context, attributeGroup metric.AttributeGroup) (metric.AttributeGroup, error) {
+	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
+		uuid, err := r.attributeGroupDb.InsertAttributeGroup(ctx, attributeGroup)
+		if err != nil {
+			return err
+		}
+
+		attributeGroup.SetId(uuid)
+
+		attributeDtos, err := r.attributeGroupDb.InsertAttributes(ctx, attributeGroup.Attributes())
+		if err != nil {
+			return err
+		}
+
+		var attributes []metric.Attribute
+		for _, dto := range attributeDtos {
+			attributes = append(attributes, metric.ReconstituteAttribute(dto, &attributeGroup))
+		}
+
+		err = attributeGroup.SetAttributes(attributes)
+		if err != nil {
+			return err
+		}
+
+		err = r.attributeGroupDb.InsertAttributeGroupAttributeRelations(ctx, attributeGroup)
+		if err != nil {
+			return err
+		}
+
+		return nil
+	})
 	if err != nil {
-		return group, err
+		return metric.AttributeGroup{}, err
 	}
 
-	group.SetId(uuid)
-
-	return group, nil
+	return attributeGroup, nil
 }

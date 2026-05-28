@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"context"
-	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localslice"
 
@@ -10,7 +9,7 @@ import (
 )
 
 type GroupRepo interface {
-	InsertGroup(ctx context.Context, group metric.Group) (metric.Group, error)
+	InsertGroup(ctx context.Context, group metric.AttributeGroup) (metric.AttributeGroup, error)
 }
 
 type CreateAttributeInput struct {
@@ -44,9 +43,14 @@ func NewCreateAttributeGroupCmd(groupRepo GroupRepo) GroupCmd {
 }
 
 func (c GroupCmd) Execute(ctx context.Context, input CreateAttributeGroupInput) (CreateAttributeGroupOutput, error) {
-	group, err := metric.NewGroup(generic.Name(input.Name), localslice.Map(input.Attributes, func(a CreateAttributeInput) generic.Name {
-		return generic.Name(a.Name)
-	}))
+	group, err := metric.NewGroup(metric.AttributeGroupDto{
+		Name: input.Name,
+		Attributes: localslice.Map(input.Attributes, func(a CreateAttributeInput) metric.AttributeDto {
+			return metric.AttributeDto{
+				Name: a.Name,
+			}
+		}),
+	})
 	if err != nil {
 		return CreateAttributeGroupOutput{}, err
 	}

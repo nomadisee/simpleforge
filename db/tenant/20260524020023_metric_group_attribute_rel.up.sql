@@ -2,7 +2,7 @@ DROP TABLE IF EXISTS metric_group_attribute_rel CASCADE;
 CREATE TABLE metric_group_attribute_rel
 (
     metric_group_id UUID NOT NULL,
-    attribute_id    INT  NOT NULL,
+    attribute_id    UUID  NOT NULL,
     ordering        INT  NOT NULL,
 
     CONSTRAINT pk_metric_group_attribute_rel
