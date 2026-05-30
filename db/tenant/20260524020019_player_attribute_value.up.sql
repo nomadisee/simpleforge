@@ -1,30 +1,33 @@
+DROP TABLE IF EXISTS player_attribute_value CASCADE;
 CREATE TABLE player_attribute_value
 (
     player_id           UUID NOT NULL,
     attribute_id        UUID NOT NULL,
     attribute_option_id UUID NULL,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT pk_player_attribute_value
         PRIMARY KEY (player_id, attribute_id),
 
     CONSTRAINT fk_player_attribute_value_player
         FOREIGN KEY (player_id)
-            REFERENCES player(id)
+            REFERENCES player (id)
             ON DELETE CASCADE,
 
     CONSTRAINT fk_player_attribute_value_attribute
         FOREIGN KEY (attribute_id)
-            REFERENCES attribute(id)
+            REFERENCES attribute (id)
             ON DELETE CASCADE,
 
     CONSTRAINT fk_player_attribute_value_attribute_option
         FOREIGN KEY (attribute_id, attribute_option_id)
-            REFERENCES attribute_option(attribute_id, id)
+            REFERENCES attribute_option (attribute_id, id)
             ON DELETE CASCADE
 );
 
-INSERT INTO player_attribute_value (player_id, attribute_id)
-VALUES ((SELECT id FROM player WHERE name = 'E'),
-        (SELECT id FROM attribute WHERE name = 'ranks' LIMIT 1)),
-       ((SELECT id FROM player WHERE name = 'E'),
-        (SELECT id FROM attribute WHERE name = 'locations' LIMIT 1));
+CREATE TRIGGER trg_player_attribute_value_last_edited
+    BEFORE UPDATE ON player_attribute_value
+    FOR EACH ROW
+EXECUTE FUNCTION public.set_last_edited();

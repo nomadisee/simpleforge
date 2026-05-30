@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS clients CASCADE;
+DROP TABLE IF EXISTS client CASCADE;
 CREATE TABLE client
 (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

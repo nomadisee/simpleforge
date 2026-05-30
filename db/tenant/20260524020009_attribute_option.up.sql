@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS attribute_option CASCADE;
 CREATE TABLE attribute_option
 (
     id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -5,6 +6,9 @@ CREATE TABLE attribute_option
     name         TEXT NOT NULL,
     ordering     INT  NOT NULL,
     is_default   BOOL NOT NULL DEFAULT FALSE,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT fk_attribute_option_attribute
         FOREIGN KEY (attribute_id)
@@ -27,3 +31,8 @@ CREATE TABLE attribute_option
 CREATE UNIQUE INDEX uq_attribute_option_one_default
     ON attribute_option(attribute_id)
     WHERE is_default = TRUE;
+
+CREATE TRIGGER trg_attribute_option_last_edited
+    BEFORE UPDATE ON attribute_option
+    FOR EACH ROW
+EXECUTE FUNCTION public.set_last_edited();
