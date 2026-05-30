@@ -11,6 +11,9 @@ CREATE TABLE attribute_option
             REFERENCES attribute(id)
             ON DELETE CASCADE,
 
+    CONSTRAINT uq_attribute_option_attribute_id_id
+        UNIQUE (attribute_id, id),
+
     CONSTRAINT uq_attribute_option_name
         UNIQUE (attribute_id, name),
 
@@ -24,16 +27,3 @@ CREATE TABLE attribute_option
 CREATE UNIQUE INDEX uq_attribute_option_one_default
     ON attribute_option(attribute_id)
     WHERE is_default = TRUE;
-
-INSERT INTO attribute_option (attribute_id, name, ordering, is_default)
-VALUES ((SELECT a.id FROM attribute a WHERE a.name = 'ranks'), 'diamond', 1, FALSE),
-       ((SELECT a.id FROM attribute a WHERE a.name = 'ranks'), 'platinum', 2, FALSE),
-       ((SELECT a.id FROM attribute a WHERE a.name = 'ranks'), 'gold', 3, FALSE),
-       ((SELECT a.id FROM attribute a WHERE a.name = 'ranks'), 'silver', 4, FALSE),
-       ((SELECT a.id FROM attribute a WHERE a.name = 'ranks'), 'bronze', 5, FALSE),
-       ((SELECT a.id FROM attribute a WHERE a.name = 'ranks' LIMIT 1), 'unranked', 6, TRUE);
-
-INSERT INTO attribute_option (attribute_id, name, ordering, is_default)
-VALUES ((SELECT a.id FROM attribute a WHERE a.name = 'locations'), 'US', 1, FALSE),
-       ((SELECT a.id FROM attribute a WHERE a.name = 'locations'), 'UK', 2, FALSE),
-       ((SELECT a.id FROM attribute a WHERE a.name = 'locations'), 'JP', 3, FALSE);

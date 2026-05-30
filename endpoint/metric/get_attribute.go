@@ -35,8 +35,8 @@ func NewGetAttribute(getAttributeQuery GetAttributeQuery) localendpoint.Config {
 	return localendpoint.HandlerConfig[*http.Request, GetAttributeResponse]{
 		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute/{%s}", localendpoint.Tenant, localendpoint.AttributeId)),
 		Method: localendpoint.GET,
-		Handler: func(ctx context.Context, request *http.Request) (GetAttributeResponse, error) {
-			uuid, err := localendpoint.PathVariable(request, localendpoint.AttributeId, localendpoint.UuidDecoder)
+		Handler: func(ctx context.Context, r *http.Request) (GetAttributeResponse, error) {
+			uuid, err := localendpoint.PathVariable(r, localendpoint.AttributeId, localendpoint.UuidDecoder)
 			if err != nil {
 				return GetAttributeResponse{}, err
 			}

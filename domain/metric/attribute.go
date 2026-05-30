@@ -4,6 +4,7 @@ import (
 	"errors"
 	"simpleforge/domain/generic"
 	"simpleforge/locallib/localslice"
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -23,11 +24,11 @@ type Attribute struct {
 
 func NewAttribute(dto AttributeDto) (Attribute, error) {
 	if strings.TrimSpace(dto.Name) == "" {
-		return Attribute{}, errors.New("option name cannot be empty")
+		return Attribute{}, errors.New("attribute name cannot be empty")
 	}
 
 	if len(dto.Options) == 0 {
-		return Attribute{}, errors.New("option must have options")
+		return Attribute{}, errors.New("attribute must have options")
 	}
 
 	if localslice.HasDuplicate(localslice.Map(dto.Options, func(a AttributeOptionDto) string { return a.Name })) {
@@ -58,22 +59,22 @@ func NewAttribute(dto AttributeDto) (Attribute, error) {
 	}, nil
 }
 
-func (a *Attribute) SetAttributes(attributes []AttributeOption) error {
-	if len(attributes) == 0 {
+func (a *Attribute) SetOptions(options []AttributeOption) error {
+	if len(options) == 0 {
 		return errors.New("attribute group cannot be empty")
 	}
 
-	if localslice.HasDuplicate(localslice.Map(attributes, func(a AttributeOption) string { return a.Name().String() })) {
+	if localslice.HasDuplicate(localslice.Map(options, func(a AttributeOption) string { return a.Name().String() })) {
 		return errors.New("attribute cannot contain duplicates")
 	}
 
-	a.options = attributes
+	a.options = options
 
 	return nil
 }
 
-func (a *Attribute) AddAttribute(attribute AttributeOption) {
-	appended := append(a.options, attribute)
+func (a *Attribute) AddOption(option AttributeOption) {
+	appended := append(a.options, option)
 	if !localslice.HasDuplicate(appended) {
 		a.options = appended
 	}
@@ -101,29 +102,11 @@ func (a *Attribute) HasByName(name generic.Name) bool {
 }
 
 func (a *Attribute) Options() []AttributeOption {
-	return a.options
+	return slices.Clone(a.options)
 }
 
-func (a *Attribute) AttributeDtos() []AttributeOptionDto {
+func (a *Attribute) OptionDtos() []AttributeOptionDto {
 	return localslice.Map(a.options, func(a AttributeOption) AttributeOptionDto { return a.dto() })
-}
-
-func (a *Attribute) GetAttributeById(metricId AttributeOptionId) (AttributeOption, bool) {
-	for _, attribute := range a.options {
-		if attribute.Id() == metricId {
-			return attribute, true
-		}
-	}
-	return AttributeOption{}, false
-}
-
-func (a *Attribute) GetAttributeByName(name generic.Name) (AttributeOption, bool) {
-	for _, attribute := range a.options {
-		if attribute.Name() == name {
-			return attribute, true
-		}
-	}
-	return AttributeOption{}, false
 }
 
 func (a *Attribute) Equals(other *Attribute) bool {

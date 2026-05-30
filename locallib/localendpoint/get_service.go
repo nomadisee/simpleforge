@@ -1,7 +1,6 @@
 package localendpoint
 
 import (
-	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -26,7 +25,7 @@ func PathVariable[T any](request *http.Request, name string, decoder func(string
 
 	strResult := request.PathValue(name)
 	if strResult == "" {
-		return zero, errors.New(fmt.Sprintf("missing path variable %q", name))
+		return zero, fmt.Errorf("missing path variable %q", name)
 	}
 
 	return decoder(strResult)

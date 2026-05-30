@@ -7,14 +7,19 @@ CREATE TABLE player_attribute_value
     CONSTRAINT pk_player_attribute_value
         PRIMARY KEY (player_id, attribute_id),
 
+    CONSTRAINT fk_player_attribute_value_player
+        FOREIGN KEY (player_id)
+            REFERENCES player(id)
+            ON DELETE CASCADE,
+
     CONSTRAINT fk_player_attribute_value_attribute
         FOREIGN KEY (attribute_id)
             REFERENCES attribute(id)
             ON DELETE CASCADE,
 
     CONSTRAINT fk_player_attribute_value_attribute_option
-        FOREIGN KEY (attribute_option_id)
-            REFERENCES attribute_option(id)
+        FOREIGN KEY (attribute_id, attribute_option_id)
+            REFERENCES attribute_option(attribute_id, id)
             ON DELETE CASCADE
 );
 
