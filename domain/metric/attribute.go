@@ -35,6 +35,10 @@ func NewAttribute(dto AttributeDto) (Attribute, error) {
 		return Attribute{}, errors.New("attribute cannot contain duplicates")
 	}
 
+	if localslice.HasDuplicate(localslice.Map(dto.Options, func(a AttributeOptionDto) int { return a.Ordering })) {
+		return Attribute{}, errors.New("attribute cannot contain duplicate orderings")
+	}
+
 	options := make([]AttributeOption, 0, len(dto.Options))
 	isDefaultCount := 0
 	for _, optionDto := range dto.Options {
