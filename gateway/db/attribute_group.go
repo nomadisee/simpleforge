@@ -20,21 +20,21 @@ type AttributeModel struct {
 	Name string
 }
 
-type GroupDb struct {
+type AttributeGroupDb struct {
 	Db *localdb.DB
 }
 
-func NewGroupDb(db *localdb.DB) GroupDb {
-	return GroupDb{Db: db}
+func NewAttributeGroupDb(db *localdb.DB) AttributeGroupDb {
+	return AttributeGroupDb{Db: db}
 }
 
-func (d GroupDb) InsertAttributeGroup(ctx context.Context, group metric.AttributeGroup) (uuid.UUID, error) {
+func (d AttributeGroupDb) InsertAttributeGroup(ctx context.Context, attritbuteGroup metric.AttributeGroup) (uuid.UUID, error) {
 	query := `
-	INSERT INTO {{metric_group}} (name) VALUES
+	INSERT INTO {{attribute_group}} (name) VALUES
 	($1)
 	RETURNING id`
 
-	model := d.GroupToModel(group)
+	model := d.AttributeGroupToModel(attritbuteGroup)
 
 	id, err := localdb.QueryOne(ctx, d.Db, query, localdb.OneScanner[uuid.UUID], model.Name)
 	if err != nil {
@@ -44,7 +44,7 @@ func (d GroupDb) InsertAttributeGroup(ctx context.Context, group metric.Attribut
 	return id, nil
 }
 
-func (d GroupDb) InsertAttributes(ctx context.Context, attributes []metric.Attribute) ([]metric.AttributeDto, error) {
+func (d AttributeGroupDb) InsertAttributes(ctx context.Context, attributes []metric.Attribute) ([]metric.AttributeDto, error) {
 	query := `
 	INSERT INTO {{attribute}} (name)
 			SELECT name
@@ -71,10 +71,10 @@ func (d GroupDb) InsertAttributes(ctx context.Context, attributes []metric.Attri
 	return localslice.Map(orderedAttributeModels, d.AttributeModelToAttributeDto), nil
 }
 
-func (d GroupDb) InsertAttributeGroupAttributeRelations(ctx context.Context, attributeGroup metric.AttributeGroup) error {
+func (d AttributeGroupDb) InsertAttributeGroupAttributeRelations(ctx context.Context, attributeGroup metric.AttributeGroup) error {
 	const query = `
-	INSERT INTO {{metric_group_attribute_rel}}
-			(metric_group_id, attribute_id, ordering)
+	INSERT INTO {{attribute_group_attribute_rel}}
+			(attribute_group_id, attribute_id, ordering)
 			SELECT $1, unnest($2::UUID[]), unnest($3::int[])
 	`
 
@@ -92,10 +92,10 @@ func (d GroupDb) InsertAttributeGroupAttributeRelations(ctx context.Context, att
 	return nil
 }
 
-func (d GroupDb) GetAttributeGroup(ctx context.Context, id uuid.UUID) (metric.AttributeGroupDto, error) {
+func (d AttributeGroupDb) GetAttributeGroup(ctx context.Context, id uuid.UUID) (metric.AttributeGroupDto, error) {
 	query := `
 	SELECT mgar.id, mgar.name
-	FROM {{metric_group}} mgar
+	FROM {{attribute_group}} mgar
 	WHERE mgar.id= $1
 	`
 
@@ -104,15 +104,15 @@ func (d GroupDb) GetAttributeGroup(ctx context.Context, id uuid.UUID) (metric.At
 		return metric.AttributeGroupDto{}, err
 	}
 
-	return d.modelToGroup(model), nil
+	return d.modelToAttributeGroup(model), nil
 }
 
-func (d GroupDb) GetAttributes(ctx context.Context, id uuid.UUID) ([]metric.AttributeDto, error) {
+func (d AttributeGroupDb) GetAttributes(ctx context.Context, id uuid.UUID) ([]metric.AttributeDto, error) {
 	query := `
 	SELECT a.id, a.name
-	FROM {{metric_group_attribute_rel}} mgar
+	FROM {{attribute_group_attribute_rel}} mgar
 	JOIN {{attribute}} a ON mgar.attribute_id = a.id
-	WHERE mgar.metric_group_id = $1
+	WHERE mgar.attribute_group_id = $1
 	ORDER BY mgar.ordering
 	`
 
@@ -124,22 +124,22 @@ func (d GroupDb) GetAttributes(ctx context.Context, id uuid.UUID) ([]metric.Attr
 	return localslice.Map(models, d.AttributeModelToAttributeDto), nil
 }
 
-func (d *GroupDb) GroupToModel(group metric.AttributeGroup) AttributeGroupModel {
-	dto := group.Dto()
+func (d *AttributeGroupDb) AttributeGroupToModel(attributeGroup metric.AttributeGroup) AttributeGroupModel {
+	dto := attributeGroup.Dto()
 	return AttributeGroupModel{
 		Id:   dto.Id,
 		Name: dto.Name,
 	}
 }
 
-func (d *GroupDb) modelToGroup(model AttributeGroupModel) metric.AttributeGroupDto {
+func (d *AttributeGroupDb) modelToAttributeGroup(model AttributeGroupModel) metric.AttributeGroupDto {
 	return metric.AttributeGroupDto{
 		Id:   model.Id,
 		Name: model.Name,
 	}
 }
 
-func (db *GroupDb) AttributeModelToAttributeDto(model AttributeModel) metric.AttributeDto {
+func (db *AttributeGroupDb) AttributeModelToAttributeDto(model AttributeModel) metric.AttributeDto {
 	return metric.AttributeDto{
 		Id:   model.Id,
 		Name: model.Name,
