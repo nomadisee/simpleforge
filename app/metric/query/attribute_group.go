@@ -8,8 +8,8 @@ import (
 	"github.com/google/uuid"
 )
 
-type GroupRepo interface {
-	GetAttributeGroup(ctx context.Context, id metric.GroupId) (metric.AttributeGroup, error)
+type AttributeGroupRepo interface {
+	GetAttributeGroup(ctx context.Context, id metric.AttributeGroupId) (metric.AttributeGroup, error)
 }
 
 type GetAttributeGroupInput struct {
@@ -27,18 +27,18 @@ type GetAttributeGroupOutput struct {
 	Attributes []GetAttributeOutput
 }
 
-type GroupQuery struct {
-	groupRepo GroupRepo
+type AttributeGroupQuery struct {
+	attributeGroupRepo AttributeGroupRepo
 }
 
-func NewGroupQuery(groupRepo GroupRepo) GroupQuery {
-	return GroupQuery{
-		groupRepo: groupRepo,
+func NewAttributeGroupQuery(attributeGroupRepo AttributeGroupRepo) AttributeGroupQuery {
+	return AttributeGroupQuery{
+		attributeGroupRepo: attributeGroupRepo,
 	}
 }
 
-func (c GroupQuery) Execute(ctx context.Context, input GetAttributeGroupInput) (GetAttributeGroupOutput, error) {
-	attributeGroup, err := c.groupRepo.GetAttributeGroup(ctx, metric.GroupId(input.Id))
+func (c AttributeGroupQuery) Execute(ctx context.Context, input GetAttributeGroupInput) (GetAttributeGroupOutput, error) {
+	attributeGroup, err := c.attributeGroupRepo.GetAttributeGroup(ctx, metric.AttributeGroupId(input.Id))
 	if err != nil {
 		return GetAttributeGroupOutput{}, err
 	}
