@@ -11,15 +11,15 @@ import (
 )
 
 type PlayerDto struct {
-	Id               uuid.UUID
-	Name             string
-	AttributesGroups []metric.AttributeDto
+	Id         uuid.UUID
+	Name       string
+	Attributes []metric.AttributeDto
 }
 
 type Player struct {
-	id               PlayerID
-	name             generic.Name
-	attributesGroups []metric.Attribute
+	id         PlayerID
+	name       generic.Name
+	attributes []metric.Attribute
 }
 
 func NewPlayer(dto PlayerDto) (Player, error) {
@@ -29,30 +29,30 @@ func NewPlayer(dto PlayerDto) (Player, error) {
 
 	if localslice.HasDuplicate(
 		localslice.Map(
-			dto.AttributesGroups,
+			dto.Attributes,
 			func(ag metric.AttributeDto) uuid.UUID {
 				return ag.Id
 			},
 		),
 	) {
-		return Player{}, errors.New("player cannot have duplicate attribute groups")
+		return Player{}, errors.New("player cannot have duplicate option options")
 	}
 
 	return Player{
-		id:               PlayerID(uuid.New()),
-		name:             generic.Name(dto.Name),
-		attributesGroups: localslice.Map(dto.AttributesGroups, metric.ReconstituteAttributeGroup),
+		id:         PlayerID(uuid.New()),
+		name:       generic.Name(dto.Name),
+		attributes: localslice.Map(dto.Attributes, metric.ReconstituteAttribute),
 	}, nil
 }
 
-func (p Player) GetAttributeGroups() []metric.Attribute {
-	return p.attributesGroups
+func (p Player) GetAttributes() []metric.Attribute {
+	return p.attributes
 }
 
 func ReconstitutePlayer(dto PlayerDto) Player {
-	attributeGroups := localslice.Map(dto.AttributesGroups, metric.ReconstituteAttributeGroup)
+	attribute := localslice.Map(dto.Attributes, metric.ReconstituteAttribute)
 	return Player{
-		id:               PlayerID(dto.Id),
-		attributesGroups: attributeGroups,
+		id:         PlayerID(dto.Id),
+		attributes: attribute,
 	}
 }

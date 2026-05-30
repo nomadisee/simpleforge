@@ -57,26 +57,25 @@ func main() {
 
 	// DB
 	dbHealthDb := db.NewHealthDb(database)
-	attributeGroupDb := db.NewAttributeGroupDb(database)
+	attributeDb := db.NewAttributeDb(database)
 
 	// CACHE
 	cacheHealthCache := cache.NewHealthCache(redisClient)
-	_ = cache.NewAttributeGroupCache(redisClient)
 
 	// REPO
 	dbHealthRepo := health_queryrepo.NewDbHealthRepo(&dbHealthDb)
 	cacheHealthRepo := health_queryrepo.NewCacheHealthRepo(cacheHealthCache)
-	attributeGroupCmdRepo := cmdrepo.NewAttributeGroupRepo(attributeGroupDb)
-	attributeGroupQueryRepo := metric_queryrepo.NewAttributeGroupQuery(attributeGroupDb)
+	attributeCmdRepo := cmdrepo.NewAttributeRepo(attributeDb)
+	attributeQueryRepo := metric_queryrepo.NewAttributeQuery(attributeDb)
 
 	// COMMAND
-	createAttributeGroupCmd := cmd.NewCreateAttributeGroupCmd(attributeGroupCmdRepo)
+	createAttributeCmd := cmd.NewCreateAttributeCmd(attributeCmdRepo)
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
 	cacheHealthQuery := health_query.NewCacheHealthQuery(cacheHealthRepo)
-	getAttributeGroupQuery := metric_query.NewAttributeGroupQuery(attributeGroupQueryRepo)
-	getAttributeGroupsQuery := metric_query.NewAttributeGroupsQuery(attributeGroupQueryRepo)
+	getAttributeQuery := metric_query.NewAttributeQuery(attributeQueryRepo)
+	getAttributesQuery := metric_query.NewAttributesQuery(attributeQueryRepo)
 
 	// ENDPOINT
 	endpointsConfigs := health.Endpoints(
@@ -87,9 +86,9 @@ func main() {
 	endpointsConfigs = append(
 		endpointsConfigs,
 		metric.Endpoints(
-			createAttributeGroupCmd,
-			getAttributeGroupQuery,
-			getAttributeGroupsQuery,
+			createAttributeCmd,
+			getAttributeQuery,
+			getAttributesQuery,
 		)...,
 	)
 

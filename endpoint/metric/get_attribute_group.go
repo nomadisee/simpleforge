@@ -10,48 +10,52 @@ import (
 	"github.com/google/uuid"
 )
 
-type GetAttributeGroupQuery interface {
-	Execute(ctx context.Context, input query.GetAttributeGroupInput) (query.GetAttributeGroupOutput, error)
+type GetAttributeQuery interface {
+	Execute(ctx context.Context, input query.GetAttributeInput) (query.GetAttributeOutput, error)
 }
 
-type GetAttributeGroupRequest struct {
+type GetAttributeRequest struct {
 	Id uuid.UUID `json:"id"`
 }
 
-type GetAttributeResponse struct {
-	Id   uuid.UUID `json:"id"`
-	Name string    `json:"name"`
+type GetAttributeOptionResponse struct {
+	Id        uuid.UUID `json:"id"`
+	Name      string    `json:"name"`
+	Ordering  int       `json:"ordering"`
+	IsDefault bool      `json:"is_default"`
 }
-type GetAttributeGroupResponse struct {
-	Id         uuid.UUID              `json:"id"`
-	Name       string                 `json:"name"`
-	Attributes []GetAttributeResponse `json:"attributes"`
+type GetAttributeResponse struct {
+	Id      uuid.UUID                    `json:"id"`
+	Name    string                       `json:"name"`
+	Options []GetAttributeOptionResponse `json:"options"`
 }
 
-func NewGetAttributeGroup(getAttributeGroupQuery GetAttributeGroupQuery) localendpoint.Config {
-	return localendpoint.HandlerConfig[GetAttributeGroupRequest, GetAttributeGroupResponse]{
-		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute_group", localendpoint.Tenant)),
+func NewGetAttribute(getAttributeQuery GetAttributeQuery) localendpoint.Config {
+	return localendpoint.HandlerConfig[GetAttributeRequest, GetAttributeResponse]{
+		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute", localendpoint.Tenant)),
 		Method: localendpoint.GET,
-		Handler: func(ctx context.Context, request GetAttributeGroupRequest) (GetAttributeGroupResponse, error) {
-			response, err := getAttributeGroupQuery.Execute(
+		Handler: func(ctx context.Context, request GetAttributeRequest) (GetAttributeResponse, error) {
+			response, err := getAttributeQuery.Execute(
 				ctx,
-				query.GetAttributeGroupInput{
+				query.GetAttributeInput{
 					Id: request.Id,
 				},
 			)
 			if err != nil {
-				return GetAttributeGroupResponse{}, err
+				return GetAttributeResponse{}, err
 			}
 
-			return GetAttributeGroupResponse{
+			return GetAttributeResponse{
 				Id:   response.Id,
 				Name: response.Name,
-				Attributes: localslice.Map(
-					response.Attributes,
-					func(attribute query.GetAttributeOutput) GetAttributeResponse {
-						return GetAttributeResponse{
-							Id:   attribute.Id,
-							Name: attribute.Name,
+				Options: localslice.Map(
+					response.Options,
+					func(option query.GetAttributeOptionOutput) GetAttributeOptionResponse {
+						return GetAttributeOptionResponse{
+							Id:        option.Id,
+							Name:      option.Name,
+							Ordering:  option.Ordering,
+							IsDefault: option.IsDefault,
 						}
 					},
 				),

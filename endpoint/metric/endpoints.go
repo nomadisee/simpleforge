@@ -5,13 +5,13 @@ import (
 )
 
 func Endpoints(
-	createAttributeGroupCommand CreateAttributeGroupCommand,
-	getAttributeGroupQuery GetAttributeGroupQuery,
-	getAttributeGroupsQuery GetAttributeGroupsQuery,
+	createAttributeCommand CreateAttributeCommand,
+	getAttributeQuery GetAttributeQuery,
+	getAttributesQuery GetAttributesQuery,
 ) []localendpoint.Config {
 	return localendpoint.Endpoints(
-		NewPostAttribute(createAttributeGroupCommand),
-		NewGetAttributeGroup(getAttributeGroupQuery),
-		NewGetAttributeGroups(getAttributeGroupsQuery),
+		NewPostAttribute(createAttributeCommand),
+		NewGetAttribute(getAttributeQuery),
+		NewGetAttributes(getAttributesQuery),
 	)
 }

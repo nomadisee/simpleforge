@@ -4,45 +4,27 @@ import (
 	"context"
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localctx"
-
-	"github.com/google/uuid"
 )
 
-type AttributeGroupDb interface {
-	InsertAttribute(ctx context.Context, attributeGroup metric.Attribute) (uuid.UUID, error)
-	InsertAttributeOptions(ctx context.Context, attributeId metric.AttributeId, options []metric.AttributeOption) ([]metric.AttributeOptionDto, error)
+type AttributeDb interface {
+	InsertAttributeWithOptions(ctx context.Context, attribute metric.Attribute) error
 }
 
-type AttributeGroupRepo struct {
-	attributeGroupDb AttributeGroupDb
+type AttributeRepo struct {
+	attributeDb AttributeDb
 }
 
-func NewAttributeGroupRepo(attributeGroupDb AttributeGroupDb) AttributeGroupRepo {
-	return AttributeGroupRepo{
-		attributeGroupDb: attributeGroupDb,
+func NewAttributeRepo(attributeDb AttributeDb) AttributeRepo {
+	return AttributeRepo{
+		attributeDb: attributeDb,
 	}
 }
 
-func (r AttributeGroupRepo) InsertAttribute(ctx context.Context, attribute metric.Attribute) (metric.Attribute, error) {
-	var newAttributeGroup metric.Attribute
-
+func (r AttributeRepo) InsertAttribute(ctx context.Context, attribute metric.Attribute) (metric.Attribute, error) {
 	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
-		uuid, err := r.attributeGroupDb.InsertAttribute(ctx, attribute)
-		if err != nil {
+		if err := r.attributeDb.InsertAttributeWithOptions(ctx, attribute); err != nil {
 			return err
 		}
-
-		attributeGroupDto := attribute.Dto()
-		attributeGroupDto.Id = uuid
-
-		attributeDtos, err := r.attributeGroupDb.InsertAttributeOptions(ctx, attribute.Id(), attribute.Options())
-		if err != nil {
-			return err
-		}
-
-		attributeGroupDto.Options = attributeDtos
-
-		newAttributeGroup = metric.ReconstituteAttributeGroup(attributeGroupDto)
 
 		return nil
 	})
@@ -50,5 +32,5 @@ func (r AttributeGroupRepo) InsertAttribute(ctx context.Context, attribute metri
 		return metric.Attribute{}, err
 	}
 
-	return newAttributeGroup, nil
+	return attribute, nil
 }

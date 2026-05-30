@@ -15,7 +15,7 @@ type PlayerMetricModel struct {
 	Stat      generic.Number `conn:"value_stat"`
 	Attribute generic.Name   `conn:"value_attribute"`
 
-	AttributeGroupId *string `conn:"attribute_group_id"`
+	AttributeId *string `conn:"attribute_id"`
 }
 type MetricModel struct {
 }

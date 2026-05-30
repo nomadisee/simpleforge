@@ -56,12 +56,12 @@ func (r *Redis[T]) GetAllOrdered(ctx context.Context) ([]T, error) {
 			continue // cache miss
 		}
 
-		var attributeGroup T
-		if err := json.Unmarshal([]byte(v.(string)), &attributeGroup); err != nil {
+		var r T
+		if err := json.Unmarshal([]byte(v.(string)), &r); err != nil {
 			continue
 		}
 
-		result = append(result, attributeGroup)
+		result = append(result, r)
 	}
 
 	return result, nil

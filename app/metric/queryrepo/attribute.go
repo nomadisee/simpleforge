@@ -9,75 +9,75 @@ import (
 	"github.com/google/uuid"
 )
 
-type attributeGroupDb interface {
-	GetAttributeGroups(ctx context.Context) ([]metric.AttributeDto, error)
-	GetAttributeGroup(ctx context.Context, id uuid.UUID) (metric.AttributeDto, error)
+type attributeDb interface {
+	GetAttributes(ctx context.Context) ([]metric.AttributeDto, error)
+	GetAttributeById(ctx context.Context, id uuid.UUID) (metric.AttributeDto, error)
 	GetAttributeOptionsByAttributeId(ctx context.Context, id uuid.UUID) ([]metric.AttributeOptionDto, error)
-	GetAttributes(ctx context.Context) (map[uuid.UUID][]metric.AttributeOptionDto, error)
+	GetAttributeOptions(ctx context.Context) (map[uuid.UUID][]metric.AttributeOptionDto, error)
 }
 
-type AttributeGroupQuery struct {
-	attributeGroupDb attributeGroupDb
+type AttributeQuery struct {
+	attributeDb attributeDb
 }
 
-func NewAttributeGroupQuery(attributeGroupDb attributeGroupDb) AttributeGroupQuery {
-	return AttributeGroupQuery{
-		attributeGroupDb: attributeGroupDb,
+func NewAttributeQuery(attributeDb attributeDb) AttributeQuery {
+	return AttributeQuery{
+		attributeDb: attributeDb,
 	}
 }
 
-func (c AttributeGroupQuery) GetAttributeGroup(ctx context.Context, attributeGroupId metric.AttributeId) (metric.Attribute, error) {
-	var attributeGroup metric.Attribute
+func (c AttributeQuery) GetAttributeById(ctx context.Context, attributeId metric.AttributeId) (metric.Attribute, error) {
+	var attribute metric.Attribute
 	var err error
 
 	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
-		attributeGroupDto, err := c.attributeGroupDb.GetAttributeGroup(ctx, attributeGroupId.UUID())
+		attributeDto, err := c.attributeDb.GetAttributeById(ctx, attributeId.UUID())
 		if err != nil {
 			return err
 		}
 
-		attributeDtos, err := c.attributeGroupDb.GetAttributeOptionsByAttributeId(ctx, attributeGroupDto.Id)
+		attributeDtos, err := c.attributeDb.GetAttributeOptionsByAttributeId(ctx, attributeDto.Id)
 		if err != nil {
 			return err
 		}
 
-		attributeGroupDto.Options = attributeDtos
+		attributeDto.Options = attributeDtos
 
-		attributeGroup = metric.ReconstituteAttributeGroup(attributeGroupDto)
+		attribute = metric.ReconstituteAttribute(attributeDto)
 
 		return nil
 	})
 
-	return attributeGroup, err
+	return attribute, err
 }
 
-func (c AttributeGroupQuery) GetAttributeGroups(ctx context.Context) ([]metric.Attribute, error) {
-	attributeGroups := make([]metric.Attribute, 0)
+func (c AttributeQuery) GetAttributes(ctx context.Context) ([]metric.Attribute, error) {
+	attributes := make([]metric.Attribute, 0)
 
 	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
-		attributeGroupDtos, err := c.attributeGroupDb.GetAttributeGroups(ctx)
+		attributeDtos, err := c.attributeDb.GetAttributes(ctx)
 		if err != nil {
 			return err
 		}
 
-		attributeDtosMap, err := c.attributeGroupDb.GetAttributes(ctx)
+		optionDtosMap, err := c.attributeDb.GetAttributeOptions(ctx)
 		if err != nil {
 			return err
 		}
 
-		for _, attributeGroupDto := range attributeGroupDtos {
-			attributeDtos, ok := attributeDtosMap[attributeGroupDto.Id]
+		for _, attributeDto := range attributeDtos {
+			optionDtos, ok := optionDtosMap[attributeDto.Id]
 			if !ok {
-				return errors.New("attribute group attributes not found")
+				return errors.New("option not found")
 			}
 
-			attributeGroupDto.Options = attributeDtos
+			attributeDto.Options = optionDtos
 
-			attributeGroups = append(attributeGroups, metric.ReconstituteAttributeGroup(attributeGroupDto))
+			attributes = append(attributes, metric.ReconstituteAttribute(attributeDto))
 		}
 
 		return nil
 	})
 
-	return attributeGroups, err
+	return attributes, err
 }

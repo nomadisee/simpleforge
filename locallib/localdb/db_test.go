@@ -100,7 +100,7 @@ func TestWithTenantSchema(t *testing.T) {
 		clientName generic.Name
 	}{
 		{
-			name:       "valid_attribute_group",
+			name:       "valid_attribute",
 			ctx:        context.Background(),
 			clientId:   client.ClientId(uuid.New()),
 			clientName: generic.Name("simpleforge"),

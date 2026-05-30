@@ -8,29 +8,29 @@ import (
 	"simpleforge/locallib/localslice"
 )
 
-type GetAttributeGroupsQuery interface {
-	Execute(ctx context.Context) (query.GetAttributeGroupsOutput, error)
+type GetAttributesQuery interface {
+	Execute(ctx context.Context) (query.GetAttributesOutput, error)
 }
 
-type GetAttributeGroupsResponse struct {
-	AttributeGroups []GetAttributeGroupResponse
+type GetAttributesResponse struct {
+	Attributes []GetAttributeResponse
 }
 
-func NewGetAttributeGroups(getAttributeGroupsQuery GetAttributeGroupsQuery) localendpoint.Config {
-	return localendpoint.HandlerConfig[any, GetAttributeGroupsResponse]{
-		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute_groups", localendpoint.Tenant)),
+func NewGetAttributes(getAttributesQuery GetAttributesQuery) localendpoint.Config {
+	return localendpoint.HandlerConfig[any, GetAttributesResponse]{
+		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attributes", localendpoint.Tenant)),
 		Method: localendpoint.GET,
-		Handler: func(ctx context.Context, _ any) (GetAttributeGroupsResponse, error) {
-			response, err := getAttributeGroupsQuery.Execute(ctx)
+		Handler: func(ctx context.Context, _ any) (GetAttributesResponse, error) {
+			response, err := getAttributesQuery.Execute(ctx)
 			if err != nil {
-				return GetAttributeGroupsResponse{}, err
+				return GetAttributesResponse{}, err
 			}
 
-			return GetAttributeGroupsResponse{
-				AttributeGroups: localslice.Map(
-					response.AttributeGroups,
-					func(output query.GetAttributeGroupOutput) GetAttributeGroupResponse {
-						return GetAttributeGroupOutputToGetAttributeGroupResponse(output)
+			return GetAttributesResponse{
+				Attributes: localslice.Map(
+					response.Attributes,
+					func(output query.GetAttributeOutput) GetAttributeResponse {
+						return GetAttributeOutputToGetAttributeResponse(output)
 					},
 				),
 			}, nil
@@ -38,16 +38,18 @@ func NewGetAttributeGroups(getAttributeGroupsQuery GetAttributeGroupsQuery) loca
 	}
 }
 
-func GetAttributeGroupOutputToGetAttributeGroupResponse(response query.GetAttributeGroupOutput) GetAttributeGroupResponse {
-	return GetAttributeGroupResponse{
+func GetAttributeOutputToGetAttributeResponse(response query.GetAttributeOutput) GetAttributeResponse {
+	return GetAttributeResponse{
 		Id:   response.Id,
 		Name: response.Name,
-		Attributes: localslice.Map(
-			response.Attributes,
-			func(attribute query.GetAttributeOutput) GetAttributeResponse {
-				return GetAttributeResponse{
-					Id:   attribute.Id,
-					Name: attribute.Name,
+		Options: localslice.Map(
+			response.Options,
+			func(option query.GetAttributeOptionOutput) GetAttributeOptionResponse {
+				return GetAttributeOptionResponse{
+					Id:        option.Id,
+					Name:      option.Name,
+					Ordering:  option.Ordering,
+					IsDefault: option.IsDefault,
 				}
 			},
 		),

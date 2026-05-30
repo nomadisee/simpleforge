@@ -7,25 +7,25 @@ import (
 )
 
 type PlayerAttributeValueDto struct {
-	AttributeGroup metric.Attribute
-	Attribute      metric.AttributeOption
-	Value          string
+	Attributes metric.Attribute
+	Option     metric.AttributeOption
+	Value      string
 }
 
 type PlayerAttributeValue struct {
-	attributeGroup metric.Attribute
-	attribute      metric.AttributeOption
-	value          generic.Name
+	attribute metric.Attribute
+	option    metric.AttributeOption
+	value     generic.Name
 }
 
 func NewPlayerAttributeValue(dto PlayerAttributeValueDto) (PlayerAttributeValue, error) {
-	if !dto.AttributeGroup.Has(dto.Attribute) {
-		return PlayerAttributeValue{}, errors.New("attribute group does not contain attribute")
+	if !dto.Attributes.Has(dto.Option) {
+		return PlayerAttributeValue{}, errors.New("attribute does not contain option")
 	}
 
 	return PlayerAttributeValue{
-		attributeGroup: dto.AttributeGroup,
-		attribute:      dto.Attribute,
-		value:          generic.Name(dto.Value),
+		attribute: dto.Attributes,
+		option:    dto.Option,
+		value:     generic.Name(dto.Value),
 	}, nil
 }

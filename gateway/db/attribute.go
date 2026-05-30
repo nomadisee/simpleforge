@@ -22,127 +22,105 @@ type AttributeModel struct {
 	Name string    `db:"name"`
 }
 
-type AttributeGroupDb struct {
+type AttributeDb struct {
 	Db *localdb.DB
 }
 
-func NewAttributeGroupDb(db *localdb.DB) AttributeGroupDb {
-	return AttributeGroupDb{Db: db}
+func NewAttributeDb(db *localdb.DB) AttributeDb {
+	return AttributeDb{Db: db}
 }
 
-func (d AttributeGroupDb) InsertAttribute(ctx context.Context, attribute metric.Attribute) (uuid.UUID, error) {
-	query := `
-	INSERT INTO {{attribute}} (id, name) VALUES
-	($1, $2)
-	RETURNING id`
+func (d AttributeDb) InsertAttributeWithOptions(
+	ctx context.Context,
+	attribute metric.Attribute,
+) error {
+	insertAttribute := `
+        INSERT INTO {{attribute}} (id, name)
+        VALUES ($1, $2)
+    `
 
-	model := d.AttributeGroupToModel(attribute)
+	insertOptions := `
+        INSERT INTO {{attribute_option}}
+            (id, attribute_id, name, ordering, is_default)
+        SELECT
+            id,
+            $2,
+            name,
+            ordering,
+            is_default
+        FROM unnest(
+            $1::UUID[],
+            $3::TEXT[],
+            $4::INT[],
+            $5::BOOL[]
+        ) AS x(id, name, ordering, is_default)
+    `
 
-	id, err := localdb.QueryOne(ctx, d.Db, query, localdb.OneScanner[uuid.UUID], model.Id, model.Name)
-	if err != nil {
-		return uuid.UUID{}, err
-	}
+	var ids []uuid.UUID
+	var names []string
+	var orderings []int
+	var isDefaults []bool
 
-	return id, nil
-}
-
-func (d AttributeGroupDb) InsertAttributeOptions(ctx context.Context, attributeId metric.AttributeId, options []metric.AttributeOption) ([]metric.AttributeOptionDto, error) {
-	query := `
-	WITH inserted AS (
-    		INSERT INTO {{attribute_option}}
-        		(id, attribute_id, name, ordering, is_default)
-    		SELECT
-        		id,
-        		$2,
-        		name,
-        		ordering,
-        		is_default
-    		FROM unnest(
-        		$1::UUID[],
-        		$3::TEXT[],
-        		$4::INT[],
-        		$5::BOOL[]
-    		) AS x(id, name, ordering, is_default)
-    		RETURNING
-        		id,
-				attribute_id,
-        		name,
-        		ordering,
-        		is_default
-	)
-		SELECT
-    		id,
-			attribute_id,
-    		name,
-    		ordering,
-    		is_default
-		FROM inserted
-		ORDER BY ordering
-	`
-
-	ids := make([]uuid.UUID, 0, len(options))
-	names := make([]string, 0, len(options))
-	orderings := make([]int, 0, len(options))
-	isDefaults := make([]bool, 0, len(options))
-
-	for _, option := range options {
+	for _, option := range attribute.Options() {
 		ids = append(ids, option.Id().UUID())
 		names = append(names, option.Name().String())
 		orderings = append(orderings, option.Ordering())
 		isDefaults = append(isDefaults, option.IsDefault())
 	}
 
-	models, err := localdb.Query(
-		ctx,
-		d.Db,
-		query,
-		localdb.StructScanner[AttributeOptionModel],
-		ids,
-		attributeId.UUID(),
-		names,
-		orderings,
-		isDefaults,
-	)
-	if err != nil {
-		return nil, err
-	}
+	return d.Db.Batch(ctx, func(b *localdb.Batch) error {
+		b.Exec(
+			insertAttribute,
+			attribute.Id().UUID(),
+			attribute.Name().String(),
+		)
 
-	return localslice.Map(models, d.AttributeOptionModelToAttributeOptionDto), nil
+		b.Exec(
+			insertOptions,
+			ids,
+			attribute.Id().UUID(),
+			names,
+			orderings,
+			isDefaults,
+		)
+
+		return nil
+	})
 }
 
-func (d AttributeGroupDb) GetAttributeGroup(ctx context.Context, id uuid.UUID) (metric.AttributeDto, error) {
+func (d AttributeDb) GetAttributeById(ctx context.Context, id uuid.UUID) (metric.AttributeDto, error) {
 	query := `
-	SELECT mgar.id, mgar.name
-	FROM {{attribute_group}} mgar
-	WHERE mgar.id= $1
+	SELECT a.id, a.name
+	FROM {{attribute}} a
+	WHERE a.id= $1
 	`
 
-	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[AttributeOptionModel], id)
+	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[AttributeModel], id)
 	if err != nil {
 		return metric.AttributeDto{}, err
 	}
 
-	return d.modelToAttributeGroup(model), nil
+	return d.modelToAttribute(model), nil
 }
 
-func (d AttributeGroupDb) GetAttributeGroups(ctx context.Context) ([]metric.AttributeDto, error) {
+func (d AttributeDb) GetAttributes(ctx context.Context) ([]metric.AttributeDto, error) {
 	query := `
-	SELECT mgar.id, mgar.name
-	FROM {{attribute_group}} mgar
+	SELECT a.id, a.name
+	FROM {{attribute}} a
 	`
 
-	models, err := localdb.Query(ctx, d.Db, query, localdb.StructScanner[AttributeOptionModel])
+	models, err := localdb.Query(ctx, d.Db, query, localdb.StructScanner[AttributeModel])
 	if err != nil {
 		return nil, err
 	}
 
-	return localslice.Map(models, d.modelToAttributeGroup), nil
+	return localslice.Map(models, d.modelToAttribute), nil
 }
 
-func (d AttributeGroupDb) GetAttributeOptionsByAttributeId(ctx context.Context, id uuid.UUID) ([]metric.AttributeOptionDto, error) {
+func (d AttributeDb) GetAttributeOptionsByAttributeId(ctx context.Context, id uuid.UUID) ([]metric.AttributeOptionDto, error) {
 	query := `
 	SELECT ao.id, ao.attribute_id, ao.name, ao.ordering, ao.is_default
-	FROM {{attribute_options}} ao
+	FROM {{attribute_option}} ao
 	WHERE ao.attribute_id = $1
 	ORDER BY ao.ordering
 	`
@@ -152,13 +130,13 @@ func (d AttributeGroupDb) GetAttributeOptionsByAttributeId(ctx context.Context, 
 		return []metric.AttributeOptionDto{}, err
 	}
 
-	return localslice.Map(models, d.AttributeOptionModelToAttributeOptionDto), nil
+	return localslice.Map(models, d.attributeOptionModelToAttributeOptionDto), nil
 }
 
-func (d AttributeGroupDb) GetAttributes(ctx context.Context) (map[uuid.UUID][]metric.AttributeOptionDto, error) {
+func (d AttributeDb) GetAttributeOptions(ctx context.Context) (map[uuid.UUID][]metric.AttributeOptionDto, error) {
 	query := `
 	SELECT ao.id, ao.attribute_id, ao.name, ao.ordering, ao.is_default
-	FROM {{attribute_options}} ao
+	FROM {{attribute_option}} ao
 	ORDER BY ao.ordering
 	`
 
@@ -175,29 +153,21 @@ func (d AttributeGroupDb) GetAttributes(ctx context.Context) (map[uuid.UUID][]me
 
 		optionDtos[model.AttributeId] = append(
 			optionDtos[model.AttributeId],
-			d.AttributeOptionModelToAttributeOptionDto(model),
+			d.attributeOptionModelToAttributeOptionDto(model),
 		)
 	}
 
 	return optionDtos, nil
 }
 
-func (d *AttributeGroupDb) AttributeGroupToModel(attributeGroup metric.Attribute) AttributeOptionModel {
-	dto := attributeGroup.Dto()
-	return AttributeOptionModel{
-		Id:   dto.Id,
-		Name: dto.Name,
-	}
-}
-
-func (d *AttributeGroupDb) modelToAttributeGroup(model AttributeOptionModel) metric.AttributeDto {
+func (d *AttributeDb) modelToAttribute(model AttributeModel) metric.AttributeDto {
 	return metric.AttributeDto{
 		Id:   model.Id,
 		Name: model.Name,
 	}
 }
 
-func (db *AttributeGroupDb) AttributeOptionModelToAttributeOptionDto(model AttributeOptionModel) metric.AttributeOptionDto {
+func (db *AttributeDb) attributeOptionModelToAttributeOptionDto(model AttributeOptionModel) metric.AttributeOptionDto {
 	return metric.AttributeOptionDto{
 		Id:        model.Id,
 		Name:      model.Name,

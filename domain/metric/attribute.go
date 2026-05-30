@@ -10,17 +10,15 @@ import (
 )
 
 type AttributeDto struct {
-	Id                uuid.UUID
-	Name              string
-	Options           []AttributeOptionDto
-	DefaultOptionName string
+	Id      uuid.UUID
+	Name    string
+	Options []AttributeOptionDto
 }
 
 type Attribute struct {
-	id              AttributeId
-	name            generic.Name
-	options         []AttributeOption
-	defaultOptionId AttributeOptionId
+	id      AttributeId
+	name    generic.Name
+	options []AttributeOption
 }
 
 func NewAttribute(dto AttributeDto) (Attribute, error) {
@@ -33,7 +31,7 @@ func NewAttribute(dto AttributeDto) (Attribute, error) {
 	}
 
 	if localslice.HasDuplicate(localslice.Map(dto.Options, func(a AttributeOptionDto) string { return a.Name })) {
-		return Attribute{}, errors.New("option group cannot contain duplicates")
+		return Attribute{}, errors.New("attribute cannot contain duplicates")
 	}
 
 	options := make([]AttributeOption, 0, len(dto.Options))
@@ -53,33 +51,11 @@ func NewAttribute(dto AttributeDto) (Attribute, error) {
 		return Attribute{}, errors.New("attribute must have exactly one default option")
 	}
 
-	var defaultAttributeId AttributeOptionId
-	for _, option := range options {
-		if option.Name().String() == dto.DefaultOptionName {
-			defaultAttributeId = option.Id()
-			break
-		}
-	}
-	if defaultAttributeId.IsEmpty() {
-		return Attribute{}, errors.New("default option not found")
-	}
-
 	return Attribute{
-		id:              AttributeId(uuid.New()),
-		name:            generic.Name(dto.Name),
-		options:         options,
-		defaultOptionId: defaultAttributeId,
+		id:      AttributeId(uuid.New()),
+		name:    generic.Name(dto.Name),
+		options: options,
 	}, nil
-}
-
-func (a *Attribute) DefaultOption() AttributeOption {
-	for _, attribute := range a.options {
-		if attribute.Id() == a.defaultOptionId {
-			return attribute
-		}
-	}
-
-	return AttributeOption{}
 }
 
 func (a *Attribute) SetAttributes(attributes []AttributeOption) error {
@@ -88,7 +64,7 @@ func (a *Attribute) SetAttributes(attributes []AttributeOption) error {
 	}
 
 	if localslice.HasDuplicate(localslice.Map(attributes, func(a AttributeOption) string { return a.Name().String() })) {
-		return errors.New("attribute group cannot contain duplicates")
+		return errors.New("attribute cannot contain duplicates")
 	}
 
 	a.options = attributes
@@ -159,17 +135,16 @@ func (a *Attribute) Equals(other *Attribute) bool {
 
 func (a *Attribute) Dto() AttributeDto {
 	return AttributeDto{
-		Id:                a.id.UUID(),
-		Name:              a.name.String(),
-		Options:           localslice.Map(a.options, func(a AttributeOption) AttributeOptionDto { return a.dto() }),
-		DefaultOptionName: a.DefaultOption().Name().String(),
+		Id:      a.id.UUID(),
+		Name:    a.name.String(),
+		Options: localslice.Map(a.options, func(a AttributeOption) AttributeOptionDto { return a.dto() }),
 	}
 }
 
-func ReconstituteAttributeGroup(attributeGroupDto AttributeDto) Attribute {
+func ReconstituteAttribute(attributeDto AttributeDto) Attribute {
 	return Attribute{
-		id:      AttributeId(attributeGroupDto.Id),
-		name:    generic.Name(attributeGroupDto.Name),
-		options: localslice.Map(attributeGroupDto.Options, ReconstituteAttributeOption),
+		id:      AttributeId(attributeDto.Id),
+		name:    generic.Name(attributeDto.Name),
+		options: localslice.Map(attributeDto.Options, ReconstituteAttributeOption),
 	}
 }

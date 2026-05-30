@@ -6,45 +6,47 @@ import (
 	"simpleforge/locallib/localslice"
 )
 
-type AttributeGroupsRepo interface {
-	GetAttributeGroups(ctx context.Context) ([]metric.Attribute, error)
+type AttributesRepo interface {
+	GetAttributes(ctx context.Context) ([]metric.Attribute, error)
 }
 
-type GetAttributeGroupsOutput struct {
-	AttributeGroups []GetAttributeGroupOutput
+type GetAttributesOutput struct {
+	Attributes []GetAttributeOutput
 }
 
-type AttributeGroupsQuery struct {
-	attributeGroupsRepo AttributeGroupsRepo
+type AttributesQuery struct {
+	attributeRepo AttributesRepo
 }
 
-func NewAttributeGroupsQuery(attributeGroupsRepo AttributeGroupsRepo) AttributeGroupsQuery {
-	return AttributeGroupsQuery{
-		attributeGroupsRepo: attributeGroupsRepo,
+func NewAttributesQuery(attributesRepo AttributesRepo) AttributesQuery {
+	return AttributesQuery{
+		attributeRepo: attributesRepo,
 	}
 }
 
-func (c AttributeGroupsQuery) Execute(ctx context.Context) (GetAttributeGroupsOutput, error) {
-	attributeGroups, err := c.attributeGroupsRepo.GetAttributeGroups(ctx)
+func (c AttributesQuery) Execute(ctx context.Context) (GetAttributesOutput, error) {
+	attributes, err := c.attributeRepo.GetAttributes(ctx)
 	if err != nil {
-		return GetAttributeGroupsOutput{}, err
+		return GetAttributesOutput{}, err
 	}
 
-	return GetAttributeGroupsOutput{
-		AttributeGroups: localslice.Map(attributeGroups, c.AttributeGroupToGetAttributeGroupOutput),
+	return GetAttributesOutput{
+		Attributes: localslice.Map(attributes, c.AttributeToGetAttributeOutput),
 	}, nil
 }
 
-func (c AttributeGroupsQuery) AttributeGroupToGetAttributeGroupOutput(attributeGroup metric.Attribute) GetAttributeGroupOutput {
-	return GetAttributeGroupOutput{
-		Id:   attributeGroup.Id().UUID(),
-		Name: attributeGroup.Name().String(),
-		Attributes: localslice.Map(
-			attributeGroup.Options(),
-			func(a metric.AttributeOption) GetAttributeOutput {
-				return GetAttributeOutput{
-					Id:   a.Id().UUID(),
-					Name: a.Name().String(),
+func (c AttributesQuery) AttributeToGetAttributeOutput(attribute metric.Attribute) GetAttributeOutput {
+	return GetAttributeOutput{
+		Id:   attribute.Id().UUID(),
+		Name: attribute.Name().String(),
+		Options: localslice.Map(
+			attribute.Options(),
+			func(o metric.AttributeOption) GetAttributeOptionOutput {
+				return GetAttributeOptionOutput{
+					Id:        o.Id().UUID(),
+					Name:      o.Name().String(),
+					Ordering:  o.Ordering(),
+					IsDefault: o.IsDefault(),
 				}
 			},
 		),

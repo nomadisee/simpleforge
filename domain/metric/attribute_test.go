@@ -6,18 +6,18 @@ import (
 	"github.com/google/uuid"
 )
 
-func TestNewAttributeGroup(t *testing.T) {
+func TestNewAttribute(t *testing.T) {
 	tests := []struct {
-		name               string
-		attributeGroupId   AttributeId
-		attributeGroupName string
-		attributes         []AttributeOptionDto
-		wantErr            bool
+		name          string
+		attributeId   AttributeId
+		attributeName string
+		attributes    []AttributeOptionDto
+		wantErr       bool
 	}{
 		{
-			name:               "valid_attribute_group",
-			attributeGroupId:   AttributeId(uuid.New()),
-			attributeGroupName: "valid ranks",
+			name:          "valid_attribute",
+			attributeId:   AttributeId(uuid.New()),
+			attributeName: "valid ranks",
 			attributes: []AttributeOptionDto{
 				{
 					Name: "gold",
@@ -32,16 +32,16 @@ func TestNewAttributeGroup(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name:               "invalid_empty_attribute_group",
-			attributeGroupId:   AttributeId(uuid.New()),
-			attributeGroupName: "empty attribute group",
-			attributes:         nil,
-			wantErr:            true,
+			name:          "invalid_empty_attribute",
+			attributeId:   AttributeId(uuid.New()),
+			attributeName: "empty attribute",
+			attributes:    nil,
+			wantErr:       true,
 		},
 		{
-			name:               "invalid_duplicate_attributes_in_attribute_group",
-			attributeGroupId:   AttributeId(uuid.New()),
-			attributeGroupName: "invalid ranks",
+			name:          "invalid_duplicate_attributes_in_attribute",
+			attributeId:   AttributeId(uuid.New()),
+			attributeName: "invalid ranks",
 			attributes: []AttributeOptionDto{
 				{
 					Name: "gold",
@@ -61,7 +61,7 @@ func TestNewAttributeGroup(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			_, err := NewAttribute(
 				AttributeDto{
-					Name:    tt.attributeGroupName,
+					Name:    tt.attributeName,
 					Options: tt.attributes,
 				},
 			)

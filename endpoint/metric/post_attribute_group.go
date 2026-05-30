@@ -10,7 +10,7 @@ import (
 	"github.com/google/uuid"
 )
 
-type CreateAttributeGroupCommand interface {
+type CreateAttributeCommand interface {
 	Execute(ctx context.Context, input cmd.CreateAttributeInput) (cmd.CreateAttributeOutput, error)
 }
 
@@ -21,9 +21,8 @@ type PostAttributeOptionRequest struct {
 }
 
 type PostAttributeRequest struct {
-	Name              string                       `json:"name"`
-	Options           []PostAttributeOptionRequest `json:"options"`
-	DefaultOptionName string                       `json:"default_option_name"`
+	Name    string                       `json:"name"`
+	Options []PostAttributeOptionRequest `json:"options"`
 }
 
 type PostAttributeOptionResponse struct {
@@ -33,13 +32,12 @@ type PostAttributeOptionResponse struct {
 	IsDefault bool      `json:"is_default"`
 }
 type PostAttributeResponse struct {
-	Id            uuid.UUID                     `json:"id"`
-	Name          string                        `json:"name"`
-	Options       []PostAttributeOptionResponse `json:"options"`
-	DefaultOption PostAttributeOptionResponse   `json:"default_option_id"`
+	Id      uuid.UUID                     `json:"id"`
+	Name    string                        `json:"name"`
+	Options []PostAttributeOptionResponse `json:"options"`
 }
 
-func NewPostAttribute(createAttributeGroupCommand CreateAttributeGroupCommand) localendpoint.Config {
+func NewPostAttribute(createAttributeCommand CreateAttributeCommand) localendpoint.Config {
 	return localendpoint.HandlerConfig[PostAttributeRequest, PostAttributeResponse]{
 		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute", localendpoint.Tenant)),
 		Method: localendpoint.POST,
@@ -53,10 +51,9 @@ func NewPostAttribute(createAttributeGroupCommand CreateAttributeGroupCommand) l
 						Ordering:  attribute.Ordering,
 					}
 				}),
-				DefaultOptionName: request.DefaultOptionName,
 			}
 
-			response, err := createAttributeGroupCommand.Execute(ctx, input)
+			response, err := createAttributeCommand.Execute(ctx, input)
 			if err != nil {
 				return PostAttributeResponse{}, err
 			}
@@ -75,12 +72,6 @@ func NewPostAttribute(createAttributeGroupCommand CreateAttributeGroupCommand) l
 						}
 					},
 				),
-				DefaultOption: PostAttributeOptionResponse{
-					Id:        response.DefaultOption.OptionId,
-					Name:      response.DefaultOption.Name,
-					Ordering:  response.DefaultOption.Ordering,
-					IsDefault: response.DefaultOption.IsDefault,
-				},
 			}, nil
 		},
 	}

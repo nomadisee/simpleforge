@@ -8,50 +8,54 @@ import (
 	"github.com/google/uuid"
 )
 
-type AttributeGroupRepo interface {
-	GetAttributeGroup(ctx context.Context, id metric.AttributeId) (metric.Attribute, error)
+type AttributeRepo interface {
+	GetAttributeById(ctx context.Context, id metric.AttributeId) (metric.Attribute, error)
 }
 
-type GetAttributeGroupInput struct {
+type GetAttributeInput struct {
 	Id uuid.UUID
 }
 
+type GetAttributeOptionOutput struct {
+	Id        uuid.UUID
+	Name      string
+	Ordering  int
+	IsDefault bool
+}
+
 type GetAttributeOutput struct {
-	Id   uuid.UUID
-	Name string
+	Id      uuid.UUID
+	Name    string
+	Options []GetAttributeOptionOutput
 }
 
-type GetAttributeGroupOutput struct {
-	Id         uuid.UUID
-	Name       string
-	Attributes []GetAttributeOutput
+type AttributeQuery struct {
+	attributeRepo AttributeRepo
 }
 
-type AttributeGroupQuery struct {
-	attributeGroupRepo AttributeGroupRepo
-}
-
-func NewAttributeGroupQuery(attributeGroupRepo AttributeGroupRepo) AttributeGroupQuery {
-	return AttributeGroupQuery{
-		attributeGroupRepo: attributeGroupRepo,
+func NewAttributeQuery(attributeRepo AttributeRepo) AttributeQuery {
+	return AttributeQuery{
+		attributeRepo: attributeRepo,
 	}
 }
 
-func (c AttributeGroupQuery) Execute(ctx context.Context, input GetAttributeGroupInput) (GetAttributeGroupOutput, error) {
-	attributeGroup, err := c.attributeGroupRepo.GetAttributeGroup(ctx, metric.AttributeId(input.Id))
+func (c AttributeQuery) Execute(ctx context.Context, input GetAttributeInput) (GetAttributeOutput, error) {
+	attribute, err := c.attributeRepo.GetAttributeById(ctx, metric.AttributeId(input.Id))
 	if err != nil {
-		return GetAttributeGroupOutput{}, err
+		return GetAttributeOutput{}, err
 	}
 
-	return GetAttributeGroupOutput{
-		Id:   attributeGroup.Id().UUID(),
-		Name: attributeGroup.Name().String(),
-		Attributes: localslice.Map(
-			attributeGroup.Options(),
-			func(a metric.AttributeOption) GetAttributeOutput {
-				return GetAttributeOutput{
-					Id:   a.Id().UUID(),
-					Name: a.Name().String(),
+	return GetAttributeOutput{
+		Id:   attribute.Id().UUID(),
+		Name: attribute.Name().String(),
+		Options: localslice.Map(
+			attribute.Options(),
+			func(a metric.AttributeOption) GetAttributeOptionOutput {
+				return GetAttributeOptionOutput{
+					Id:        a.Id().UUID(),
+					Name:      a.Name().String(),
+					Ordering:  a.Ordering(),
+					IsDefault: a.IsDefault(),
 				}
 			},
 		),
