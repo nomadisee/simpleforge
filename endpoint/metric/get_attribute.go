@@ -3,6 +3,7 @@ package metric
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"simpleforge/app/metric/query"
 	"simpleforge/locallib/localendpoint"
 	"simpleforge/locallib/localslice"
@@ -31,14 +32,19 @@ type GetAttributeResponse struct {
 }
 
 func NewGetAttribute(getAttributeQuery GetAttributeQuery) localendpoint.Config {
-	return localendpoint.HandlerConfig[GetAttributeRequest, GetAttributeResponse]{
-		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute", localendpoint.Tenant)),
+	return localendpoint.HandlerConfig[*http.Request, GetAttributeResponse]{
+		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute/{%s}", localendpoint.Tenant, localendpoint.AttributeId)),
 		Method: localendpoint.GET,
-		Handler: func(ctx context.Context, request GetAttributeRequest) (GetAttributeResponse, error) {
+		Handler: func(ctx context.Context, request *http.Request) (GetAttributeResponse, error) {
+			uuid, err := localendpoint.PathVariable(request, localendpoint.AttributeId, localendpoint.UuidDecoder)
+			if err != nil {
+				return GetAttributeResponse{}, err
+			}
+
 			response, err := getAttributeQuery.Execute(
 				ctx,
 				query.GetAttributeInput{
-					Id: request.Id,
+					Id: uuid,
 				},
 			)
 			if err != nil {

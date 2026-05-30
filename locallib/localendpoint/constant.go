@@ -1,5 +1,6 @@
 package localendpoint
 
 const (
-	Tenant = "tenant"
+	Tenant      = "tenant"
+	AttributeId = "attribute_id"
 )

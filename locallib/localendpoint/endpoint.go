@@ -27,7 +27,7 @@ func NewEndpoint[TRequest, TResponse any](config HandlerConfig[TRequest, TRespon
 	case JSON:
 		fallthrough
 	default:
-		handler = JSONHandler(config.Handler)
+		handler = JSONHandler(config)
 	}
 
 	handler = methodHandler(config.Method, handler)
