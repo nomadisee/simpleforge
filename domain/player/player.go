@@ -1,32 +1,58 @@
 package player
 
 import (
-	"maps"
+	"errors"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/localslice"
+	"strings"
+
+	"github.com/google/uuid"
 )
 
+type PlayerDto struct {
+	Id               uuid.UUID
+	Name             string
+	AttributesGroups []metric.AttributeDto
+}
+
 type Player struct {
-	Id      PlayerID
-	Metrics map[generic.Name]metric.Metric
+	id               PlayerID
+	name             generic.Name
+	attributesGroups []metric.Attribute
 }
 
-// Missing metric is considered less than the other player
-func (p Player) IsGTEByMetricName(other Player, name generic.Name) bool {
-	if p.Metrics[name] == nil { // if you don't have the metric, you can't be greater than or equal to the other player
-		return false
+func NewPlayer(dto PlayerDto) (Player, error) {
+	if len(strings.TrimSpace(dto.Name)) == 0 {
+		return Player{}, errors.New("player name cannot be empty")
 	}
 
-	if other.Metrics[name] == nil { // if the other player doesn't have the metric, you are greater than or equal to them
-		return true
+	if localslice.HasDuplicate(
+		localslice.Map(
+			dto.AttributesGroups,
+			func(ag metric.AttributeDto) uuid.UUID {
+				return ag.Id
+			},
+		),
+	) {
+		return Player{}, errors.New("player cannot have duplicate attribute groups")
 	}
 
-	return p.Metrics[name].IsGTE(other.Metrics[name])
-}
-
-func ReconstitutePlayer(id PlayerID, metrics map[generic.Name]metric.Metric) Player {
 	return Player{
-		Id:      id,
-		Metrics: maps.Clone(metrics),
+		id:               PlayerID(uuid.New()),
+		name:             generic.Name(dto.Name),
+		attributesGroups: localslice.Map(dto.AttributesGroups, metric.ReconstituteAttributeGroup),
+	}, nil
+}
+
+func (p Player) GetAttributeGroups() []metric.Attribute {
+	return p.attributesGroups
+}
+
+func ReconstitutePlayer(dto PlayerDto) Player {
+	attributeGroups := localslice.Map(dto.AttributesGroups, metric.ReconstituteAttributeGroup)
+	return Player{
+		id:               PlayerID(dto.Id),
+		attributesGroups: attributeGroups,
 	}
 }

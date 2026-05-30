@@ -1,1 +1,1 @@
-DROP TABLE IF EXISTS metric_group_attribute_rel CASCADE;
+DROP TABLE IF EXISTS player_stat_value CASCADE;

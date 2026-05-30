@@ -11,59 +11,76 @@ import (
 )
 
 type CreateAttributeGroupCommand interface {
-	Execute(ctx context.Context, input cmd.CreateAttributeGroupInput) (cmd.CreateAttributeGroupOutput, error)
+	Execute(ctx context.Context, input cmd.CreateAttributeInput) (cmd.CreateAttributeOutput, error)
+}
+
+type PostAttributeOptionRequest struct {
+	Name      string `json:"name"`
+	Ordering  int    `json:"ordering"`
+	IsDefault bool   `json:"is_default"`
 }
 
 type PostAttributeRequest struct {
-	Name string `json:"name"`
+	Name              string                       `json:"name"`
+	Options           []PostAttributeOptionRequest `json:"options"`
+	DefaultOptionName string                       `json:"default_option_name"`
 }
 
-type PostAttributeGroupRequest struct {
-	Name       string                 `json:"name"`
-	Attributes []PostAttributeRequest `json:"attributes"`
+type PostAttributeOptionResponse struct {
+	Id        uuid.UUID `json:"id"`
+	Name      string    `json:"name"`
+	Ordering  int       `json:"ordering"`
+	IsDefault bool      `json:"is_default"`
 }
-
 type PostAttributeResponse struct {
-	Id   uuid.UUID `json:"id"`
-	Name string    `json:"name"`
-}
-type PostAttributeGroupResponse struct {
-	Id         uuid.UUID               `json:"id"`
-	Name       string                  `json:"name"`
-	Attributes []PostAttributeResponse `json:"attributes"`
+	Id            uuid.UUID                     `json:"id"`
+	Name          string                        `json:"name"`
+	Options       []PostAttributeOptionResponse `json:"options"`
+	DefaultOption PostAttributeOptionResponse   `json:"default_option_id"`
 }
 
-func NewPostAttributeGroup(createAttributeGroupCommand CreateAttributeGroupCommand) localendpoint.Config {
-	return localendpoint.HandlerConfig[PostAttributeGroupRequest, PostAttributeGroupResponse]{
-		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute_group", localendpoint.Tenant)),
+func NewPostAttribute(createAttributeGroupCommand CreateAttributeGroupCommand) localendpoint.Config {
+	return localendpoint.HandlerConfig[PostAttributeRequest, PostAttributeResponse]{
+		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute", localendpoint.Tenant)),
 		Method: localendpoint.POST,
-		Handler: func(ctx context.Context, request PostAttributeGroupRequest) (PostAttributeGroupResponse, error) {
-			input := cmd.CreateAttributeGroupInput{
+		Handler: func(ctx context.Context, request PostAttributeRequest) (PostAttributeResponse, error) {
+			input := cmd.CreateAttributeInput{
 				Name: request.Name,
-				Attributes: localslice.Map(request.Attributes, func(attribute PostAttributeRequest) cmd.CreateAttributeInput {
-					return cmd.CreateAttributeInput{
-						Name: attribute.Name,
+				Options: localslice.Map(request.Options, func(attribute PostAttributeOptionRequest) cmd.CreateAttributeOptionInput {
+					return cmd.CreateAttributeOptionInput{
+						Name:      attribute.Name,
+						IsDefault: attribute.IsDefault,
+						Ordering:  attribute.Ordering,
 					}
 				}),
+				DefaultOptionName: request.DefaultOptionName,
 			}
 
 			response, err := createAttributeGroupCommand.Execute(ctx, input)
 			if err != nil {
-				return PostAttributeGroupResponse{}, err
+				return PostAttributeResponse{}, err
 			}
 
-			return PostAttributeGroupResponse{
-				Id:   response.GroupId,
+			return PostAttributeResponse{
+				Id:   response.Id,
 				Name: response.Name,
-				Attributes: localslice.Map(
-					response.Attributes,
-					func(attribute cmd.CreateAttributeOutput) PostAttributeResponse {
-						return PostAttributeResponse{
-							Id:   attribute.AttributeId,
-							Name: attribute.Name,
+				Options: localslice.Map(
+					response.Options,
+					func(option cmd.CreateAttributeOptionOutput) PostAttributeOptionResponse {
+						return PostAttributeOptionResponse{
+							Id:        option.OptionId,
+							Name:      option.Name,
+							Ordering:  option.Ordering,
+							IsDefault: option.IsDefault,
 						}
 					},
 				),
+				DefaultOption: PostAttributeOptionResponse{
+					Id:        response.DefaultOption.OptionId,
+					Name:      response.DefaultOption.Name,
+					Ordering:  response.DefaultOption.Ordering,
+					IsDefault: response.DefaultOption.IsDefault,
+				},
 			}, nil
 		},
 	}

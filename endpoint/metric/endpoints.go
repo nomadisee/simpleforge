@@ -7,9 +7,11 @@ import (
 func Endpoints(
 	createAttributeGroupCommand CreateAttributeGroupCommand,
 	getAttributeGroupQuery GetAttributeGroupQuery,
+	getAttributeGroupsQuery GetAttributeGroupsQuery,
 ) []localendpoint.Config {
 	return localendpoint.Endpoints(
-		NewPostAttributeGroup(createAttributeGroupCommand),
+		NewPostAttribute(createAttributeGroupCommand),
 		NewGetAttributeGroup(getAttributeGroupQuery),
+		NewGetAttributeGroups(getAttributeGroupsQuery),
 	)
 }

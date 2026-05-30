@@ -9,7 +9,7 @@ import (
 )
 
 type AttributeGroupRepo interface {
-	GetAttributeGroup(ctx context.Context, id metric.AttributeGroupId) (metric.AttributeGroup, error)
+	GetAttributeGroup(ctx context.Context, id metric.AttributeId) (metric.Attribute, error)
 }
 
 type GetAttributeGroupInput struct {
@@ -38,7 +38,7 @@ func NewAttributeGroupQuery(attributeGroupRepo AttributeGroupRepo) AttributeGrou
 }
 
 func (c AttributeGroupQuery) Execute(ctx context.Context, input GetAttributeGroupInput) (GetAttributeGroupOutput, error) {
-	attributeGroup, err := c.attributeGroupRepo.GetAttributeGroup(ctx, metric.AttributeGroupId(input.Id))
+	attributeGroup, err := c.attributeGroupRepo.GetAttributeGroup(ctx, metric.AttributeId(input.Id))
 	if err != nil {
 		return GetAttributeGroupOutput{}, err
 	}
@@ -47,8 +47,8 @@ func (c AttributeGroupQuery) Execute(ctx context.Context, input GetAttributeGrou
 		Id:   attributeGroup.Id().UUID(),
 		Name: attributeGroup.Name().String(),
 		Attributes: localslice.Map(
-			attributeGroup.Attributes(),
-			func(a metric.Attribute) GetAttributeOutput {
+			attributeGroup.Options(),
+			func(a metric.AttributeOption) GetAttributeOutput {
 				return GetAttributeOutput{
 					Id:   a.Id().UUID(),
 					Name: a.Name().String(),

@@ -8,7 +8,6 @@ import (
 
 	"simpleforge/domain/client"
 	"simpleforge/domain/generic"
-	"simpleforge/locallib/localctx"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -101,7 +100,7 @@ func TestWithTenantSchema(t *testing.T) {
 		clientName generic.Name
 	}{
 		{
-			name:       "valid_group",
+			name:       "valid_attribute_group",
 			ctx:        context.Background(),
 			clientId:   client.ClientId(uuid.New()),
 			clientName: generic.Name("simpleforge"),
@@ -111,7 +110,7 @@ func TestWithTenantSchema(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := WithTenantSchema(
-				localctx.NewContext(tt.ctx, tt.clientId, tt.clientName, nil),
+				context.Background(),
 				tt.clientName.String(),
 			)
 

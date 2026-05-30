@@ -28,12 +28,12 @@ type GetAttributeGroupResponse struct {
 	Attributes []GetAttributeResponse `json:"attributes"`
 }
 
-func NewGetAttributeGroup(createAttributeGroupQuery GetAttributeGroupQuery) localendpoint.Config {
+func NewGetAttributeGroup(getAttributeGroupQuery GetAttributeGroupQuery) localendpoint.Config {
 	return localendpoint.HandlerConfig[GetAttributeGroupRequest, GetAttributeGroupResponse]{
 		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute_group", localendpoint.Tenant)),
 		Method: localendpoint.GET,
 		Handler: func(ctx context.Context, request GetAttributeGroupRequest) (GetAttributeGroupResponse, error) {
-			response, err := createAttributeGroupQuery.Execute(
+			response, err := getAttributeGroupQuery.Execute(
 				ctx,
 				query.GetAttributeGroupInput{
 					Id: request.Id,

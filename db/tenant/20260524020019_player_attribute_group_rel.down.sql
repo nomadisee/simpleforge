@@ -1,1 +1,0 @@
-DROP TABLE IF EXISTS player_metric_rel CASCADE;

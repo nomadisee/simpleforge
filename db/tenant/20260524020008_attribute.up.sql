@@ -5,9 +5,7 @@ CREATE TABLE attribute
     name TEXT NOT NULL
 );
 
-INSERT INTO attribute (name)
-VALUES ('diamond'),
-       ('platinum'),
-       ('gold'),
-       ('silver'),
-       ('bronze');
+INSERT INTO attribute(name)
+VALUES ('ranks'),
+       ('locations');
+

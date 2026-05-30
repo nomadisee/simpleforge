@@ -8,6 +8,7 @@ import (
 )
 
 type Stat struct {
+	id         StatId
 	name       generic.Name
 	value      generic.Number
 	valueRange generic.NumberRange
@@ -41,15 +42,6 @@ func NewStatWithRange(name generic.Name, value, min, max float64) (Stat, error) 
 
 func (s Stat) Name() generic.Name {
 	return s.name
-}
-
-func (s Stat) IsGTE(other Metric) bool {
-	switch o := other.(type) {
-	case Stat:
-		return s.value >= o.value
-	default:
-		return false
-	}
 }
 
 func ReconstituteStat(name generic.Name, stat generic.Number) Stat {

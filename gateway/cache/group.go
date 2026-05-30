@@ -10,34 +10,34 @@ import (
 )
 
 const (
-	groupCacheKey = "group"
+	attributeGroupCacheKey = "attribute_group"
 )
 
-type groupRecord struct {
-	groupId     string `db:"group_id"`
-	attributeId string `db:"attribute_id"`
-	name        string `db:"name"`
+type attributeGroupRecord struct {
+	attributeGroupId string `db:"attribute_group_id"`
+	attributeId      string `db:"attribute_id"`
+	name             string `db:"name"`
 }
 
-type GroupCache struct {
-	Redis[groupRecord]
+type AttributeGroupCache struct {
+	Redis[attributeGroupRecord]
 }
 
-func NewGroupCache(client *redis.Client) *GroupCache {
-	return &GroupCache{
-		Redis: NewRedis[groupRecord](client, groupCacheKey),
+func NewAttributeGroupCache(client *redis.Client) *AttributeGroupCache {
+	return &AttributeGroupCache{
+		Redis: NewRedis[attributeGroupRecord](client, attributeGroupCacheKey),
 	}
 }
 
-func (c GroupCache) UpsertGroups(ctx context.Context, groups map[metric.GroupId]metric.AttributeGroup) error {
+func (c AttributeGroupCache) UpsertGroups(ctx context.Context, attributeGroups map[metric.AttributeId]metric.Attribute) error {
 	var attributes []redis.Z
-	for _, group := range groups {
+	for _, attributeGroup := range attributeGroups {
 		score := 0.0
-		attributes = append(attributes, localslice.Map(group.Attributes(), func(a metric.Attribute) redis.Z {
+		attributes = append(attributes, localslice.Map(attributeGroup.Options(), func(a metric.AttributeOption) redis.Z {
 			score++
 			return redis.Z{
 				Score:  score,
-				Member: c.groupRecord(group, a),
+				Member: c.attributeGroupRecord(attributeGroup, a),
 			}
 		})...)
 	}
@@ -46,21 +46,21 @@ func (c GroupCache) UpsertGroups(ctx context.Context, groups map[metric.GroupId]
 	return nil
 }
 
-func (c GroupCache) UpsertGroup(ctx context.Context, group metric.AttributeGroup) error {
+func (c AttributeGroupCache) UpsertGroup(ctx context.Context, attributeGroup metric.Attribute) error {
 	score := 0.0
-	attributes := localslice.Map(group.Attributes(), func(a metric.Attribute) redis.Z {
+	attributes := localslice.Map(attributeGroup.Options(), func(a metric.AttributeOption) redis.Z {
 		score++
 		return redis.Z{
 			Score:  score,
-			Member: c.groupRecord(group, a),
+			Member: c.attributeGroupRecord(attributeGroup, a),
 		}
 	})
 
-	c.cache.ZAdd(ctx, groupCacheKey, attributes...)
+	c.cache.ZAdd(ctx, attributeGroupCacheKey, attributes...)
 	return nil
 }
 
-func (c GroupCache) GetGroups(ctx context.Context) (map[metric.GroupId]metric.AttributeGroup, bool, error) {
+func (c AttributeGroupCache) GetGroups(ctx context.Context) (map[metric.AttributeId]metric.Attribute, bool, error) {
 	records, err := c.GetAllOrdered(ctx)
 	if err != nil {
 		if err == redis.Nil {
@@ -69,17 +69,17 @@ func (c GroupCache) GetGroups(ctx context.Context) (map[metric.GroupId]metric.At
 		return nil, false, err
 	}
 
-	groups := make(map[metric.GroupId]metric.AttributeGroup)
+	attributeGroups := make(map[metric.AttributeId]metric.Attribute)
 	for _, record := range records {
-		groupUuid, err := uuid.Parse(record.groupId)
+		attributeGroupUuid, err := uuid.Parse(record.attributeGroupId)
 		if err != nil {
 			return nil, false, err
 		}
-		groupId := metric.GroupId(groupUuid)
+		attributeGroupId := metric.AttributeId(attributeGroupUuid)
 
-		var group metric.AttributeGroup
-		if existing, ok := groups[groupId]; ok {
-			group = existing
+		var attributeGroup metric.Attribute
+		if existing, ok := attributeGroups[attributeGroupId]; ok {
+			attributeGroup = existing
 		}
 
 		attributeUuid, err := uuid.Parse(record.attributeId)
@@ -87,25 +87,24 @@ func (c GroupCache) GetGroups(ctx context.Context) (map[metric.GroupId]metric.At
 			return nil, false, err
 		}
 
-		attribute := metric.ReconstituteAttribute(
-			metric.AttributeDto{
+		attribute := metric.ReconstituteAttributeOption(
+			metric.AttributeOptionDto{
 				Id:   attributeUuid,
 				Name: record.name,
 			},
-			&group,
 		)
 
-		group.AddAttribute(attribute)
-		groups[groupId] = group
+		attributeGroup.AddAttribute(attribute)
+		attributeGroups[attributeGroupId] = attributeGroup
 	}
 
-	return groups, true, nil
+	return attributeGroups, true, nil
 }
 
-func (c GroupCache) groupRecord(group metric.AttributeGroup, attribute metric.Attribute) groupRecord {
-	return groupRecord{
-		groupId:     group.Id().String(),
-		attributeId: attribute.Id().String(),
-		name:        attribute.Name().String(),
+func (c AttributeGroupCache) attributeGroupRecord(attributeGroup metric.Attribute, attribute metric.AttributeOption) attributeGroupRecord {
+	return attributeGroupRecord{
+		attributeGroupId: attributeGroup.Id().String(),
+		attributeId:      attribute.Id().String(),
+		name:             attribute.Name().String(),
 	}
 }

@@ -8,69 +8,88 @@ import (
 	"github.com/google/uuid"
 )
 
-type GroupRepo interface {
-	InsertGroup(ctx context.Context, group metric.AttributeGroup) (metric.AttributeGroup, error)
+type AttributeRepo interface {
+	InsertAttribute(ctx context.Context, attributeGroup metric.Attribute) (metric.Attribute, error)
+}
+
+type CreateAttributeOptionInput struct {
+	Name      string
+	Ordering  int
+	IsDefault bool
 }
 
 type CreateAttributeInput struct {
-	Name string
+	Name              string
+	Options           []CreateAttributeOptionInput
+	DefaultOptionName string
 }
 
-type CreateAttributeGroupInput struct {
-	Name       string
-	Attributes []CreateAttributeInput
+type CreateAttributeOptionOutput struct {
+	OptionId  uuid.UUID
+	Name      string
+	Ordering  int
+	IsDefault bool
 }
 
 type CreateAttributeOutput struct {
-	AttributeId uuid.UUID
-	Name        string
+	Id            uuid.UUID
+	Name          string
+	Options       []CreateAttributeOptionOutput
+	DefaultOption CreateAttributeOptionOutput
 }
 
-type CreateAttributeGroupOutput struct {
-	GroupId    uuid.UUID
-	Name       string
-	Attributes []CreateAttributeOutput
+type CreateAttributeCmd struct {
+	attributeRepo AttributeRepo
 }
 
-type GroupCmd struct {
-	groupRepo GroupRepo
-}
-
-func NewCreateAttributeGroupCmd(groupRepo GroupRepo) GroupCmd {
-	return GroupCmd{
-		groupRepo: groupRepo,
+func NewCreateAttributeGroupCmd(attributeRepo AttributeRepo) CreateAttributeCmd {
+	return CreateAttributeCmd{
+		attributeRepo: attributeRepo,
 	}
 }
 
-func (c GroupCmd) Execute(ctx context.Context, input CreateAttributeGroupInput) (CreateAttributeGroupOutput, error) {
-	group, err := metric.NewGroup(metric.AttributeGroupDto{
+func (c CreateAttributeCmd) Execute(ctx context.Context, input CreateAttributeInput) (CreateAttributeOutput, error) {
+	attribute, err := metric.NewAttribute(metric.AttributeDto{
 		Name: input.Name,
-		Attributes: localslice.Map(input.Attributes, func(a CreateAttributeInput) metric.AttributeDto {
-			return metric.AttributeDto{
-				Name: a.Name,
+		Options: localslice.Map(input.Options, func(a CreateAttributeOptionInput) metric.AttributeOptionDto {
+			return metric.AttributeOptionDto{
+				Name:      a.Name,
+				Ordering:  a.Ordering,
+				IsDefault: a.IsDefault,
 			}
 		}),
+		DefaultOptionName: input.DefaultOptionName,
 	})
 	if err != nil {
-		return CreateAttributeGroupOutput{}, err
+		return CreateAttributeOutput{}, err
 	}
 
-	group, err = c.groupRepo.InsertGroup(ctx, group)
+	attribute, err = c.attributeRepo.InsertAttribute(ctx, attribute)
 	if err != nil {
-		return CreateAttributeGroupOutput{}, err
+		return CreateAttributeOutput{}, err
 	}
 
-	return CreateAttributeGroupOutput{
-		GroupId: group.Id().UUID(),
-		Name:    group.Name().String(),
-		Attributes: localslice.Map(
-			group.Attributes(),
-			func(attribute metric.Attribute) CreateAttributeOutput {
-				return CreateAttributeOutput{
-					AttributeId: attribute.Id().UUID(),
-					Name:        attribute.Name().String(),
+	defaultOption := attribute.DefaultOption()
+
+	return CreateAttributeOutput{
+		Id:   attribute.Id().UUID(),
+		Name: attribute.Name().String(),
+		Options: localslice.Map(
+			attribute.Options(),
+			func(option metric.AttributeOption) CreateAttributeOptionOutput {
+				return CreateAttributeOptionOutput{
+					OptionId:  option.Id().UUID(),
+					Name:      option.Name().String(),
+					Ordering:  option.Ordering(),
+					IsDefault: option.IsDefault(),
 				}
 			},
 		),
+		DefaultOption: CreateAttributeOptionOutput{
+			OptionId:  defaultOption.Id().UUID(),
+			Name:      defaultOption.Name().String(),
+			Ordering:  defaultOption.Ordering(),
+			IsDefault: defaultOption.IsDefault(),
+		},
 	}, nil
 }
