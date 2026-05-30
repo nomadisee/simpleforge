@@ -8,23 +8,17 @@ import (
 	"github.com/google/uuid"
 )
 
-type GroupCache interface {
-	GetGroups(ctx context.Context) (map[metric.GroupId]metric.AttributeGroup, bool, error)
-}
-
 type attributeGroupDb interface {
 	GetAttributeGroup(ctx context.Context, id uuid.UUID) (metric.AttributeGroupDto, error)
 	GetAttributes(ctx context.Context, id uuid.UUID) ([]metric.AttributeDto, error)
 }
 
 type GroupQuery struct {
-	groupCache       GroupCache
 	attributeGroupDb attributeGroupDb
 }
 
-func NewGroupQuery(groupCache GroupCache, attributeGroupDb attributeGroupDb) GroupQuery {
+func NewGroupQuery(attributeGroupDb attributeGroupDb) GroupQuery {
 	return GroupQuery{
-		groupCache:       groupCache,
 		attributeGroupDb: attributeGroupDb,
 	}
 }

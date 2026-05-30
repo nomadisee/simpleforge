@@ -61,13 +61,13 @@ func main() {
 
 	// CACHE
 	cacheHealthCache := cache.NewHealthCache(redisClient)
-	attributeGroupCache := cache.NewGroupCache(redisClient)
+	_ = cache.NewGroupCache(redisClient)
 
 	// REPO
 	dbHealthRepo := health_queryrepo.NewDbHealthRepo(&dbHealthDb)
 	cacheHealthRepo := health_queryrepo.NewCacheHealthRepo(cacheHealthCache)
 	attributeGroupCmdRepo := cmdrepo.NewGroupRepo(attributeGroupDb)
-	attributeGroupQueryRepo := metric_queryrepo.NewGroupQuery(attributeGroupCache, attributeGroupDb)
+	attributeGroupQueryRepo := metric_queryrepo.NewGroupQuery(attributeGroupDb)
 
 	// COMMAND
 	createAttributeGroupCmd := cmd.NewCreateAttributeGroupCmd(attributeGroupCmdRepo)
