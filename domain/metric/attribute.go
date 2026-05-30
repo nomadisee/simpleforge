@@ -93,8 +93,13 @@ func (a *Attribute) Name() generic.Name {
 	return a.name
 }
 
-func (a *Attribute) Has(attribute AttributeOption) bool {
-	return localslice.Has(a.options, attribute)
+func (a *Attribute) Has(id AttributeOptionId) bool {
+	for _, option := range a.options {
+		if option.Id() == id {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Attribute) HasByName(name generic.Name) bool {

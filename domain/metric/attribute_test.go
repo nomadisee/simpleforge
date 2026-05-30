@@ -20,13 +20,28 @@ func TestNewAttribute(t *testing.T) {
 			attributeName: "valid ranks",
 			attributes: []AttributeOptionDto{
 				{
-					Name: "gold",
+					Id:        uuid.UUID{},
+					Name:      "gold",
+					Ordering:  1,
+					IsDefault: false,
 				},
 				{
-					Name: "silver",
+					Id:        uuid.UUID{},
+					Name:      "silver",
+					Ordering:  2,
+					IsDefault: false,
 				},
 				{
-					Name: "bronze",
+					Id:        uuid.UUID{},
+					Name:      "bronze",
+					Ordering:  3,
+					IsDefault: false,
+				},
+				{
+					Id:        uuid.UUID{},
+					Name:      "unranked",
+					Ordering:  4,
+					IsDefault: true,
 				},
 			},
 			wantErr: false,

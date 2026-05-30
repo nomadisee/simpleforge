@@ -2,30 +2,33 @@ package player
 
 import (
 	"errors"
-	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 )
 
 type PlayerAttributeValueDto struct {
 	Attributes metric.Attribute
-	Option     metric.AttributeOption
-	Value      string
+	OptionId   *metric.AttributeOptionId
 }
 
 type PlayerAttributeValue struct {
 	attribute metric.Attribute
-	option    metric.AttributeOption
-	value     generic.Name
+	optionId  *metric.AttributeOptionId
 }
 
 func NewPlayerAttributeValue(dto PlayerAttributeValueDto) (PlayerAttributeValue, error) {
-	if !dto.Attributes.Has(dto.Option) {
+	if dto.OptionId != nil && !dto.Attributes.Has(*dto.OptionId) {
 		return PlayerAttributeValue{}, errors.New("attribute does not contain option")
 	}
 
 	return PlayerAttributeValue{
 		attribute: dto.Attributes,
-		option:    dto.Option,
-		value:     generic.Name(dto.Value),
+		optionId:  dto.OptionId,
 	}, nil
+}
+
+func ReconstitutePlayerAttributeValue(dto PlayerAttributeValueDto) PlayerAttributeValue {
+	return PlayerAttributeValue{
+		attribute: dto.Attributes,
+		optionId:  dto.OptionId,
+	}
 }

@@ -3,7 +3,6 @@ package player
 import (
 	"errors"
 	"simpleforge/domain/generic"
-	"simpleforge/domain/metric"
 	"simpleforge/locallib/localslice"
 	"strings"
 
@@ -11,15 +10,15 @@ import (
 )
 
 type PlayerDto struct {
-	Id         uuid.UUID
-	Name       string
-	Attributes []metric.AttributeDto
+	Id              uuid.UUID
+	Name            string
+	AttributeValues []PlayerAttributeValueDto
 }
 
 type Player struct {
-	id         PlayerID
-	name       generic.Name
-	attributes []metric.Attribute
+	id               PlayerID
+	name             generic.Name
+	attributesValues []PlayerAttributeValue
 }
 
 func NewPlayer(dto PlayerDto) (Player, error) {
@@ -29,30 +28,35 @@ func NewPlayer(dto PlayerDto) (Player, error) {
 
 	if localslice.HasDuplicate(
 		localslice.Map(
-			dto.Attributes,
-			func(ag metric.AttributeDto) uuid.UUID {
-				return ag.Id
+			dto.AttributeValues,
+			func(attributeValue PlayerAttributeValueDto) uuid.UUID {
+				return attributeValue.Attributes.Id().UUID()
 			},
 		),
 	) {
 		return Player{}, errors.New("player cannot have duplicate option options")
 	}
 
+	attributesValues := make([]PlayerAttributeValue, 0, len(dto.AttributeValues))
+	for _, attributeValueDto := range dto.AttributeValues {
+		attributesValue, err := NewPlayerAttributeValue(attributeValueDto)
+		if err != nil {
+			return Player{}, err
+		}
+		attributesValues = append(attributesValues, attributesValue)
+	}
+
 	return Player{
-		id:         PlayerID(uuid.New()),
-		name:       generic.Name(dto.Name),
-		attributes: localslice.Map(dto.Attributes, metric.ReconstituteAttribute),
+		id:               PlayerID(uuid.New()),
+		name:             generic.Name(dto.Name),
+		attributesValues: attributesValues,
 	}, nil
 }
 
-func (p Player) GetAttributes() []metric.Attribute {
-	return p.attributes
-}
-
 func ReconstitutePlayer(dto PlayerDto) Player {
-	attribute := localslice.Map(dto.Attributes, metric.ReconstituteAttribute)
 	return Player{
-		id:         PlayerID(dto.Id),
-		attributes: attribute,
+		id:               PlayerID(dto.Id),
+		name:             generic.Name(dto.Name),
+		attributesValues: localslice.Map(dto.AttributeValues, ReconstitutePlayerAttributeValue),
 	}
 }
