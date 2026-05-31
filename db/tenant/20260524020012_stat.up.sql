@@ -7,7 +7,9 @@ CREATE TABLE stat
     max_value  NUMERIC,
     deleted BOOLEAN NOT NULL DEFAULT FALSE,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT uq_stat_name UNIQUE (name)
 );
 
 CREATE TRIGGER trg_stat_last_edited

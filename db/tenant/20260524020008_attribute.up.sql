@@ -5,8 +5,12 @@ CREATE TABLE attribute
     name TEXT NOT NULL,
     deleted BOOLEAN NOT NULL DEFAULT FALSE,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT uq_attribute_name UNIQUE (name)
 );
+
+
 
 CREATE TRIGGER trg_attribute_last_edited
     BEFORE UPDATE ON attribute
