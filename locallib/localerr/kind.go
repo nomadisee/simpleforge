@@ -8,7 +8,7 @@ type Kind string
 
 func (k Kind) Status() int {
 	definition, ok := definitions[k]
-	if !ok {
+	if !ok || definition.Status == 0 {
 		return http.StatusInternalServerError
 	}
 

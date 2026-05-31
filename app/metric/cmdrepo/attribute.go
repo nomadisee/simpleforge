@@ -4,6 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localctx"
+	"simpleforge/locallib/localerr"
 )
 
 type AttributeDb interface {
@@ -21,13 +22,20 @@ func NewAttributeRepo(attributeDb AttributeDb) AttributeRepo {
 }
 
 func (r AttributeRepo) InsertAttribute(ctx context.Context, attribute metric.Attribute) (metric.Attribute, error) {
-	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
-		if err := r.attributeDb.InsertAttributeWithOptions(ctx, attribute); err != nil {
-			return err
-		}
+	err := localctx.WithinTx(
+		ctx,
+		func(ctx context.Context) error {
+			err := r.attributeDb.InsertAttributeWithOptions(ctx, attribute)
+			if localerr.IsUniqueViolation(err) {
+				return localerr.Conflictf("attribute name %q has already been used", attribute.Name())
+			}
+			if err != nil {
+				return err
+			}
 
-		return nil
-	})
+			return nil
+		},
+	)
 	if err != nil {
 		return metric.Attribute{}, err
 	}

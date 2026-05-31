@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"simpleforge/locallib/localctx"
+	"simpleforge/locallib/localerr"
 
 	kithttp "github.com/go-kit/kit/transport/http"
 )
@@ -27,7 +28,7 @@ func JSONHandler[TRequest any, TResponse any](
 
 			if r.Body != nil && r.Method != http.MethodGet {
 				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-					return nil, err
+					return nil, localerr.BadRequest("invalid JSON request body")
 				}
 			}
 

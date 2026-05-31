@@ -2,6 +2,7 @@ package localendpoint
 
 import (
 	"net/http"
+	"simpleforge/locallib/localerr"
 )
 
 type Endpoint struct {
@@ -50,7 +51,7 @@ func methodHandler(method Method, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != methodString {
 			w.Header().Set("Allow", methodString)
-			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			WriteError(w, localerr.MethodNotAllowed("method not allowed"))
 			return
 		}
 

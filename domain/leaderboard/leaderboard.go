@@ -1,11 +1,11 @@
 package leaderboard
 
 import (
-	"errors"
 	"maps"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/query"
 	"simpleforge/domain/time"
+	"simpleforge/locallib/localerr"
 	"strings"
 
 	"github.com/google/uuid"
@@ -30,23 +30,23 @@ func NewBoard(
 	timeRange *time.TimeRange,
 ) (Board, error) {
 	if selectedStat.IsEmpty() {
-		return Board{}, errors.New("selected metric can not be empty")
+		return Board{}, localerr.Validation("leaderboard stat cannot be empty")
 	}
 
 	trimmedBoardName := strings.TrimSpace(boardName)
 	if trimmedBoardName == "" {
-		return Board{}, errors.New("board name can not be empty")
+		return Board{}, localerr.Validation("leaderboard name cannot be empty")
 	}
 
 	whereAttributes := maps.Clone(preCloneWhereAttributes)
 	for name, v := range whereAttributes {
 		if name.IsEmpty() {
-			return Board{}, errors.New("where attribute name can not be empty")
+			return Board{}, localerr.Validation("leaderboard filter name cannot be empty")
 		}
 
 		trimmedValue := strings.TrimSpace(v)
 		if trimmedValue == "" {
-			return Board{}, errors.New("where attribute value can not be empty")
+			return Board{}, localerr.Validation("leaderboard filter value cannot be empty")
 		}
 
 		whereAttributes[name] = trimmedValue

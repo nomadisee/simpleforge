@@ -1,6 +1,7 @@
 package player
 
 import (
+	"simpleforge/locallib/localerr"
 	"testing"
 
 	"simpleforge/domain/metric"
@@ -58,6 +59,9 @@ func TestNewPlayerAttributeValue(t *testing.T) {
 			})
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("NewPlayerAttributeValue() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if tt.wantErr && !localerr.Is(err, localerr.KindValidation) {
+				t.Fatalf("NewAttribute() error kind = %v, want validation", err)
 			}
 		})
 	}

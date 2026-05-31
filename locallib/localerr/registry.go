@@ -17,13 +17,21 @@ import (
 // KIND & KIND -> HTTP MAPPING
 
 const (
+	KindMethodNotAllowed Kind = "method_not_allowed"
+
 	KindBadRequest Kind = "bad_request"
 	KindNotFound   Kind = "not_found"
 	KindConflict   Kind = "conflict"
 	KindInternal   Kind = "internal"
+
+	KindValidation Kind = "validation"
 )
 
 var definitions = map[Kind]Definition{
+	KindMethodNotAllowed: {
+		Status: http.StatusMethodNotAllowed,
+	},
+
 	KindBadRequest: {
 		Status: http.StatusBadRequest,
 	},
@@ -36,6 +44,11 @@ var definitions = map[Kind]Definition{
 	KindInternal: {
 		Status:         http.StatusInternalServerError,
 		DefaultMessage: "something went wrong",
+	},
+
+	KindValidation: {
+		Status:         http.StatusBadRequest,
+		DefaultMessage: "invalid request",
 	},
 }
 

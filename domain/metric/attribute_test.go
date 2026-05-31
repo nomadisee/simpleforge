@@ -1,6 +1,7 @@
 package metric
 
 import (
+	"simpleforge/locallib/localerr"
 	"testing"
 
 	"github.com/google/uuid"
@@ -129,6 +130,10 @@ func TestNewAttribute(t *testing.T) {
 			attribute, err := NewAttribute(dto)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("NewAttribute() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if tt.wantErr && !localerr.Is(err, localerr.KindValidation) {
+				t.Fatalf("NewAttribute() error kind = %v, want validation", err)
 			}
 
 			if tt.wantErr {

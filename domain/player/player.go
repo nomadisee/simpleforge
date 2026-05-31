@@ -1,8 +1,8 @@
 package player
 
 import (
-	"errors"
 	"simpleforge/domain/generic"
+	"simpleforge/locallib/localerr"
 	"simpleforge/locallib/localslice"
 	"strings"
 
@@ -23,7 +23,7 @@ type Player struct {
 
 func NewPlayer(dto PlayerDto) (Player, error) {
 	if len(strings.TrimSpace(dto.Name)) == 0 {
-		return Player{}, errors.New("player name cannot be empty")
+		return Player{}, localerr.Validation("player name cannot be empty")
 	}
 
 	if localslice.HasDuplicate(
@@ -34,7 +34,7 @@ func NewPlayer(dto PlayerDto) (Player, error) {
 			},
 		),
 	) {
-		return Player{}, errors.New("player cannot have duplicate option options")
+		return Player{}, localerr.Validation("player cannot use the same attribute more than once")
 	}
 
 	attributesValues := make([]PlayerAttributeValue, 0, len(dto.AttributeValues))

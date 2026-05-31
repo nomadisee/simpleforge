@@ -13,7 +13,7 @@ type GetAttributesQuery interface {
 }
 
 type GetAttributesResponse struct {
-	Attributes []GetAttributeByIdResponse
+	Attributes []GetAttributeByIdResponse `json:"attributes"`
 }
 
 func NewGetAttributes(getAttributesQuery GetAttributesQuery) localendpoint.Config {

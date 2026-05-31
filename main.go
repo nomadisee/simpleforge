@@ -51,9 +51,6 @@ func main() {
 			Addr: fmt.Sprintf("%s:%d", cfg.Cache.Host, cfg.Cache.Port),
 		},
 	)
-	if err != nil {
-		panic(err)
-	}
 
 	// DB
 	dbHealthDb := db.NewHealthDb(database)

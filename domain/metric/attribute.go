@@ -1,8 +1,8 @@
 package metric
 
 import (
-	"errors"
 	"simpleforge/domain/generic"
+	"simpleforge/locallib/localerr"
 	"simpleforge/locallib/localslice"
 	"slices"
 	"strings"
@@ -24,19 +24,19 @@ type Attribute struct {
 
 func NewAttribute(dto AttributeDto) (Attribute, error) {
 	if strings.TrimSpace(dto.Name) == "" {
-		return Attribute{}, errors.New("attribute name cannot be empty")
+		return Attribute{}, localerr.Validation("attribute name cannot be empty")
 	}
 
 	if len(dto.Options) == 0 {
-		return Attribute{}, errors.New("attribute must have options")
+		return Attribute{}, localerr.Validation("attribute must have at least one option")
 	}
 
 	if localslice.HasDuplicate(localslice.Map(dto.Options, func(a AttributeOptionDto) string { return a.Name })) {
-		return Attribute{}, errors.New("attribute cannot contain duplicates")
+		return Attribute{}, localerr.Validation("attribute cannot contain duplicate options")
 	}
 
 	if localslice.HasDuplicate(localslice.Map(dto.Options, func(a AttributeOptionDto) int { return a.Ordering })) {
-		return Attribute{}, errors.New("attribute cannot contain duplicate orderings")
+		return Attribute{}, localerr.Validation("attribute cannot contain duplicate orderings")
 	}
 
 	options := make([]AttributeOption, 0, len(dto.Options))
@@ -53,7 +53,7 @@ func NewAttribute(dto AttributeDto) (Attribute, error) {
 		options = append(options, option)
 	}
 	if isDefaultCount != 1 {
-		return Attribute{}, errors.New("attribute must have exactly one default option")
+		return Attribute{}, localerr.Validation("attribute must have exactly one default option")
 	}
 
 	return Attribute{
@@ -65,11 +65,11 @@ func NewAttribute(dto AttributeDto) (Attribute, error) {
 
 func (a *Attribute) SetOptions(options []AttributeOption) error {
 	if len(options) == 0 {
-		return errors.New("attribute group cannot be empty")
+		return localerr.Validation("attribute must have at least one option")
 	}
 
 	if localslice.HasDuplicate(localslice.Map(options, func(a AttributeOption) string { return a.Name().String() })) {
-		return errors.New("attribute cannot contain duplicates")
+		return localerr.Validation("attribute cannot contain duplicate options")
 	}
 
 	a.options = options

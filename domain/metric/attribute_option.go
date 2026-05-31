@@ -1,8 +1,8 @@
 package metric
 
 import (
-	"errors"
 	"simpleforge/domain/generic"
+	"simpleforge/locallib/localerr"
 	"strings"
 
 	"github.com/google/uuid"
@@ -25,11 +25,11 @@ type AttributeOption struct {
 // private as it is owned by Attribute which ensures data integrity
 func newAttributeOption(dto AttributeOptionDto) (AttributeOption, error) {
 	if strings.TrimSpace(dto.Name) == "" {
-		return AttributeOption{}, errors.New("attribute name cannot be empty")
+		return AttributeOption{}, localerr.Validation("attribute option name cannot be empty")
 	}
 
 	if dto.Ordering < 1 {
-		return AttributeOption{}, errors.New("attribute ordering must be greater than 0")
+		return AttributeOption{}, localerr.Validation("attribute ordering must be greater than 0")
 	}
 
 	return AttributeOption{

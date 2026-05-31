@@ -3,6 +3,7 @@ package leaderboard
 import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/query"
+	"simpleforge/locallib/localerr"
 	"testing"
 )
 
@@ -71,6 +72,10 @@ func TestNewBoard(t *testing.T) {
 
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if tt.wantErr && !localerr.Is(err, localerr.KindValidation) {
+				t.Fatalf("NewAttribute() error kind = %v, want validation", err)
 			}
 		})
 	}

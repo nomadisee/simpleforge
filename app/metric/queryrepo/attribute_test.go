@@ -29,7 +29,7 @@ func (db *fakeAttributeQueryDb) GetAttributes(_ context.Context) ([]metric.Attri
 	return db.attributes, nil
 }
 
-func (db *fakeAttributeQueryDb) GetAttributeByName(_ context.Context, _ uuid.UUID) (metric.AttributeDto, error) {
+func (db *fakeAttributeQueryDb) GetAttributeByName(_ context.Context, _ string) (metric.AttributeDto, error) {
 	if db.getAttributeErr != nil {
 		return metric.AttributeDto{}, db.getAttributeErr
 	}
@@ -70,7 +70,7 @@ func TestAttributeQueryRepoGetAttributeById(t *testing.T) {
 		}
 		repo := NewAttributeQuery(db)
 
-		attribute, err := repo.GetAttributeByName(queryRepoTxContext(), metric.AttributeId(attributeID))
+		attribute, err := repo.GetAttributeByName(queryRepoTxContext(), "region")
 		if err != nil {
 			t.Fatalf("GetAttributeByName() error = %v", err)
 		}
@@ -88,7 +88,7 @@ func TestAttributeQueryRepoGetAttributeById(t *testing.T) {
 		wantErr := errors.New("attribute failed")
 		repo := NewAttributeQuery(&fakeAttributeQueryDb{getAttributeErr: wantErr})
 
-		_, err := repo.GetAttributeByName(queryRepoTxContext(), metric.AttributeId(attributeID))
+		_, err := repo.GetAttributeByName(queryRepoTxContext(), "region")
 		if !errors.Is(err, wantErr) {
 			t.Fatalf("GetAttributeByName() error = %v, want %v", err, wantErr)
 		}
@@ -101,14 +101,14 @@ func TestAttributeQueryRepoGetAttributeById(t *testing.T) {
 			getOptionsByIDErr: wantErr,
 		})
 
-		_, err := repo.GetAttributeByName(queryRepoTxContext(), metric.AttributeId(attributeID))
+		_, err := repo.GetAttributeByName(queryRepoTxContext(), "region")
 		if !errors.Is(err, wantErr) {
 			t.Fatalf("GetAttributeByName() error = %v, want %v", err, wantErr)
 		}
 	})
 }
 
-func TestAttributeQueryRepoGetAttributes(t *testing.T) {
+func TestAttributeQueryRepoGetAttributeByName(t *testing.T) {
 	firstID := uuid.New()
 	secondID := uuid.New()
 

@@ -1,8 +1,8 @@
 package player
 
 import (
-	"errors"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/localerr"
 )
 
 type PlayerAttributeValueDto struct {
@@ -17,7 +17,7 @@ type PlayerAttributeValue struct {
 
 func NewPlayerAttributeValue(dto PlayerAttributeValueDto) (PlayerAttributeValue, error) {
 	if dto.OptionId != nil && !dto.Attributes.Has(*dto.OptionId) {
-		return PlayerAttributeValue{}, errors.New("attribute does not contain option")
+		return PlayerAttributeValue{}, localerr.Validation("selected option does not belong to this attribute")
 	}
 
 	return PlayerAttributeValue{

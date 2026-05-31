@@ -12,14 +12,14 @@ type Config struct {
 	Port     int    `yaml:"port"`
 	Debug    bool   `yaml:"debug"`
 	Database struct {
-		Host     string `yaml:"Host"`
+		Host     string `yaml:"host"`
 		Port     int    `yaml:"port"`
 		User     string `yaml:"user"`
 		Password string `yaml:"password"`
 		Name     string `yaml:"name"`
 	} `yaml:"database"`
 	Cache struct {
-		Host string `yaml:"Host"`
+		Host string `yaml:"host"`
 		Port int    `yaml:"port"`
 	} `yaml:"cache"`
 }

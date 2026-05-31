@@ -5,19 +5,20 @@ import (
 	"errors"
 	"testing"
 
+	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 
 	"github.com/google/uuid"
 )
 
-type fakeAttributeByIDRepo struct {
-	gotID     metric.AttributeId
+type fakeAttributeByNameRepo struct {
+	gotName   generic.Name
 	attribute metric.Attribute
 	err       error
 }
 
-func (r *fakeAttributeByIDRepo) GetAttributeByName(_ context.Context, id metric.AttributeId) (metric.Attribute, error) {
-	r.gotID = id
+func (r *fakeAttributeByNameRepo) GetAttributeByName(_ context.Context, name generic.Name) (metric.Attribute, error) {
+	r.gotName = name
 	if r.err != nil {
 		return metric.Attribute{}, r.err
 	}
@@ -42,18 +43,18 @@ func mustQueryAttribute(t *testing.T) metric.Attribute {
 }
 
 func TestGetAttributeQueryExecute(t *testing.T) {
-	t.Run("valid id returns attribute output", func(t *testing.T) {
+	t.Run("valid name returns attribute output", func(t *testing.T) {
 		attribute := mustQueryAttribute(t)
-		repo := &fakeAttributeByIDRepo{attribute: attribute}
+		repo := &fakeAttributeByNameRepo{attribute: attribute}
 		q := NewAttributeQuery(repo)
 
-		output, err := q.Execute(context.Background(), GetAttributeByIdInput{Id: attribute.Id().UUID()})
+		output, err := q.Execute(context.Background(), GetAttributeByIdInput{Name: "region"})
 		if err != nil {
 			t.Fatalf("Execute() error = %v", err)
 		}
 
-		if repo.gotID != attribute.Id() {
-			t.Fatalf("repo id = %v, want %v", repo.gotID, attribute.Id())
+		if repo.gotName != "region" {
+			t.Fatalf("repo name = %q, want region", repo.gotName)
 		}
 
 		if output.Id != attribute.Id().UUID() || output.Name != attribute.Name().String() {
@@ -71,12 +72,14 @@ func TestGetAttributeQueryExecute(t *testing.T) {
 
 	t.Run("repo error propagates", func(t *testing.T) {
 		wantErr := errors.New("query failed")
-		repo := &fakeAttributeByIDRepo{err: wantErr}
+		repo := &fakeAttributeByNameRepo{err: wantErr}
 		q := NewAttributeQuery(repo)
 
-		_, err := q.Execute(context.Background(), GetAttributeByIdInput{Id: uuid.New()})
+		_, err := q.Execute(context.Background(), GetAttributeByIdInput{Name: "region"})
 		if !errors.Is(err, wantErr) {
 			t.Fatalf("Execute() error = %v, want %v", err, wantErr)
 		}
 	})
+
+	_ = uuid.Nil
 }

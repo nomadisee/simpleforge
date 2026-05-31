@@ -69,7 +69,7 @@ func (c AttributeQuery) GetAttributes(ctx context.Context) ([]metric.Attribute, 
 		for _, attributeDto := range attributeDtos {
 			optionDtos, ok := optionDtosMap[attributeDto.Id]
 			if !ok {
-				return localerr.NotFound("attribute options not found")
+				return localerr.NotFoundf("attribute options not found for attribute %q", attributeDto.Name)
 			}
 
 			attributeDto.Options = optionDtos

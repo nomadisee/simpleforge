@@ -3,10 +3,13 @@ package cmdrepo
 import (
 	"context"
 	"errors"
+	"simpleforge/locallib/localerr"
 	"testing"
 
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localctx"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type fakeAttributeDb struct {
@@ -81,6 +84,25 @@ func TestAttributeRepoInsertAttribute(t *testing.T) {
 		_, err := repo.InsertAttribute(context.Background(), mustCmdRepoAttribute(t))
 		if !errors.Is(err, localctx.ErrMissingTxRunner) {
 			t.Fatalf("InsertAttribute() error = %v, want %v", err, localctx.ErrMissingTxRunner)
+		}
+	})
+
+	t.Run("unique violation returns gamer-friendly conflict", func(t *testing.T) {
+		db := &fakeAttributeDb{
+			err: &pgconn.PgError{
+				Code: localerr.PostgresUniqueViolation,
+			},
+		}
+		repo := NewAttributeRepo(db)
+
+		_, err := repo.InsertAttribute(txContext(), mustCmdRepoAttribute(t))
+		if !localerr.Is(err, localerr.KindConflict) {
+			t.Fatalf("InsertAttribute() error = %v, want conflict", err)
+		}
+
+		want := `attribute name "ranks" has already been used`
+		if err.Error() != want {
+			t.Fatalf("InsertAttribute() error = %q, want %q", err.Error(), want)
 		}
 	})
 }

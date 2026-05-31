@@ -1,42 +1,58 @@
 package metric
 
 import (
-	"errors"
 	"math"
 	"simpleforge/domain/generic"
+	"simpleforge/locallib/localerr"
 	"strings"
+
+	"github.com/google/uuid"
 )
+
+type StatDto struct {
+	Id       uuid.UUID
+	Name     string
+	MinValue float64
+	MaxValue float64
+}
+
+type NewStatDto struct {
+	Id       uuid.UUID
+	Name     string
+	MinValue *float64
+	MaxValue *float64
+}
 
 type Stat struct {
 	id         StatId
 	name       generic.Name
-	value      generic.Number
 	valueRange generic.NumberRange
 }
 
-func NewStat(name generic.Name, value float64) (Stat, error) {
-	return NewStatWithRange(name, value, math.SmallestNonzeroFloat64, math.MaxFloat64)
-}
-
-func NewStatWithRange(name generic.Name, value, min, max float64) (Stat, error) {
-	if strings.TrimSpace(name.String()) == "" {
-		return Stat{}, errors.New("stat name cannot be empty")
+func NewStat(dto NewStatDto) (Stat, error) {
+	if strings.TrimSpace(dto.Name) == "" {
+		return Stat{}, localerr.Validation("stat name cannot be empty")
 	}
 
-	vrange := generic.NumberRange{
-		Min: min,
-		Max: max,
+	if dto.MinValue == nil {
+		floatMin := math.SmallestNonzeroFloat64
+		dto.MinValue = &floatMin
 	}
 
-	vnumber := generic.Number(value)
-	if !vrange.Contains(vnumber) {
-		return Stat{}, errors.New("stat name out of range")
+	if dto.MaxValue == nil {
+		floatMax := math.MaxFloat64
+		dto.MaxValue = &floatMax
+	}
+
+	valueRange, err := generic.NewNumberRange(*dto.MinValue, *dto.MaxValue)
+	if err != nil {
+		return Stat{}, err
 	}
 
 	return Stat{
-		name:       name,
-		value:      vnumber,
-		valueRange: vrange,
+		id:         StatId(uuid.New()),
+		name:       generic.Name(dto.Name),
+		valueRange: valueRange,
 	}, nil
 }
 
@@ -44,9 +60,23 @@ func (s Stat) Name() generic.Name {
 	return s.name
 }
 
-func ReconstituteStat(name generic.Name, stat generic.Number) Stat {
+func (s Stat) ValueRange() generic.NumberRange {
+	return s.valueRange
+}
+
+func (s Stat) Dto() StatDto {
+	return StatDto{
+		Id:       s.id.UUID(),
+		Name:     string(s.name),
+		MinValue: s.valueRange.Min(),
+		MaxValue: s.valueRange.Max(),
+	}
+}
+
+func ReconstituteStat(dto StatDto) Stat {
 	return Stat{
-		name:  name,
-		value: stat,
+		id:         StatId(dto.Id),
+		name:       generic.Name(dto.Name),
+		valueRange: generic.ReconstituteNumberRange(dto.MinValue, dto.MaxValue),
 	}
 }

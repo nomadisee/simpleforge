@@ -63,7 +63,7 @@ func MustPathVariable[T any](params Params, name string) T {
 
 	t, err := Decoder[T]()(strResult)
 	if err != nil {
-		panicBadRequest(err)
+		panicBadRequest(fmt.Errorf("invalid path variable %q", name))
 	}
 
 	return t
@@ -88,7 +88,7 @@ func OptionalQueryParam[T any](params Params, name string) *T {
 
 	t, err := Decoder[T]()(strResult)
 	if err != nil {
-		panicBadRequest(err)
+		panicBadRequest(fmt.Errorf("invalid query param %q", name))
 	}
 
 	return &t
