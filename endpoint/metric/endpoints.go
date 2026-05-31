@@ -6,12 +6,18 @@ import (
 
 func Endpoints(
 	createAttributeCommand CreateAttributeCommand,
-	getAttributeQuery GetAttributeByIdQuery,
+	getAttributeQuery GetAttributeByNameQuery,
 	getAttributesQuery GetAttributesQuery,
+	createStatCommand CreateStatCommand,
+	getStatByNameQuery GetStatByNameQuery,
+	getStatsQuery GetStatsQuery,
 ) []localendpoint.Config {
 	return localendpoint.Endpoints(
 		NewPostAttribute(createAttributeCommand),
-		NewGetAttributeById(getAttributeQuery),
+		NewGetAttributeByName(getAttributeQuery),
 		NewGetAttributes(getAttributesQuery),
+		NewPostStat(createStatCommand),
+		NewGetStatByName(getStatByNameQuery),
+		NewGetStats(getStatsQuery),
 	)
 }

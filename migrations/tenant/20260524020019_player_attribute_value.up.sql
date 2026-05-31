@@ -5,6 +5,7 @@ CREATE TABLE player_attribute_value
     attribute_id        UUID NOT NULL,
     attribute_option_id UUID NULL,
     deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at TIMESTAMPTZ NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 

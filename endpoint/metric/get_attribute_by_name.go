@@ -10,12 +10,8 @@ import (
 	"github.com/google/uuid"
 )
 
-type GetAttributeByIdQuery interface {
-	Execute(ctx context.Context, input query.GetAttributeByIdInput) (query.GetAttributeByIdOutput, error)
-}
-
-type GetAttributeByIdRequest struct {
-	Id uuid.UUID `json:"id"`
+type GetAttributeByNameQuery interface {
+	Execute(ctx context.Context, input query.GetAttributeByNameInput) (query.GetAttributeByNameOutput, error)
 }
 
 type GetAttributeByIdOptionResponse struct {
@@ -24,32 +20,32 @@ type GetAttributeByIdOptionResponse struct {
 	Ordering  int       `json:"ordering"`
 	IsDefault bool      `json:"is_default"`
 }
-type GetAttributeByIdResponse struct {
+type GetAttributeByNameResponse struct {
 	Id      uuid.UUID                        `json:"id"`
 	Name    string                           `json:"name"`
 	Options []GetAttributeByIdOptionResponse `json:"options"`
 }
 
-func NewGetAttributeById(getAttributeQuery GetAttributeByIdQuery) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetAttributeByIdResponse, error) {
+func NewGetAttributeByName(getAttributeQuery GetAttributeByNameQuery) localendpoint.Config {
+	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetAttributeByNameResponse, error) {
 		name := localendpoint.MustQueryParam[string](r.Params(), localendpoint.AttributeName)
 
 		response, err := getAttributeQuery.Execute(
 			ctx,
-			query.GetAttributeByIdInput{
+			query.GetAttributeByNameInput{
 				Name: name,
 			},
 		)
 		if err != nil {
-			return GetAttributeByIdResponse{}, err
+			return GetAttributeByNameResponse{}, err
 		}
 
-		return GetAttributeByIdResponse{
+		return GetAttributeByNameResponse{
 			Id:   response.Id,
 			Name: response.Name,
 			Options: localslice.Map(
 				response.Options,
-				func(option query.GetAttributeOptionOutput) GetAttributeByIdOptionResponse {
+				func(option query.GetAttributeByNameOptionOutput) GetAttributeByIdOptionResponse {
 					return GetAttributeByIdOptionResponse{
 						Id:        option.Id,
 						Name:      option.Name,
@@ -61,7 +57,7 @@ func NewGetAttributeById(getAttributeQuery GetAttributeByIdQuery) localendpoint.
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, GetAttributeByIdResponse]{
+	return localendpoint.HandlerConfig[any, GetAttributeByNameResponse]{
 		Path: localendpoint.Path(
 			fmt.Sprintf("/tenant/{%s}/attribute", localendpoint.Tenant),
 		),

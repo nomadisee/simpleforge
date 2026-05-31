@@ -6,6 +6,7 @@ CREATE TABLE player_stat_event
     stat_id     UUID        NOT NULL,
     value       NUMERIC     NOT NULL,
     deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at TIMESTAMPTZ NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 

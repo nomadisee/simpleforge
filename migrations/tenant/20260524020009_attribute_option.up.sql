@@ -6,6 +6,7 @@ CREATE TABLE attribute_option
     name         TEXT NOT NULL,
     ordering     INT  NOT NULL,
     is_default   BOOL NOT NULL DEFAULT FALSE,
+    deleted_at TIMESTAMPTZ NULL,
     deleted BOOLEAN NOT NULL DEFAULT FALSE,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW(),

@@ -5,6 +5,7 @@ CREATE TABLE stat
     name TEXT NOT NULL,
     min_value  NUMERIC,
     max_value  NUMERIC,
+    deleted_at TIMESTAMPTZ NULL,
     deleted BOOLEAN NOT NULL DEFAULT FALSE,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW(),

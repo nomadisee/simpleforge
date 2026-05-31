@@ -13,21 +13,21 @@ type AttributeRepo interface {
 	GetAttributeByName(ctx context.Context, name generic.Name) (metric.Attribute, error)
 }
 
-type GetAttributeByIdInput struct {
+type GetAttributeByNameInput struct {
 	Name string
 }
 
-type GetAttributeOptionOutput struct {
+type GetAttributeByNameOptionOutput struct {
 	Id        uuid.UUID
 	Name      string
 	Ordering  int
 	IsDefault bool
 }
 
-type GetAttributeByIdOutput struct {
+type GetAttributeByNameOutput struct {
 	Id      uuid.UUID
 	Name    string
-	Options []GetAttributeOptionOutput
+	Options []GetAttributeByNameOptionOutput
 }
 
 type AttributeQuery struct {
@@ -40,19 +40,19 @@ func NewAttributeQuery(attributeRepo AttributeRepo) AttributeQuery {
 	}
 }
 
-func (c AttributeQuery) Execute(ctx context.Context, input GetAttributeByIdInput) (GetAttributeByIdOutput, error) {
+func (c AttributeQuery) Execute(ctx context.Context, input GetAttributeByNameInput) (GetAttributeByNameOutput, error) {
 	attribute, err := c.attributeRepo.GetAttributeByName(ctx, generic.Name(input.Name))
 	if err != nil {
-		return GetAttributeByIdOutput{}, err
+		return GetAttributeByNameOutput{}, err
 	}
 
-	return GetAttributeByIdOutput{
+	return GetAttributeByNameOutput{
 		Id:   attribute.Id().UUID(),
 		Name: attribute.Name().String(),
 		Options: localslice.Map(
 			attribute.Options(),
-			func(a metric.AttributeOption) GetAttributeOptionOutput {
-				return GetAttributeOptionOutput{
+			func(a metric.AttributeOption) GetAttributeByNameOptionOutput {
+				return GetAttributeByNameOptionOutput{
 					Id:        a.Id().UUID(),
 					Name:      a.Name().String(),
 					Ordering:  a.Ordering(),

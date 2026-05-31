@@ -24,6 +24,21 @@ func NewStatDb(db *localdb.DB) StatDb {
 	return StatDb{Db: db}
 }
 
+func (d StatDb) InsertStat(
+	ctx context.Context,
+	stat metric.Stat,
+) error {
+	query := `
+        INSERT INTO {{stat}} (id, name, min_value, max_value)
+        VALUES ($1, $2, $3, $4)
+    `
+
+	model := d.statToModel(stat.Dto())
+
+	_, err := d.Db.Exec(ctx, query, model.Id, model.Name, model.MinValue, model.MaxValue)
+	return err
+}
+
 func (d StatDb) GetStatByName(ctx context.Context, name string) (metric.StatDto, error) {
 	query := `
 	SELECT s.id, s.name, s.min_value, s.max_value
@@ -59,5 +74,14 @@ func (d *StatDb) modelToStat(model StatModel) metric.StatDto {
 		Name:     model.Name,
 		MinValue: model.MinValue,
 		MaxValue: model.MaxValue,
+	}
+}
+
+func (d *StatDb) statToModel(stat metric.StatDto) StatModel {
+	return StatModel{
+		Id:       stat.Id,
+		Name:     stat.Name,
+		MinValue: stat.MinValue,
+		MaxValue: stat.MaxValue,
 	}
 }

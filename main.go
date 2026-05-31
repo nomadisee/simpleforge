@@ -55,6 +55,7 @@ func main() {
 	// DB
 	dbHealthDb := db.NewHealthDb(database)
 	attributeDb := db.NewAttributeDb(database)
+	statDb := db.NewStatDb(database)
 
 	// CACHE
 	cacheHealthCache := cache.NewHealthCache(redisClient)
@@ -62,17 +63,23 @@ func main() {
 	// REPO
 	dbHealthRepo := health_queryrepo.NewDbHealthRepo(&dbHealthDb)
 	cacheHealthRepo := health_queryrepo.NewCacheHealthRepo(cacheHealthCache)
+
 	attributeCmdRepo := cmdrepo.NewAttributeRepo(attributeDb)
 	attributeQueryRepo := metric_queryrepo.NewAttributeQuery(attributeDb)
+	statCmdRepo := cmdrepo.NewStatRepo(statDb)
+	statQueryRepo := metric_queryrepo.NewStatQuery(statDb)
 
 	// COMMAND
 	createAttributeCmd := cmd.NewCreateAttributeCmd(attributeCmdRepo)
+	createStatCmd := cmd.NewCreateStatCmd(statCmdRepo)
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
 	cacheHealthQuery := health_query.NewCacheHealthQuery(cacheHealthRepo)
 	getAttributeQuery := metric_query.NewAttributeQuery(attributeQueryRepo)
 	getAttributesQuery := metric_query.NewAttributesQuery(attributeQueryRepo)
+	getStatByNameQuery := metric_query.NewGetStatByNameQuery(statQueryRepo)
+	getStatsQuery := metric_query.NewStatsQuery(statQueryRepo)
 
 	// ENDPOINT
 	endpointsConfigs := health.Endpoints(
@@ -86,6 +93,9 @@ func main() {
 			createAttributeCmd,
 			getAttributeQuery,
 			getAttributesQuery,
+			createStatCmd,
+			getStatByNameQuery,
+			getStatsQuery,
 		)...,
 	)
 

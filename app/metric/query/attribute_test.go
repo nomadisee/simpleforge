@@ -48,7 +48,7 @@ func TestGetAttributeQueryExecute(t *testing.T) {
 		repo := &fakeAttributeByNameRepo{attribute: attribute}
 		q := NewAttributeQuery(repo)
 
-		output, err := q.Execute(context.Background(), GetAttributeByIdInput{Name: "region"})
+		output, err := q.Execute(context.Background(), GetAttributeByNameInput{Name: "region"})
 		if err != nil {
 			t.Fatalf("Execute() error = %v", err)
 		}
@@ -75,7 +75,7 @@ func TestGetAttributeQueryExecute(t *testing.T) {
 		repo := &fakeAttributeByNameRepo{err: wantErr}
 		q := NewAttributeQuery(repo)
 
-		_, err := q.Execute(context.Background(), GetAttributeByIdInput{Name: "region"})
+		_, err := q.Execute(context.Background(), GetAttributeByNameInput{Name: "region"})
 		if !errors.Is(err, wantErr) {
 			t.Fatalf("Execute() error = %v, want %v", err, wantErr)
 		}

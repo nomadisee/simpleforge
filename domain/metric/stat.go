@@ -17,7 +17,6 @@ type StatDto struct {
 }
 
 type NewStatDto struct {
-	Id       uuid.UUID
 	Name     string
 	MinValue *float64
 	MaxValue *float64
@@ -54,6 +53,10 @@ func NewStat(dto NewStatDto) (Stat, error) {
 		name:       generic.Name(dto.Name),
 		valueRange: valueRange,
 	}, nil
+}
+
+func (s Stat) Id() StatId {
+	return s.id
 }
 
 func (s Stat) Name() generic.Name {
