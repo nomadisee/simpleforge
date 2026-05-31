@@ -14,7 +14,7 @@ func NewGetServiceHealth() localendpoint.Config {
 		Path:   "/health",
 		Method: localendpoint.GET,
 		Codec:  localendpoint.JSON,
-		Handler: func(ctx context.Context, request any) (ServiceResponse, error) {
+		Handler: func(ctx context.Context, request localendpoint.Request[any]) (ServiceResponse, error) {
 			return ServiceResponse{
 				Status: "ok",
 			}, nil

@@ -3,7 +3,6 @@ package metric
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"simpleforge/app/metric/query"
 	"simpleforge/locallib/localendpoint"
 	"simpleforge/locallib/localslice"
@@ -32,40 +31,41 @@ type GetAttributeByIdResponse struct {
 }
 
 func NewGetAttributeById(getAttributeQuery GetAttributeByIdQuery) localendpoint.Config {
-	return localendpoint.HandlerConfig[*http.Request, GetAttributeByIdResponse]{
-		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute/{%s}", localendpoint.Tenant, localendpoint.AttributeId)),
-		Method: localendpoint.GET,
-		Handler: func(ctx context.Context, r *http.Request) (GetAttributeByIdResponse, error) {
-			uuid, err := localendpoint.PathVariable(r, localendpoint.AttributeId, localendpoint.UuidDecoder)
-			if err != nil {
-				return GetAttributeByIdResponse{}, err
-			}
+	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetAttributeByIdResponse, error) {
+		uuid := localendpoint.MustPathVariable[uuid.UUID](r.HTTP, localendpoint.AttributeId)
 
-			response, err := getAttributeQuery.Execute(
-				ctx,
-				query.GetAttributeByIdInput{
-					Id: uuid,
+		response, err := getAttributeQuery.Execute(
+			ctx,
+			query.GetAttributeByIdInput{
+				Id: uuid,
+			},
+		)
+		if err != nil {
+			return GetAttributeByIdResponse{}, err
+		}
+
+		return GetAttributeByIdResponse{
+			Id:   response.Id,
+			Name: response.Name,
+			Options: localslice.Map(
+				response.Options,
+				func(option query.GetAttributeOptionOutput) GetAttributeByIdOptionResponse {
+					return GetAttributeByIdOptionResponse{
+						Id:        option.Id,
+						Name:      option.Name,
+						Ordering:  option.Ordering,
+						IsDefault: option.IsDefault,
+					}
 				},
-			)
-			if err != nil {
-				return GetAttributeByIdResponse{}, err
-			}
+			),
+		}, nil
+	}
 
-			return GetAttributeByIdResponse{
-				Id:   response.Id,
-				Name: response.Name,
-				Options: localslice.Map(
-					response.Options,
-					func(option query.GetAttributeOptionOutput) GetAttributeByIdOptionResponse {
-						return GetAttributeByIdOptionResponse{
-							Id:        option.Id,
-							Name:      option.Name,
-							Ordering:  option.Ordering,
-							IsDefault: option.IsDefault,
-						}
-					},
-				),
-			}, nil
-		},
+	return localendpoint.HandlerConfig[any, GetAttributeByIdResponse]{
+		Path: localendpoint.Path(
+			fmt.Sprintf("/tenant/{%s}/attribute/{%s}", localendpoint.Tenant, localendpoint.AttributeId),
+		),
+		Method:  localendpoint.GET,
+		Handler: handler,
 	}
 }

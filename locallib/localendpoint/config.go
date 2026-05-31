@@ -8,6 +8,7 @@ import (
 
 type Config interface {
 	Build(runner localctx.TxRunner) Endpoint
+	getQueryParams() map[string]struct{}
 }
 
 type HandlerConfig[TRequest, TResponse any] struct {
@@ -15,9 +16,18 @@ type HandlerConfig[TRequest, TResponse any] struct {
 	Method Method
 	Codec  Codec
 
+	queryParams map[string]struct{}
+
 	txRunner localctx.TxRunner
 
-	Handler func(ctx context.Context, request TRequest) (response TResponse, err error)
+	Handler func(ctx context.Context, request Request[TRequest]) (response TResponse, err error)
+}
+
+func (c HandlerConfig[TRequest, TResponse]) WithQueryParams(params ...string) {
+	c.queryParams = make(map[string]struct{}, len(params))
+	for _, p := range params {
+		c.queryParams[p] = struct{}{}
+	}
 }
 
 func (c HandlerConfig[TRequest, TResponse]) Build(runner localctx.TxRunner) Endpoint {
@@ -45,4 +55,12 @@ func (c *HandlerConfig[TRequest, TResponse]) Validate() error {
 	}
 
 	return nil
+}
+
+func (c HandlerConfig[TRequest, TResponse]) getQueryParams() map[string]struct{} {
+	if c.queryParams == nil {
+		return map[string]struct{}{}
+	}
+
+	return c.queryParams
 }

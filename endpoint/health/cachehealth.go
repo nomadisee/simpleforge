@@ -18,7 +18,7 @@ func NewGetCacheHealth(cacheHealthQuery CacheHealthQuery) localendpoint.Config {
 	return localendpoint.HandlerConfig[any, CacheResponse]{
 		Path:   "/cache_health",
 		Method: localendpoint.GET,
-		Handler: func(ctx context.Context, request any) (CacheResponse, error) {
+		Handler: func(ctx context.Context, request localendpoint.Request[any]) (CacheResponse, error) {
 			status, err := cacheHealthQuery.Execute(ctx)
 			if err != nil {
 				return CacheResponse{}, err

@@ -17,24 +17,26 @@ type GetAttributesResponse struct {
 }
 
 func NewGetAttributes(getAttributesQuery GetAttributesQuery) localendpoint.Config {
-	return localendpoint.HandlerConfig[any, GetAttributesResponse]{
-		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attributes", localendpoint.Tenant)),
-		Method: localendpoint.GET,
-		Handler: func(ctx context.Context, _ any) (GetAttributesResponse, error) {
-			response, err := getAttributesQuery.Execute(ctx)
-			if err != nil {
-				return GetAttributesResponse{}, err
-			}
+	handler := func(ctx context.Context, _ localendpoint.Request[any]) (GetAttributesResponse, error) {
+		response, err := getAttributesQuery.Execute(ctx)
+		if err != nil {
+			return GetAttributesResponse{}, err
+		}
 
-			return GetAttributesResponse{
-				Attributes: localslice.Map(
-					response.Attributes,
-					func(output query.GetAttributeByIdOutput) GetAttributeByIdResponse {
-						return GetAttributeOutputToGetAttributeResponse(output)
-					},
-				),
-			}, nil
-		},
+		return GetAttributesResponse{
+			Attributes: localslice.Map(
+				response.Attributes,
+				func(output query.GetAttributeByIdOutput) GetAttributeByIdResponse {
+					return GetAttributeOutputToGetAttributeResponse(output)
+				},
+			),
+		}, nil
+	}
+
+	return localendpoint.HandlerConfig[any, GetAttributesResponse]{
+		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attributes", localendpoint.Tenant)),
+		Method:  localendpoint.GET,
+		Handler: handler,
 	}
 }
 

@@ -38,41 +38,43 @@ type PostAttributeResponse struct {
 }
 
 func NewPostAttribute(createAttributeCommand CreateAttributeCommand) localendpoint.Config {
-	return localendpoint.HandlerConfig[PostAttributeRequest, PostAttributeResponse]{
-		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute", localendpoint.Tenant)),
-		Method: localendpoint.POST,
-		Handler: func(ctx context.Context, request PostAttributeRequest) (PostAttributeResponse, error) {
-			input := cmd.CreateAttributeInput{
-				Name: request.Name,
-				Options: localslice.Map(request.Options, func(attribute PostAttributeOptionRequest) cmd.CreateAttributeOptionInput {
-					return cmd.CreateAttributeOptionInput{
-						Name:      attribute.Name,
-						IsDefault: attribute.IsDefault,
-						Ordering:  attribute.Ordering,
+	handler := func(ctx context.Context, r localendpoint.Request[PostAttributeRequest]) (PostAttributeResponse, error) {
+		input := cmd.CreateAttributeInput{
+			Name: r.Body.Name,
+			Options: localslice.Map(r.Body.Options, func(attribute PostAttributeOptionRequest) cmd.CreateAttributeOptionInput {
+				return cmd.CreateAttributeOptionInput{
+					Name:      attribute.Name,
+					IsDefault: attribute.IsDefault,
+					Ordering:  attribute.Ordering,
+				}
+			}),
+		}
+
+		response, err := createAttributeCommand.Execute(ctx, input)
+		if err != nil {
+			return PostAttributeResponse{}, err
+		}
+
+		return PostAttributeResponse{
+			Id:   response.Id,
+			Name: response.Name,
+			Options: localslice.Map(
+				response.Options,
+				func(option cmd.CreateAttributeOptionOutput) PostAttributeOptionResponse {
+					return PostAttributeOptionResponse{
+						Id:        option.OptionId,
+						Name:      option.Name,
+						Ordering:  option.Ordering,
+						IsDefault: option.IsDefault,
 					}
-				}),
-			}
+				},
+			),
+		}, nil
+	}
 
-			response, err := createAttributeCommand.Execute(ctx, input)
-			if err != nil {
-				return PostAttributeResponse{}, err
-			}
-
-			return PostAttributeResponse{
-				Id:   response.Id,
-				Name: response.Name,
-				Options: localslice.Map(
-					response.Options,
-					func(option cmd.CreateAttributeOptionOutput) PostAttributeOptionResponse {
-						return PostAttributeOptionResponse{
-							Id:        option.OptionId,
-							Name:      option.Name,
-							Ordering:  option.Ordering,
-							IsDefault: option.IsDefault,
-						}
-					},
-				),
-			}, nil
-		},
+	return localendpoint.HandlerConfig[PostAttributeRequest, PostAttributeResponse]{
+		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute", localendpoint.Tenant)),
+		Method:  localendpoint.POST,
+		Handler: handler,
 	}
 }

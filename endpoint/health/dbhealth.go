@@ -15,18 +15,20 @@ type DbResponse struct {
 }
 
 func NewGetDbHealth(dbHealthQuery DbHealthQuery) localendpoint.Config {
-	return localendpoint.HandlerConfig[any, DbResponse]{
-		Path:   "/db_health",
-		Method: localendpoint.GET,
-		Handler: func(ctx context.Context, request any) (DbResponse, error) {
-			status, err := dbHealthQuery.Execute(ctx)
-			if err != nil {
-				return DbResponse{}, err
-			}
+	handler := func(ctx context.Context, _ localendpoint.Request[any]) (DbResponse, error) {
+		status, err := dbHealthQuery.Execute(ctx)
+		if err != nil {
+			return DbResponse{}, err
+		}
 
-			return DbResponse{
-				Status: status.Status,
-			}, nil
-		},
+		return DbResponse{
+			Status: status.Status,
+		}, nil
+	}
+
+	return localendpoint.HandlerConfig[any, DbResponse]{
+		Path:    "/db_health",
+		Method:  localendpoint.GET,
+		Handler: handler,
 	}
 }
