@@ -32,7 +32,7 @@ type GetAttributeByIdResponse struct {
 
 func NewGetAttributeById(getAttributeQuery GetAttributeByIdQuery) localendpoint.Config {
 	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetAttributeByIdResponse, error) {
-		uuid := localendpoint.MustQueryParam[uuid.UUID](r.HTTP, localendpoint.AttributeId)
+		uuid := localendpoint.MustQueryParam[uuid.UUID](r.Params(), localendpoint.AttributeId)
 
 		response, err := getAttributeQuery.Execute(
 			ctx,
@@ -67,5 +67,7 @@ func NewGetAttributeById(getAttributeQuery GetAttributeByIdQuery) localendpoint.
 		),
 		Method:  localendpoint.GET,
 		Handler: handler,
-	}
+	}.WithQueryParams(
+		localendpoint.AttributeId,
+	)
 }

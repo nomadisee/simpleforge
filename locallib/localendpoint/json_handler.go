@@ -36,7 +36,7 @@ func JSONHandler[TRequest any, TResponse any](
 				}
 			}
 
-			return NewRequest(r, body, config), nil
+			return NewRequest(r, body, config.queryParams), nil
 		},
 
 		func(_ context.Context, w http.ResponseWriter, response any) error {

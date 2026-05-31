@@ -9,12 +9,22 @@ import (
 )
 
 type Request[T any] struct {
-	HTTP *http.Request
-	Body T
+	params Params
+	Body   T
 }
 
-func NewRequest[T any](r *http.Request, body T, config Config) Request[T] {
-	return Request[T]{HTTP: r, Body: body}
+func NewRequest[T any](r *http.Request, body T, queryParams map[string]struct{}) Request[T] {
+	return Request[T]{
+		params: Params{
+			HTTP:        r,
+			queryParams: queryParams,
+		},
+		Body: body,
+	}
+}
+
+func (r *Request[T]) Params() Params {
+	return r.params
 }
 
 func Decoder[T any]() func(string) (T, error) {
@@ -45,8 +55,8 @@ func Decoder[T any]() func(string) (T, error) {
 	return nil
 }
 
-func MustPathVariable[T any](r *http.Request, name string) T {
-	strResult := r.PathValue(name)
+func MustPathVariable[T any](params Params, name string) T {
+	strResult := params.HTTP.PathValue(name)
 	if strResult == "" {
 		panicBadRequest(fmt.Errorf("missing path variable %q", name))
 	}
@@ -59,8 +69,8 @@ func MustPathVariable[T any](r *http.Request, name string) T {
 	return t
 }
 
-func MustQueryParam[T any](r *http.Request, name string) T {
-	t := OptionalQueryParam[T](r, name)
+func MustQueryParam[T any](params Params, name string) T {
+	t := OptionalQueryParam[T](params, name)
 	if t == nil {
 		panicBadRequest(fmt.Errorf("missing query param %q", name))
 	}
@@ -68,8 +78,10 @@ func MustQueryParam[T any](r *http.Request, name string) T {
 	return *t
 }
 
-func OptionalQueryParam[T any](r *http.Request, name string) *T {
-	strResult := r.URL.Query().Get(name)
+func OptionalQueryParam[T any](params Params, name string) *T {
+	params.validateParam(name)
+
+	strResult := params.HTTP.URL.Query().Get(name)
 	if strResult == "" {
 		return nil
 	}
