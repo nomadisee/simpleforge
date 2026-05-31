@@ -16,7 +16,7 @@ type fakeAttributeByIDRepo struct {
 	err       error
 }
 
-func (r *fakeAttributeByIDRepo) GetAttributeById(_ context.Context, id metric.AttributeId) (metric.Attribute, error) {
+func (r *fakeAttributeByIDRepo) GetAttributeByName(_ context.Context, id metric.AttributeId) (metric.Attribute, error) {
 	r.gotID = id
 	if r.err != nil {
 		return metric.Attribute{}, r.err

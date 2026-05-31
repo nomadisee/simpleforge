@@ -2,16 +2,17 @@ package query
 
 import (
 	"context"
-	"errors"
+	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localctx"
+	"simpleforge/locallib/localerr"
 
 	"github.com/google/uuid"
 )
 
 type attributeDb interface {
 	GetAttributes(ctx context.Context) ([]metric.AttributeDto, error)
-	GetAttributeById(ctx context.Context, id uuid.UUID) (metric.AttributeDto, error)
+	GetAttributeByName(ctx context.Context, name string) (metric.AttributeDto, error)
 	GetAttributeOptionsByAttributeId(ctx context.Context, id uuid.UUID) ([]metric.AttributeOptionDto, error)
 	GetAttributeOptions(ctx context.Context) (map[uuid.UUID][]metric.AttributeOptionDto, error)
 }
@@ -26,12 +27,12 @@ func NewAttributeQuery(attributeDb attributeDb) AttributeQuery {
 	}
 }
 
-func (c AttributeQuery) GetAttributeById(ctx context.Context, attributeId metric.AttributeId) (metric.Attribute, error) {
+func (c AttributeQuery) GetAttributeByName(ctx context.Context, name generic.Name) (metric.Attribute, error) {
 	var attribute metric.Attribute
 	var err error
 
 	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
-		attributeDto, err := c.attributeDb.GetAttributeById(ctx, attributeId.UUID())
+		attributeDto, err := c.attributeDb.GetAttributeByName(ctx, name.String())
 		if err != nil {
 			return err
 		}
@@ -68,7 +69,7 @@ func (c AttributeQuery) GetAttributes(ctx context.Context) ([]metric.Attribute, 
 		for _, attributeDto := range attributeDtos {
 			optionDtos, ok := optionDtosMap[attributeDto.Id]
 			if !ok {
-				return errors.New("option not found")
+				return localerr.NotFound("attribute options not found")
 			}
 
 			attributeDto.Options = optionDtos

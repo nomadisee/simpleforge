@@ -2,31 +2,26 @@ package localendpoint
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
+
+	"simpleforge/locallib/localerr"
 )
 
-type RequestError struct {
-	Status  int
-	Message string
-	Err     error
-}
+func WriteError(w http.ResponseWriter, err error) {
+	localErr := localerr.Normalize(err)
+	status := localErr.Kind.Status()
 
-func (e RequestError) Error() string {
-	if e.Message != "" {
-		return e.Message
+	if status >= http.StatusInternalServerError {
+		log.Printf("internal error: %+v", localErr.Err)
 	}
-	if e.Err != nil {
-		return e.Err.Error()
-	}
-	return http.StatusText(e.Status)
-}
 
-func BadRequest(err error) RequestError {
-	return RequestError{
-		Status:  http.StatusBadRequest,
-		Message: err.Error(),
-		Err:     err,
-	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+
+	_ = json.NewEncoder(w).Encode(map[string]any{
+		"error": localErr.Message,
+	})
 }
 
 func requestErrorMiddleware(next http.Handler) http.Handler {
@@ -37,17 +32,12 @@ func requestErrorMiddleware(next http.Handler) http.Handler {
 				return
 			}
 
-			err, ok := recovered.(RequestError)
+			err, ok := recovered.(error)
 			if !ok {
 				panic(recovered)
 			}
 
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(err.Status)
-
-			_ = json.NewEncoder(w).Encode(map[string]any{
-				"error": err.Error(),
-			})
+			WriteError(w, err)
 		}()
 
 		next.ServeHTTP(w, r)
@@ -55,5 +45,5 @@ func requestErrorMiddleware(next http.Handler) http.Handler {
 }
 
 func panicBadRequest(err error) {
-	panic(BadRequest(err))
+	panic(localerr.Wrap(localerr.KindBadRequest, err.Error(), err))
 }

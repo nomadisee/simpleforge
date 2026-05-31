@@ -13,20 +13,15 @@ import (
 func JSONHandler[TRequest any, TResponse any](
 	config HandlerConfig[TRequest, TResponse],
 ) http.Handler {
-	specificEndpoint := config.Handler
-
-	genericEndpoint := func(ctx context.Context, request any) (any, error) {
-		req, ok := request.(Request[TRequest])
-		if !ok {
-			return nil, errors.New("invalid request type")
-		}
-
-		return specificEndpoint(ctx, req)
-	}
-
 	return kithttp.NewServer(
-		genericEndpoint,
+		func(ctx context.Context, request any) (any, error) {
+			req, ok := request.(Request[TRequest])
+			if !ok {
+				return nil, errors.New("invalid request type")
+			}
 
+			return config.Handler(ctx, req)
+		},
 		func(_ context.Context, r *http.Request) (any, error) {
 			var body TRequest
 
@@ -50,6 +45,10 @@ func JSONHandler[TRequest any, TResponse any](
 			}
 
 			return ctx
+		}),
+
+		kithttp.ServerErrorEncoder(func(_ context.Context, err error, w http.ResponseWriter) {
+			WriteError(w, err)
 		}),
 	)
 }

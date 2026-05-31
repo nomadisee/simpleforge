@@ -2,6 +2,7 @@ package query
 
 import (
 	"context"
+	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localslice"
 
@@ -9,11 +10,11 @@ import (
 )
 
 type AttributeRepo interface {
-	GetAttributeById(ctx context.Context, id metric.AttributeId) (metric.Attribute, error)
+	GetAttributeByName(ctx context.Context, name generic.Name) (metric.Attribute, error)
 }
 
 type GetAttributeByIdInput struct {
-	Id uuid.UUID
+	Name string
 }
 
 type GetAttributeOptionOutput struct {
@@ -40,7 +41,7 @@ func NewAttributeQuery(attributeRepo AttributeRepo) AttributeQuery {
 }
 
 func (c AttributeQuery) Execute(ctx context.Context, input GetAttributeByIdInput) (GetAttributeByIdOutput, error) {
-	attribute, err := c.attributeRepo.GetAttributeById(ctx, metric.AttributeId(input.Id))
+	attribute, err := c.attributeRepo.GetAttributeByName(ctx, generic.Name(input.Name))
 	if err != nil {
 		return GetAttributeByIdOutput{}, err
 	}

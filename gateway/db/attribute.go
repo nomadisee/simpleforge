@@ -88,14 +88,14 @@ func (d AttributeDb) InsertAttributeWithOptions(
 	})
 }
 
-func (d AttributeDb) GetAttributeById(ctx context.Context, id uuid.UUID) (metric.AttributeDto, error) {
+func (d AttributeDb) GetAttributeByName(ctx context.Context, name string) (metric.AttributeDto, error) {
 	query := `
 	SELECT a.id, a.name
 	FROM {{attribute}} a
-	WHERE a.id= $1
+	WHERE a.name= $1
 	`
 
-	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[AttributeModel], id)
+	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[AttributeModel], name)
 	if err != nil {
 		return metric.AttributeDto{}, err
 	}
