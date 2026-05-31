@@ -32,7 +32,7 @@ type GetAttributeByIdResponse struct {
 
 func NewGetAttributeById(getAttributeQuery GetAttributeByIdQuery) localendpoint.Config {
 	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetAttributeByIdResponse, error) {
-		uuid := localendpoint.MustPathVariable[uuid.UUID](r.HTTP, localendpoint.AttributeId)
+		uuid := localendpoint.MustQueryParam[uuid.UUID](r.HTTP, localendpoint.AttributeId)
 
 		response, err := getAttributeQuery.Execute(
 			ctx,
@@ -63,7 +63,7 @@ func NewGetAttributeById(getAttributeQuery GetAttributeByIdQuery) localendpoint.
 
 	return localendpoint.HandlerConfig[any, GetAttributeByIdResponse]{
 		Path: localendpoint.Path(
-			fmt.Sprintf("/tenant/{%s}/attribute/{%s}", localendpoint.Tenant, localendpoint.AttributeId),
+			fmt.Sprintf("/tenant/{%s}/attribute", localendpoint.Tenant),
 		),
 		Method:  localendpoint.GET,
 		Handler: handler,
