@@ -13,7 +13,7 @@ type GetAttributesQuery interface {
 }
 
 type GetAttributesResponse struct {
-	Attributes []GetAttributeResponse
+	Attributes []GetAttributeByIdResponse
 }
 
 func NewGetAttributes(getAttributesQuery GetAttributesQuery) localendpoint.Config {
@@ -29,7 +29,7 @@ func NewGetAttributes(getAttributesQuery GetAttributesQuery) localendpoint.Confi
 			return GetAttributesResponse{
 				Attributes: localslice.Map(
 					response.Attributes,
-					func(output query.GetAttributeOutput) GetAttributeResponse {
+					func(output query.GetAttributeByIdOutput) GetAttributeByIdResponse {
 						return GetAttributeOutputToGetAttributeResponse(output)
 					},
 				),
@@ -38,14 +38,14 @@ func NewGetAttributes(getAttributesQuery GetAttributesQuery) localendpoint.Confi
 	}
 }
 
-func GetAttributeOutputToGetAttributeResponse(response query.GetAttributeOutput) GetAttributeResponse {
-	return GetAttributeResponse{
+func GetAttributeOutputToGetAttributeResponse(response query.GetAttributeByIdOutput) GetAttributeByIdResponse {
+	return GetAttributeByIdResponse{
 		Id:   response.Id,
 		Name: response.Name,
 		Options: localslice.Map(
 			response.Options,
-			func(option query.GetAttributeOptionOutput) GetAttributeOptionResponse {
-				return GetAttributeOptionResponse{
+			func(option query.GetAttributeOptionOutput) GetAttributeByIdOptionResponse {
+				return GetAttributeByIdOptionResponse{
 					Id:        option.Id,
 					Name:      option.Name,
 					Ordering:  option.Ordering,

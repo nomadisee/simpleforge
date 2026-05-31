@@ -11,53 +11,53 @@ import (
 	"github.com/google/uuid"
 )
 
-type GetAttributeQuery interface {
-	Execute(ctx context.Context, input query.GetAttributeInput) (query.GetAttributeOutput, error)
+type GetAttributeByIdQuery interface {
+	Execute(ctx context.Context, input query.GetAttributeByIdInput) (query.GetAttributeByIdOutput, error)
 }
 
-type GetAttributeRequest struct {
+type GetAttributeByIdRequest struct {
 	Id uuid.UUID `json:"id"`
 }
 
-type GetAttributeOptionResponse struct {
+type GetAttributeByIdOptionResponse struct {
 	Id        uuid.UUID `json:"id"`
 	Name      string    `json:"name"`
 	Ordering  int       `json:"ordering"`
 	IsDefault bool      `json:"is_default"`
 }
-type GetAttributeResponse struct {
-	Id      uuid.UUID                    `json:"id"`
-	Name    string                       `json:"name"`
-	Options []GetAttributeOptionResponse `json:"options"`
+type GetAttributeByIdResponse struct {
+	Id      uuid.UUID                        `json:"id"`
+	Name    string                           `json:"name"`
+	Options []GetAttributeByIdOptionResponse `json:"options"`
 }
 
-func NewGetAttribute(getAttributeQuery GetAttributeQuery) localendpoint.Config {
-	return localendpoint.HandlerConfig[*http.Request, GetAttributeResponse]{
+func NewGetAttributeById(getAttributeQuery GetAttributeByIdQuery) localendpoint.Config {
+	return localendpoint.HandlerConfig[*http.Request, GetAttributeByIdResponse]{
 		Path:   localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute/{%s}", localendpoint.Tenant, localendpoint.AttributeId)),
 		Method: localendpoint.GET,
-		Handler: func(ctx context.Context, r *http.Request) (GetAttributeResponse, error) {
+		Handler: func(ctx context.Context, r *http.Request) (GetAttributeByIdResponse, error) {
 			uuid, err := localendpoint.PathVariable(r, localendpoint.AttributeId, localendpoint.UuidDecoder)
 			if err != nil {
-				return GetAttributeResponse{}, err
+				return GetAttributeByIdResponse{}, err
 			}
 
 			response, err := getAttributeQuery.Execute(
 				ctx,
-				query.GetAttributeInput{
+				query.GetAttributeByIdInput{
 					Id: uuid,
 				},
 			)
 			if err != nil {
-				return GetAttributeResponse{}, err
+				return GetAttributeByIdResponse{}, err
 			}
 
-			return GetAttributeResponse{
+			return GetAttributeByIdResponse{
 				Id:   response.Id,
 				Name: response.Name,
 				Options: localslice.Map(
 					response.Options,
-					func(option query.GetAttributeOptionOutput) GetAttributeOptionResponse {
-						return GetAttributeOptionResponse{
+					func(option query.GetAttributeOptionOutput) GetAttributeByIdOptionResponse {
+						return GetAttributeByIdOptionResponse{
 							Id:        option.Id,
 							Name:      option.Name,
 							Ordering:  option.Ordering,

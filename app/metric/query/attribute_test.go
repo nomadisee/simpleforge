@@ -47,7 +47,7 @@ func TestGetAttributeQueryExecute(t *testing.T) {
 		repo := &fakeAttributeByIDRepo{attribute: attribute}
 		q := NewAttributeQuery(repo)
 
-		output, err := q.Execute(context.Background(), GetAttributeInput{Id: attribute.Id().UUID()})
+		output, err := q.Execute(context.Background(), GetAttributeByIdInput{Id: attribute.Id().UUID()})
 		if err != nil {
 			t.Fatalf("Execute() error = %v", err)
 		}
@@ -74,7 +74,7 @@ func TestGetAttributeQueryExecute(t *testing.T) {
 		repo := &fakeAttributeByIDRepo{err: wantErr}
 		q := NewAttributeQuery(repo)
 
-		_, err := q.Execute(context.Background(), GetAttributeInput{Id: uuid.New()})
+		_, err := q.Execute(context.Background(), GetAttributeByIdInput{Id: uuid.New()})
 		if !errors.Is(err, wantErr) {
 			t.Fatalf("Execute() error = %v, want %v", err, wantErr)
 		}

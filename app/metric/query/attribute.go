@@ -12,7 +12,7 @@ type AttributeRepo interface {
 	GetAttributeById(ctx context.Context, id metric.AttributeId) (metric.Attribute, error)
 }
 
-type GetAttributeInput struct {
+type GetAttributeByIdInput struct {
 	Id uuid.UUID
 }
 
@@ -23,7 +23,7 @@ type GetAttributeOptionOutput struct {
 	IsDefault bool
 }
 
-type GetAttributeOutput struct {
+type GetAttributeByIdOutput struct {
 	Id      uuid.UUID
 	Name    string
 	Options []GetAttributeOptionOutput
@@ -39,13 +39,13 @@ func NewAttributeQuery(attributeRepo AttributeRepo) AttributeQuery {
 	}
 }
 
-func (c AttributeQuery) Execute(ctx context.Context, input GetAttributeInput) (GetAttributeOutput, error) {
+func (c AttributeQuery) Execute(ctx context.Context, input GetAttributeByIdInput) (GetAttributeByIdOutput, error) {
 	attribute, err := c.attributeRepo.GetAttributeById(ctx, metric.AttributeId(input.Id))
 	if err != nil {
-		return GetAttributeOutput{}, err
+		return GetAttributeByIdOutput{}, err
 	}
 
-	return GetAttributeOutput{
+	return GetAttributeByIdOutput{
 		Id:   attribute.Id().UUID(),
 		Name: attribute.Name().String(),
 		Options: localslice.Map(

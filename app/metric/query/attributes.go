@@ -11,7 +11,7 @@ type AttributesRepo interface {
 }
 
 type GetAttributesOutput struct {
-	Attributes []GetAttributeOutput
+	Attributes []GetAttributeByIdOutput
 }
 
 type AttributesQuery struct {
@@ -35,8 +35,8 @@ func (c AttributesQuery) Execute(ctx context.Context) (GetAttributesOutput, erro
 	}, nil
 }
 
-func (c AttributesQuery) AttributeToGetAttributeOutput(attribute metric.Attribute) GetAttributeOutput {
-	return GetAttributeOutput{
+func (c AttributesQuery) AttributeToGetAttributeOutput(attribute metric.Attribute) GetAttributeByIdOutput {
+	return GetAttributeByIdOutput{
 		Id:   attribute.Id().UUID(),
 		Name: attribute.Name().String(),
 		Options: localslice.Map(

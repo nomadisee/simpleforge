@@ -14,15 +14,15 @@ import (
 )
 
 type fakeGetAttributeQuery struct {
-	gotInput query.GetAttributeInput
-	output   query.GetAttributeOutput
+	gotInput query.GetAttributeByIdInput
+	output   query.GetAttributeByIdOutput
 	err      error
 }
 
-func (q *fakeGetAttributeQuery) Execute(_ context.Context, input query.GetAttributeInput) (query.GetAttributeOutput, error) {
+func (q *fakeGetAttributeQuery) Execute(_ context.Context, input query.GetAttributeByIdInput) (query.GetAttributeByIdOutput, error) {
 	q.gotInput = input
 	if q.err != nil {
-		return query.GetAttributeOutput{}, q.err
+		return query.GetAttributeByIdOutput{}, q.err
 	}
 	return q.output, nil
 }
@@ -32,7 +32,7 @@ func TestGetAttribute(t *testing.T) {
 		attributeID := uuid.New()
 		optionID := uuid.New()
 		getQuery := &fakeGetAttributeQuery{
-			output: query.GetAttributeOutput{
+			output: query.GetAttributeByIdOutput{
 				Id:   attributeID,
 				Name: "region",
 				Options: []query.GetAttributeOptionOutput{
@@ -41,7 +41,7 @@ func TestGetAttribute(t *testing.T) {
 			},
 		}
 
-		config := NewGetAttribute(getQuery).(localendpoint.HandlerConfig[*http.Request, GetAttributeResponse])
+		config := NewGetAttributeById(getQuery).(localendpoint.HandlerConfig[*http.Request, GetAttributeByIdResponse])
 		req := httptest.NewRequest(http.MethodGet, "/tenant/acme/attribute/"+attributeID.String(), nil)
 		req.SetPathValue(localendpoint.AttributeId, attributeID.String())
 
@@ -65,7 +65,7 @@ func TestGetAttribute(t *testing.T) {
 
 	t.Run("bad uuid path variable returns error before query", func(t *testing.T) {
 		getQuery := &fakeGetAttributeQuery{}
-		config := NewGetAttribute(getQuery).(localendpoint.HandlerConfig[*http.Request, GetAttributeResponse])
+		config := NewGetAttributeById(getQuery).(localendpoint.HandlerConfig[*http.Request, GetAttributeByIdResponse])
 		req := httptest.NewRequest(http.MethodGet, "/tenant/acme/attribute/nope", nil)
 		req.SetPathValue(localendpoint.AttributeId, "nope")
 
@@ -83,7 +83,7 @@ func TestGetAttribute(t *testing.T) {
 		attributeID := uuid.New()
 		wantErr := errors.New("query failed")
 		getQuery := &fakeGetAttributeQuery{err: wantErr}
-		config := NewGetAttribute(getQuery).(localendpoint.HandlerConfig[*http.Request, GetAttributeResponse])
+		config := NewGetAttributeById(getQuery).(localendpoint.HandlerConfig[*http.Request, GetAttributeByIdResponse])
 		req := httptest.NewRequest(http.MethodGet, "/tenant/acme/attribute/"+attributeID.String(), nil)
 		req.SetPathValue(localendpoint.AttributeId, attributeID.String())
 

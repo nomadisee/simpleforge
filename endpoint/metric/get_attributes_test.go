@@ -31,7 +31,7 @@ func TestGetAttributes(t *testing.T) {
 		optionID := uuid.New()
 		getQuery := &fakeGetAttributesQuery{
 			output: query.GetAttributesOutput{
-				Attributes: []query.GetAttributeOutput{
+				Attributes: []query.GetAttributeByIdOutput{
 					{
 						Id:   attributeID,
 						Name: "region",
