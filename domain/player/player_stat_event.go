@@ -15,7 +15,6 @@ type PlayerStatEventDto struct {
 	Value    float64
 }
 type NewPlayerStatEventDto struct {
-	Id       uuid.UUID
 	PlayerId uuid.UUID
 	Stat     metric.Stat
 	Value    float64
@@ -34,11 +33,27 @@ func NewPlayerStatEvent(dto NewPlayerStatEventDto) (PlayerStatEvent, error) {
 	}
 
 	return PlayerStatEvent{
-		id:       PlayerStatEventId(dto.Id),
+		id:       PlayerStatEventId(uuid.New()),
 		playerId: PlayerID(dto.PlayerId),
 		stat:     dto.Stat,
 		value:    generic.Number(dto.Value),
 	}, nil
+}
+
+func (e PlayerStatEvent) Id() PlayerStatEventId {
+	return e.id
+}
+
+func (e PlayerStatEvent) PlayerId() PlayerID {
+	return e.playerId
+}
+
+func (e PlayerStatEvent) Stat() metric.Stat {
+	return e.stat
+}
+
+func (e PlayerStatEvent) Value() generic.Number {
+	return e.value
 }
 
 func (e PlayerStatEvent) Dto() PlayerStatEventDto {

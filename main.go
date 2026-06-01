@@ -11,9 +11,12 @@ import (
 	"simpleforge/app/metric/cmdrepo"
 	metric_query "simpleforge/app/metric/query"
 	metric_queryrepo "simpleforge/app/metric/queryrepo"
+	player_cmd "simpleforge/app/player/cmd"
+	player_cmdrepo "simpleforge/app/player/cmdrepo"
 	"simpleforge/config"
 	"simpleforge/endpoint/health"
 	"simpleforge/endpoint/metric"
+	"simpleforge/endpoint/player"
 	"simpleforge/gateway/cache"
 	"simpleforge/gateway/db"
 	"simpleforge/locallib/localdb"
@@ -69,9 +72,12 @@ func main() {
 	statCmdRepo := cmdrepo.NewStatRepo(statDb)
 	statQueryRepo := metric_queryrepo.NewStatQuery(statDb)
 
+	playerStatEventRepo := player_cmdrepo.NewPlayerStatEventRepo(db.NewPlayerStatEventDb(database))
+
 	// COMMAND
 	createAttributeCmd := cmd.NewCreateAttributeCmd(attributeCmdRepo)
 	createStatCmd := cmd.NewCreateStatCmd(statCmdRepo)
+	createPlayerStatEventCommand := player_cmd.NewCreatePlayerStatEventCmd(statQueryRepo, playerStatEventRepo)
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
@@ -96,6 +102,13 @@ func main() {
 			createStatCmd,
 			getStatByNameQuery,
 			getStatsQuery,
+		)...,
+	)
+
+	endpointsConfigs = append(
+		endpointsConfigs,
+		player.Endpoints(
+			createPlayerStatEventCommand,
 		)...,
 	)
 
