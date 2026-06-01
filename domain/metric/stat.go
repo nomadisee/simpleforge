@@ -67,6 +67,10 @@ func (s Stat) ValueRange() generic.NumberRange {
 	return s.valueRange
 }
 
+func (s Stat) IsValidValue(value generic.Number) bool {
+	return s.valueRange.Contains(value)
+}
+
 func (s Stat) Dto() StatDto {
 	return StatDto{
 		Id:       s.id.UUID(),

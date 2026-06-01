@@ -4,6 +4,6 @@ import "github.com/google/uuid"
 
 type PlayerID uuid.UUID
 
-func (pid PlayerID) String() string {
-	return uuid.UUID(pid).String()
+func (id PlayerID) UUID() uuid.UUID {
+	return uuid.UUID(id)
 }

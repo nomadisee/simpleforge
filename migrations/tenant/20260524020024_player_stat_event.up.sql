@@ -5,8 +5,8 @@ CREATE TABLE player_stat_event
     player_id   UUID        NOT NULL,
     stat_id     UUID        NOT NULL,
     value       NUMERIC     NOT NULL,
-    deleted BOOLEAN NOT NULL DEFAULT FALSE,
-    deleted_at TIMESTAMPTZ NULL,
+    deleted     BOOLEAN     NOT NULL DEFAULT FALSE,
+    deleted_at  TIMESTAMPTZ NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
@@ -60,6 +60,7 @@ CREATE TRIGGER trg_validate_player_stat_event
 EXECUTE FUNCTION validate_player_stat_event();
 
 CREATE TRIGGER trg_player_stat_event_last_edited
-    BEFORE UPDATE ON player_stat_event
+    BEFORE UPDATE
+    ON player_stat_event
     FOR EACH ROW
 EXECUTE FUNCTION public.set_last_edited();
