@@ -84,6 +84,15 @@ func (a *Attribute) AddOption(option AttributeOption) {
 	}
 }
 
+func (a *Attribute) GetOptionById(id AttributeOptionId) (AttributeOption, bool) {
+	for _, option := range a.options {
+		if option.Id() == id {
+			return option, true
+		}
+	}
+	return AttributeOption{}, false
+}
+
 func (a *Attribute) Id() AttributeId {
 	return a.id
 }

@@ -77,6 +77,7 @@ func main() {
 	statEventRepo := player_cmdrepo.NewStatEventRepo(db.NewStatEventDb(database))
 	statValueRepo := player_queryrepo.NewStatValueRepo(db.NewStatValueDb(database))
 	playerRepo := player_cmdrepo.NewPlayerRepo(db.NewPlayerDb(database))
+	attributeValueQueryRepo := player_queryrepo.NewAttributeValueRepo(db.NewAttributeValueDb(database))
 
 	// COMMAND
 	createAttributeCmd := cmd.NewCreateAttributeCmd(attributeCmdRepo)
@@ -93,6 +94,7 @@ func main() {
 	getStatsQuery := metric_query.NewStatsQuery(statQueryRepo)
 	getStatValueQuery := player_query.NewGetStatValueQuery(statValueRepo)
 	getPlayerByIdQuery := player_query.NewGetPlayerByIdQuery(playerRepo)
+	getAttributeValueQuery := player_query.NewGetAttributeValueQuery(attributeQueryRepo, attributeValueQueryRepo)
 
 	// ENDPOINT
 	endpointsConfigs := health.Endpoints(
@@ -119,6 +121,7 @@ func main() {
 			getStatValueQuery,
 			getPlayerByIdQuery,
 			createPlayerCommand,
+			getAttributeValueQuery,
 		)...,
 	)
 

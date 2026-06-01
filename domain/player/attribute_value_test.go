@@ -53,7 +53,7 @@ func TestNewAttributeValue(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := NewAttributeValue(AttributeValueDto{
+			_, err := NewAttributeValue(NewAttributeValueDto{
 				Attributes: attribute,
 				OptionId:   tt.optionID,
 			})
@@ -71,7 +71,7 @@ func TestReconstituteAttributeValue(t *testing.T) {
 	attribute := mustTestAttribute(t)
 	optionID := attribute.Options()[0].Id()
 
-	value := ReconstituteAttributeValue(AttributeValueDto{
+	value := ReconstituteAttributeValue(NewAttributeValueDto{
 		Attributes: attribute,
 		OptionId:   &optionID,
 	})

@@ -9,11 +9,13 @@ func Endpoints(
 	getStatValueQuery GetStatValueQuery,
 	getPlayerByIdQuery GetPlayerByIdQuery,
 	createPlayerCommand CreatePlayerCommand,
+	getAttributeValueQuery GetAttributeValueQuery,
 ) []localendpoint.Config {
 	return localendpoint.Endpoints(
 		NewPostStatEvent(createStatEventCommand),
 		NewGetStatValue(getStatValueQuery),
 		NewGetPlayerById(getPlayerByIdQuery),
 		NewPostPlayer(createPlayerCommand),
+		NewGetAttributeValue(getAttributeValueQuery),
 	)
 }
