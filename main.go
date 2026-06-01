@@ -13,6 +13,8 @@ import (
 	metric_queryrepo "simpleforge/app/metric/queryrepo"
 	player_cmd "simpleforge/app/player/cmd"
 	player_cmdrepo "simpleforge/app/player/cmdrepo"
+	player_query "simpleforge/app/player/query"
+	player_queryrepo "simpleforge/app/player/queryrepo"
 	"simpleforge/config"
 	"simpleforge/endpoint/health"
 	"simpleforge/endpoint/metric"
@@ -72,12 +74,15 @@ func main() {
 	statCmdRepo := cmdrepo.NewStatRepo(statDb)
 	statQueryRepo := metric_queryrepo.NewStatQuery(statDb)
 
-	playerStatEventRepo := player_cmdrepo.NewPlayerStatEventRepo(db.NewPlayerStatEventDb(database))
+	statEventRepo := player_cmdrepo.NewStatEventRepo(db.NewStatEventDb(database))
+	statValueRepo := player_queryrepo.NewStatValueRepo(db.NewStatValueDb(database))
+	playerRepo := player_cmdrepo.NewPlayerRepo(db.NewPlayerDb(database))
 
 	// COMMAND
 	createAttributeCmd := cmd.NewCreateAttributeCmd(attributeCmdRepo)
 	createStatCmd := cmd.NewCreateStatCmd(statCmdRepo)
-	createPlayerStatEventCommand := player_cmd.NewCreatePlayerStatEventCmd(statQueryRepo, playerStatEventRepo)
+	createStatEventCommand := player_cmd.NewCreateStatEventCmd(statQueryRepo, statEventRepo)
+	createPlayerCommand := player_cmd.NewCreatePlayerCmd(playerRepo)
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
@@ -86,6 +91,8 @@ func main() {
 	getAttributesQuery := metric_query.NewAttributesQuery(attributeQueryRepo)
 	getStatByNameQuery := metric_query.NewGetStatByNameQuery(statQueryRepo)
 	getStatsQuery := metric_query.NewStatsQuery(statQueryRepo)
+	getStatValueQuery := player_query.NewGetStatValueQuery(statValueRepo)
+	getPlayerByIdQuery := player_query.NewGetPlayerByIdQuery(playerRepo)
 
 	// ENDPOINT
 	endpointsConfigs := health.Endpoints(
@@ -108,7 +115,10 @@ func main() {
 	endpointsConfigs = append(
 		endpointsConfigs,
 		player.Endpoints(
-			createPlayerStatEventCommand,
+			createStatEventCommand,
+			getStatValueQuery,
+			getPlayerByIdQuery,
+			createPlayerCommand,
 		)...,
 	)
 

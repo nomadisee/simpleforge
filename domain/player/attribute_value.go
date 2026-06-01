@@ -5,29 +5,29 @@ import (
 	"simpleforge/locallib/localerr"
 )
 
-type PlayerAttributeValueDto struct {
+type AttributeValueDto struct {
 	Attributes metric.Attribute
 	OptionId   *metric.AttributeOptionId
 }
 
-type PlayerAttributeValue struct {
+type AttributeValue struct {
 	attribute metric.Attribute
 	optionId  *metric.AttributeOptionId
 }
 
-func NewPlayerAttributeValue(dto PlayerAttributeValueDto) (PlayerAttributeValue, error) {
+func NewAttributeValue(dto AttributeValueDto) (AttributeValue, error) {
 	if dto.OptionId != nil && !dto.Attributes.Has(*dto.OptionId) {
-		return PlayerAttributeValue{}, localerr.Validation("selected option does not belong to this attribute")
+		return AttributeValue{}, localerr.Validation("selected option does not belong to this attribute")
 	}
 
-	return PlayerAttributeValue{
+	return AttributeValue{
 		attribute: dto.Attributes,
 		optionId:  dto.OptionId,
 	}, nil
 }
 
-func ReconstitutePlayerAttributeValue(dto PlayerAttributeValueDto) PlayerAttributeValue {
-	return PlayerAttributeValue{
+func ReconstituteAttributeValue(dto AttributeValueDto) AttributeValue {
+	return AttributeValue{
 		attribute: dto.Attributes,
 		optionId:  dto.OptionId,
 	}

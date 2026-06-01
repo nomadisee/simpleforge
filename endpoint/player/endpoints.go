@@ -5,9 +5,15 @@ import (
 )
 
 func Endpoints(
-	createPlayerStatEventCommand CreatePlayerStatEventCommand,
+	createStatEventCommand CreateStatEventCommand,
+	getStatValueQuery GetStatValueQuery,
+	getPlayerByIdQuery GetPlayerByIdQuery,
+	createPlayerCommand CreatePlayerCommand,
 ) []localendpoint.Config {
 	return localendpoint.Endpoints(
-		NewPostPlayerStatEvent(createPlayerStatEventCommand),
+		NewPostStatEvent(createStatEventCommand),
+		NewGetStatValue(getStatValueQuery),
+		NewGetPlayerById(getPlayerByIdQuery),
+		NewPostPlayer(createPlayerCommand),
 	)
 }

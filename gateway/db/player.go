@@ -1,0 +1,81 @@
+package db
+
+import (
+	"context"
+	"simpleforge/domain/player"
+	"simpleforge/locallib/localdb"
+	"simpleforge/locallib/localslice"
+
+	"github.com/google/uuid"
+)
+
+type PlayerModel struct {
+	Id   uuid.UUID `db:"id"`
+	Name string    `db:"name"`
+}
+
+type PlayerDb struct {
+	Db *localdb.DB
+}
+
+func NewPlayerDb(db *localdb.DB) PlayerDb {
+	return PlayerDb{Db: db}
+}
+
+func (d PlayerDb) InsertPlayer(
+	ctx context.Context,
+	dto player.PlayerDto,
+) error {
+	query := `
+        INSERT INTO {{player}} (id, name)
+        VALUES ($1, $2)
+    `
+
+	model := d.playerToModel(dto)
+
+	_, err := d.Db.Exec(ctx, query, model.Id, model.Name)
+	return err
+}
+
+func (d PlayerDb) GetPlayerById(ctx context.Context, id uuid.UUID) (player.PlayerDto, error) {
+	query := `
+	SELECT s.id, s.name
+	FROM {{player}} s
+	WHERE s.id= $1
+	`
+
+	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[PlayerModel], id)
+	if err != nil {
+		return player.PlayerDto{}, err
+	}
+
+	return d.modelToPlayer(model), nil
+}
+
+func (d PlayerDb) GetPlayers(ctx context.Context) ([]player.PlayerDto, error) {
+	query := `
+	SELECT s.id, s.name
+	FROM {{player}} s
+	`
+
+	models, err := localdb.Query(ctx, d.Db, query, localdb.StructScanner[PlayerModel])
+	if err != nil {
+		return nil, err
+	}
+
+	return localslice.Map(models, d.modelToPlayer), nil
+}
+
+func (d *PlayerDb) modelToPlayer(model PlayerModel) player.PlayerDto {
+	return player.PlayerDto{
+		Id:   model.Id,
+		Name: model.Name,
+	}
+}
+
+func (d *PlayerDb) playerToModel(player player.PlayerDto) PlayerModel {
+	return PlayerModel{
+		Id:   player.Id,
+		Name: player.Name,
+	}
+}

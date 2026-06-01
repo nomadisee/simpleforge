@@ -8,56 +8,56 @@ import (
 	"github.com/google/uuid"
 )
 
-type PlayerStatEventDto struct {
+type StatEventDto struct {
 	Id       uuid.UUID
 	PlayerId uuid.UUID
 	Stat     metric.StatDto
 	Value    float64
 }
-type NewPlayerStatEventDto struct {
+type NewStatEventDto struct {
 	PlayerId uuid.UUID
 	Stat     metric.Stat
 	Value    float64
 }
 
-type PlayerStatEvent struct {
-	id       PlayerStatEventId
+type StatEvent struct {
+	id       StatEventId
 	playerId PlayerID
 	stat     metric.Stat
 	value    generic.Number
 }
 
-func NewPlayerStatEvent(dto NewPlayerStatEventDto) (PlayerStatEvent, error) {
+func NewStatEvent(dto NewStatEventDto) (StatEvent, error) {
 	if !dto.Stat.IsValidValue(generic.Number(dto.Value)) {
-		return PlayerStatEvent{}, localerr.Validationf("invalid value for stat %q", dto.Stat.Name)
+		return StatEvent{}, localerr.Validationf("invalid value for stat %q", dto.Stat.Name)
 	}
 
-	return PlayerStatEvent{
-		id:       PlayerStatEventId(uuid.New()),
+	return StatEvent{
+		id:       StatEventId(uuid.New()),
 		playerId: PlayerID(dto.PlayerId),
 		stat:     dto.Stat,
 		value:    generic.Number(dto.Value),
 	}, nil
 }
 
-func (e PlayerStatEvent) Id() PlayerStatEventId {
+func (e StatEvent) Id() StatEventId {
 	return e.id
 }
 
-func (e PlayerStatEvent) PlayerId() PlayerID {
+func (e StatEvent) PlayerId() PlayerID {
 	return e.playerId
 }
 
-func (e PlayerStatEvent) Stat() metric.Stat {
+func (e StatEvent) Stat() metric.Stat {
 	return e.stat
 }
 
-func (e PlayerStatEvent) Value() generic.Number {
+func (e StatEvent) Value() generic.Number {
 	return e.value
 }
 
-func (e PlayerStatEvent) Dto() PlayerStatEventDto {
-	return PlayerStatEventDto{
+func (e StatEvent) Dto() StatEventDto {
+	return StatEventDto{
 		Id:       e.id.UUID(),
 		PlayerId: e.playerId.UUID(),
 		Stat:     e.stat.Dto(),
@@ -65,9 +65,9 @@ func (e PlayerStatEvent) Dto() PlayerStatEventDto {
 	}
 }
 
-func ReconstitutePlayerStatEvent(dto PlayerStatEventDto) PlayerStatEvent {
-	return PlayerStatEvent{
-		id:       PlayerStatEventId(dto.Id),
+func ReconstituteStatEvent(dto StatEventDto) StatEvent {
+	return StatEvent{
+		id:       StatEventId(dto.Id),
 		playerId: PlayerID(dto.PlayerId),
 		stat:     metric.ReconstituteStat(dto.Stat),
 		value:    generic.Number(dto.Value),

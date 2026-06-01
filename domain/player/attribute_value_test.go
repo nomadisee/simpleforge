@@ -26,7 +26,7 @@ func mustTestAttribute(t *testing.T) metric.Attribute {
 	return attribute
 }
 
-func TestNewPlayerAttributeValue(t *testing.T) {
+func TestNewAttributeValue(t *testing.T) {
 	attribute := mustTestAttribute(t)
 	validOptionID := attribute.Options()[1].Id()
 	unknownOptionID := metric.AttributeOptionId(uuid.New())
@@ -53,12 +53,12 @@ func TestNewPlayerAttributeValue(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := NewPlayerAttributeValue(PlayerAttributeValueDto{
+			_, err := NewAttributeValue(AttributeValueDto{
 				Attributes: attribute,
 				OptionId:   tt.optionID,
 			})
 			if (err != nil) != tt.wantErr {
-				t.Fatalf("NewPlayerAttributeValue() error = %v, wantErr %v", err, tt.wantErr)
+				t.Fatalf("NewAttributeValue() error = %v, wantErr %v", err, tt.wantErr)
 			}
 			if tt.wantErr && !localerr.Is(err, localerr.KindValidation) {
 				t.Fatalf("NewAttribute() error kind = %v, want validation", err)
@@ -67,20 +67,20 @@ func TestNewPlayerAttributeValue(t *testing.T) {
 	}
 }
 
-func TestReconstitutePlayerAttributeValue(t *testing.T) {
+func TestReconstituteAttributeValue(t *testing.T) {
 	attribute := mustTestAttribute(t)
 	optionID := attribute.Options()[0].Id()
 
-	value := ReconstitutePlayerAttributeValue(PlayerAttributeValueDto{
+	value := ReconstituteAttributeValue(AttributeValueDto{
 		Attributes: attribute,
 		OptionId:   &optionID,
 	})
 
 	if !value.attribute.Equals(&attribute) {
-		t.Fatal("ReconstitutePlayerAttributeValue() did not preserve attribute")
+		t.Fatal("ReconstituteAttributeValue() did not preserve attribute")
 	}
 
 	if value.optionId == nil || *value.optionId != optionID {
-		t.Fatal("ReconstitutePlayerAttributeValue() did not preserve option id")
+		t.Fatal("ReconstituteAttributeValue() did not preserve option id")
 	}
 }

@@ -7,23 +7,23 @@ import (
 	"simpleforge/locallib/localdb"
 )
 
-type PlayerStatValueModel struct {
+type StatValueModel struct {
 	Value float64 `db:"value"`
 }
 
-type PlayerStatValueDb struct {
+type StatValueDb struct {
 	Db *localdb.DB
 }
 
-func NewPlayerStatValueDb(db *localdb.DB) PlayerStatValueDb {
-	return PlayerStatValueDb{Db: db}
+func NewStatValueDb(db *localdb.DB) StatValueDb {
+	return StatValueDb{Db: db}
 }
 
-func (d PlayerStatValueDb) GetPlayerStatValue(
+func (d StatValueDb) GetStatValue(
 	ctx context.Context,
 	playerId player.PlayerID,
 	statName generic.Name,
-) (player.PlayerStatValueDto, error) {
+) (player.StatValueDto, error) {
 	query := `
 	SELECT COALESCE(SUM(value), 0) AS value
 	FROM player_stat_event pse
@@ -37,15 +37,15 @@ func (d PlayerStatValueDb) GetPlayerStatValue(
 		ctx,
 		d.Db,
 		query,
-		localdb.StructScanner[PlayerStatValueModel],
+		localdb.StructScanner[StatValueModel],
 		playerId.UUID(),
 		statName.String(),
 	)
 	if err != nil {
-		return player.PlayerStatValueDto{}, err
+		return player.StatValueDto{}, err
 	}
 
-	return player.PlayerStatValueDto{
+	return player.StatValueDto{
 		PlayerID: playerId.UUID(),
 		StatName: statName.String(),
 		Value:    model.Value,
