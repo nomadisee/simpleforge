@@ -22,7 +22,11 @@ CREATE TABLE player_stat_event
         FOREIGN KEY (stat_id)
             REFERENCES stat (id)
             ON DELETE CASCADE
+
 );
+
+CREATE INDEX player_stat_event_player_stat_idx
+    ON player_stat_event(player_id, stat_id);
 
 DROP FUNCTION IF EXISTS validate_player_stat_event();
 CREATE FUNCTION validate_player_stat_event()

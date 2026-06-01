@@ -2,7 +2,7 @@ package db
 
 import (
 	"context"
-	"simpleforge/domain/metric"
+	"simpleforge/domain/generic"
 	"simpleforge/domain/player"
 	"simpleforge/locallib/localdb"
 )
@@ -22,13 +22,15 @@ func NewPlayerStatValueDb(db *localdb.DB) PlayerStatValueDb {
 func (d PlayerStatValueDb) GetPlayerStatValue(
 	ctx context.Context,
 	playerId player.PlayerID,
-	stat metric.Stat,
+	statName generic.Name,
 ) (player.PlayerStatValueDto, error) {
 	query := `
-	SELECT SUM(value) AS value
+	SELECT COALESCE(SUM(value), 0) AS value
 	FROM player_stat_event pse
 	WHERE pse.player_id = $1
-	AND pse.stat_id = $2
+  	AND pse.stat_id =	(SELECT s.id
+                     	FROM stat s
+                     	WHERE s.name = $2)
 	`
 
 	model, err := localdb.QueryOne(
@@ -37,7 +39,7 @@ func (d PlayerStatValueDb) GetPlayerStatValue(
 		query,
 		localdb.StructScanner[PlayerStatValueModel],
 		playerId.UUID(),
-		stat.Id().UUID(),
+		statName.String(),
 	)
 	if err != nil {
 		return player.PlayerStatValueDto{}, err
@@ -45,7 +47,7 @@ func (d PlayerStatValueDb) GetPlayerStatValue(
 
 	return player.PlayerStatValueDto{
 		PlayerID: playerId.UUID(),
-		StatName: stat.Name(),
+		StatName: statName.String(),
 		Value:    model.Value,
 	}, nil
 }

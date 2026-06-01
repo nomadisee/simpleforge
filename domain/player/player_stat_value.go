@@ -8,6 +8,6 @@ import (
 
 type PlayerStatValueDto struct {
 	PlayerID uuid.UUID
-	StatName generic.Name
+	StatName string
 	Value    float64
 }
