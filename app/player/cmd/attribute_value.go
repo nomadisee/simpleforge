@@ -56,7 +56,11 @@ func (c CreateAttributeValueCmd) Execute(ctx context.Context, input CreateAttrib
 
 		option, ok = attribute.GetOptionByName(generic.Name(input.OptionName))
 		if !ok {
-			return localerr.NotFound("option not found")
+			return localerr.NotFoundf(
+				"attribute option %q does not exist on attribute %q",
+				input.OptionName,
+				input.AttributeName,
+			)
 		}
 
 		attributeValue, err = player.NewAttributeValue(player.NewAttributeValueDto{

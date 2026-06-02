@@ -23,7 +23,7 @@ func NewAttributeValueCommandRepo(attributeValueDb AttributeValueDb) AttributeVa
 func (r AttributeValueRepo) InsertAttributeValue(ctx context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error) {
 	err := r.attributeValueDb.InsertAttributeValue(ctx, attributeValue.Dto())
 	if localerr.IsUniqueViolation(err) {
-		return player.AttributeValue{}, localerr.Conflict("attribute value already exists")
+		return player.AttributeValue{}, localerr.Conflict("player already has a value for this attribute")
 	}
 	if err != nil {
 		return player.AttributeValue{}, err
