@@ -106,7 +106,7 @@ func (a *Attribute) Dto() AttributeDto {
 	return AttributeDto{
 		Id:      a.id.UUID(),
 		Name:    a.name.String(),
-		Options: localslice.Map(a.options, func(a AttributeOption) AttributeOptionDto { return a.dto() }),
+		Options: localslice.Map(a.options, func(a AttributeOption) AttributeOptionDto { return a.Dto() }),
 	}
 }
 

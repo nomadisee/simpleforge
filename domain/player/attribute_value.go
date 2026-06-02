@@ -1,57 +1,39 @@
 package player
 
 import (
-	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localerr"
 
 	"github.com/google/uuid"
 )
 
-type AttributeValueAttributeDto struct {
-	Id   uuid.UUID
-	Name string
-}
-
-type AttributeValueAttribute struct {
-	id   metric.AttributeId
-	name generic.Name
-}
-
-func (a AttributeValueAttribute) Name() generic.Name {
-	return a.name
-}
-
 type AttributeValueDto struct {
 	PlayerId  uuid.UUID
-	Attribute AttributeValueAttributeDto
-	OptionId  uuid.UUID
+	Attribute metric.AttributeDto
+	Option    metric.AttributeOptionDto
 }
 
 type NewAttributeValueDto struct {
 	PlayerId  uuid.UUID
 	Attribute metric.Attribute
-	OptionId  metric.AttributeOptionId
+	Option    metric.AttributeOption
 }
 
 type AttributeValue struct {
 	playerId  PlayerId
-	attribute AttributeValueAttribute
-	optionId  metric.AttributeOptionId
+	attribute metric.Attribute
+	option    metric.AttributeOption
 }
 
 func NewAttributeValue(dto NewAttributeValueDto) (AttributeValue, error) {
-	if !dto.Attribute.Has(dto.OptionId) {
+	if !dto.Attribute.Has(dto.Option.Id()) {
 		return AttributeValue{}, localerr.Validation("selected option does not belong to this attribute")
 	}
 
 	return AttributeValue{
-		playerId: PlayerId(dto.PlayerId),
-		attribute: AttributeValueAttribute{
-			id:   dto.Attribute.Id(),
-			name: dto.Attribute.Name(),
-		},
-		optionId: dto.OptionId,
+		playerId:  PlayerId(dto.PlayerId),
+		attribute: dto.Attribute,
+		option:    dto.Option,
 	}, nil
 }
 
@@ -59,32 +41,26 @@ func (a AttributeValue) PlayerId() PlayerId {
 	return a.playerId
 }
 
-func (a AttributeValue) Attribute() AttributeValueAttribute {
+func (a AttributeValue) Attribute() metric.Attribute {
 	return a.attribute
 }
 
-func (a AttributeValue) OptionId() metric.AttributeOptionId {
-	return a.optionId
+func (a AttributeValue) Option() metric.AttributeOption {
+	return a.option
 }
 
 func (a AttributeValue) Dto() AttributeValueDto {
 	return AttributeValueDto{
-		PlayerId: a.playerId.UUID(),
-		Attribute: AttributeValueAttributeDto{
-			Id:   a.attribute.id.UUID(),
-			Name: a.attribute.name.String(),
-		},
-		OptionId: a.optionId.UUID(),
+		PlayerId:  a.playerId.UUID(),
+		Attribute: a.attribute.Dto(),
+		Option:    a.option.Dto(),
 	}
 }
 
 func ReconstituteAttributeValue(dto AttributeValueDto) AttributeValue {
 	return AttributeValue{
-		playerId: PlayerId(dto.PlayerId),
-		attribute: AttributeValueAttribute{
-			id:   metric.AttributeId(dto.Attribute.Id),
-			name: generic.Name(dto.Attribute.Name),
-		},
-		optionId: metric.AttributeOptionId(dto.OptionId),
+		playerId:  PlayerId(dto.PlayerId),
+		attribute: metric.ReconstituteAttribute(dto.Attribute),
+		option:    metric.ReconstituteAttributeOption(dto.Option),
 	}
 }

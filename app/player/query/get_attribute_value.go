@@ -58,7 +58,7 @@ func (q GetAttributeValueQuery) Execute(ctx context.Context, input GetAttributeV
 			return err
 		}
 
-		option, ok = attribute.GetOptionById(attributeValue.OptionId())
+		option, ok = attribute.GetOptionById(attributeValue.Option().Id())
 		if !ok {
 			return localerr.NotFoundf("player does not have a value for attribute %q", input.AttributeName)
 		}
@@ -69,9 +69,10 @@ func (q GetAttributeValueQuery) Execute(ctx context.Context, input GetAttributeV
 		return GetAttributeValueOutput{}, err
 	}
 
+	attribute := attributeValue.Attribute()
 	return GetAttributeValueOutput{
 		PlayerId:            input.PlayerId,
-		AttributeName:       attributeValue.Attribute().Name().String(),
+		AttributeName:       attribute.Name().String(),
 		AttributeOptionName: option.Name().String(),
 	}, nil
 }

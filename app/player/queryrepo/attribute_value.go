@@ -4,12 +4,14 @@ import (
 	"context"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
+	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
 )
 
 type attributeValueDb interface {
 	GetAttributeValue(ctx context.Context, playerId uuid.UUID, attributeId uuid.UUID) (player.AttributeValueDto, error)
+	GetAttributeValues(ctx context.Context, playerId uuid.UUID) ([]player.AttributeValueDto, error)
 }
 
 type AttributeValueRepo struct {
@@ -33,4 +35,16 @@ func (c AttributeValueRepo) GetAttributeValue(
 	}
 
 	return player.ReconstituteAttributeValue(dto), nil
+}
+
+func (c AttributeValueRepo) GetAttributeValues(
+	ctx context.Context,
+	playerId player.PlayerId,
+) ([]player.AttributeValue, error) {
+	dtos, err := c.attributeValueDb.GetAttributeValues(ctx, playerId.UUID())
+	if err != nil {
+		return nil, err
+	}
+
+	return localslice.Map(dtos, player.ReconstituteAttributeValue), nil
 }

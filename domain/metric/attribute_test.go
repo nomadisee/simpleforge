@@ -242,6 +242,6 @@ func TestReconstituteAttribute(t *testing.T) {
 	}
 
 	if options[0].Name().String() != "US" || options[0].Ordering() != 1 || !options[0].IsDefault() {
-		t.Fatalf("option = %+v, want name US, ordering 1, default true", options[0].dto())
+		t.Fatalf("option = %+v, want name US, ordering 1, default true", options[0].Dto())
 	}
 }

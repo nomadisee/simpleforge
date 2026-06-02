@@ -76,7 +76,7 @@ func TestReconstituteAttributeValue(t *testing.T) {
 		t.Fatal("ReconstituteAttributeValue() did not preserve attribute")
 	}
 
-	if value.optionId == nil || *value.optionId != optionID {
+	if value.option == nil || *value.option != optionID {
 		t.Fatal("ReconstituteAttributeValue() did not preserve option id")
 	}
 }

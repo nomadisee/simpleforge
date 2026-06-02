@@ -66,7 +66,7 @@ func (c CreateAttributeValueCmd) Execute(ctx context.Context, input CreateAttrib
 		attributeValue, err = player.NewAttributeValue(player.NewAttributeValueDto{
 			PlayerId:  input.PlayerId,
 			Attribute: attribute,
-			OptionId:  option.Id(),
+			Option:    option,
 		})
 		if err != nil {
 			return err
@@ -83,9 +83,10 @@ func (c CreateAttributeValueCmd) Execute(ctx context.Context, input CreateAttrib
 		return CreateAttributeValueOutput{}, err
 	}
 
+	attribute := attributeValue.Attribute()
 	return CreateAttributeValueOutput{
 		PlayerId:      attributeValue.PlayerId().UUID(),
-		AttributeName: attributeValue.Attribute().Name().String(),
+		AttributeName: attribute.Name().String(),
 		OptionName:    option.Name().String(),
 	}, nil
 }

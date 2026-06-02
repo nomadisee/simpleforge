@@ -56,8 +56,7 @@ func (a AttributeOption) IsDefault() bool {
 	return a.isDefault
 }
 
-// private as it is owned by Attribute which ensures data integrity
-func (a AttributeOption) dto() AttributeOptionDto {
+func (a AttributeOption) Dto() AttributeOptionDto {
 	return AttributeOptionDto{
 		Id:        a.id.UUID(),
 		Name:      a.name.String(),

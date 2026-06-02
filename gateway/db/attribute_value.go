@@ -2,18 +2,21 @@ package db
 
 import (
 	"context"
+	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
 	"simpleforge/locallib/localdb"
+	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
 )
 
 type AttributeValueModel struct {
-	PlayerId            uuid.UUID `db:"player_id"`
-	AttributeId         uuid.UUID `db:"attribute_id"`
-	AttributeName       string    `db:"attribute_name"`
-	AttributeOptionId   uuid.UUID `db:"attribute_option_id"`
-	AttributeNameOption string    `db:"attribute_option_name"`
+	PlayerId      uuid.UUID `db:"player_id"`
+	AttributeId   uuid.UUID `db:"attribute_id"`
+	AttributeName string    `db:"attribute_name"`
+
+	OptionId   uuid.UUID `db:"option_id"`
+	OptionName string    `db:"option_name"`
 }
 
 type AttributeValueDb struct {
@@ -29,7 +32,7 @@ func (d AttributeValueDb) InsertAttributeValue(ctx context.Context, dto player.A
 		INSERT INTO {{player_attribute_value}} (player_id, attribute_id, attribute_option_id)
 		VALUES ($1, $2, $3)
 	`
-	_, err := d.Db.Exec(ctx, query, dto.PlayerId, dto.Attribute.Id, dto.OptionId)
+	_, err := d.Db.Exec(ctx, query, dto.PlayerId, dto.Attribute.Id, dto.Option.Id)
 	return err
 }
 
@@ -38,8 +41,8 @@ func (d AttributeValueDb) GetAttributeValue(ctx context.Context, playerId uuid.U
 	SELECT pse.player_id,
        		pse.attribute_id,
        		a.name  AS attribute_name,
-       		pse.attribute_option_id,
-       		ao.name AS attribute_option_name
+       		pse.attribute_option_id AS option_id,
+       		ao.name AS option_name
 		FROM {{player_attribute_value}} pse
          		JOIN {{attribute}} a ON pse.attribute_id = a.id
          		JOIN {{attribute_option}} ao ON pse.attribute_option_id = ao.id
@@ -59,12 +62,45 @@ func (d AttributeValueDb) GetAttributeValue(ctx context.Context, playerId uuid.U
 		return player.AttributeValueDto{}, err
 	}
 
+	return d.modelToAttributeValueDto(model), nil
+}
+func (d AttributeValueDb) GetAttributeValues(ctx context.Context, playerId uuid.UUID) ([]player.AttributeValueDto, error) {
+	query := `
+	SELECT pse.player_id,
+       		pse.attribute_id,
+       		a.name  AS attribute_name,
+       		pse.attribute_option_id AS option_id,
+       		ao.name AS option_name
+		FROM {{player_attribute_value}} pse
+         		JOIN {{attribute}} a ON pse.attribute_id = a.id
+         		JOIN {{attribute_option}} ao ON pse.attribute_option_id = ao.id
+		WHERE pse.player_id = $1
+	`
+
+	models, err := localdb.Query(
+		ctx,
+		d.Db,
+		query,
+		localdb.StructScanner[AttributeValueModel],
+		playerId,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return localslice.Map(models, d.modelToAttributeValueDto), nil
+}
+
+func (d AttributeValueDb) modelToAttributeValueDto(model AttributeValueModel) player.AttributeValueDto {
 	return player.AttributeValueDto{
-		PlayerId: playerId,
-		Attribute: player.AttributeValueAttributeDto{
+		PlayerId: model.PlayerId,
+		Attribute: metric.AttributeDto{
 			Id:   model.AttributeId,
 			Name: model.AttributeName,
 		},
-		OptionId: model.AttributeOptionId,
-	}, nil
+		Option: metric.AttributeOptionDto{
+			Id:   model.OptionId,
+			Name: model.OptionName,
+		},
+	}
 }
