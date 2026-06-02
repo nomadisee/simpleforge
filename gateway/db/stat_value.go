@@ -2,9 +2,10 @@ package db
 
 import (
 	"context"
-	"simpleforge/domain/generic"
 	"simpleforge/domain/player"
 	"simpleforge/locallib/localdb"
+
+	"github.com/google/uuid"
 )
 
 type StatValueModel struct {
@@ -21,15 +22,15 @@ func NewStatValueDb(db *localdb.DB) StatValueDb {
 
 func (d StatValueDb) GetStatValue(
 	ctx context.Context,
-	playerId player.PlayerID,
-	statName generic.Name,
+	playerId uuid.UUID,
+	statName string,
 ) (player.StatValueDto, error) {
 	query := `
 	SELECT COALESCE(SUM(value), 0) AS value
-	FROM player_stat_event pse
+	FROM {{player_stat_event}} pse
 	WHERE pse.player_id = $1
   	AND pse.stat_id =	(SELECT s.id
-                     	FROM stat s
+                     	FROM {{stat}} s
                      	WHERE s.name = $2)
 	`
 
@@ -38,16 +39,16 @@ func (d StatValueDb) GetStatValue(
 		d.Db,
 		query,
 		localdb.StructScanner[StatValueModel],
-		playerId.UUID(),
-		statName.String(),
+		playerId,
+		statName,
 	)
 	if err != nil {
 		return player.StatValueDto{}, err
 	}
 
 	return player.StatValueDto{
-		PlayerID: playerId.UUID(),
-		StatName: statName.String(),
+		PlayerId: playerId,
+		StatName: statName,
 		Value:    model.Value,
 	}, nil
 }

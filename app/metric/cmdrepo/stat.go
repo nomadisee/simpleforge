@@ -7,7 +7,7 @@ import (
 )
 
 type StatDb interface {
-	InsertStat(ctx context.Context, stat metric.Stat) error
+	InsertStat(ctx context.Context, stat metric.StatDto) error
 }
 
 type StatRepo struct {
@@ -21,7 +21,7 @@ func NewStatRepo(statDb StatDb) StatRepo {
 }
 
 func (r StatRepo) InsertStat(ctx context.Context, stat metric.Stat) (metric.Stat, error) {
-	err := r.statDb.InsertStat(ctx, stat)
+	err := r.statDb.InsertStat(ctx, stat.Dto())
 	if localerr.IsUniqueViolation(err) {
 		return metric.Stat{}, localerr.Conflictf("stat name %q has already been used", stat.Name())
 	}

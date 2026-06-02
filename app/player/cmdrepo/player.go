@@ -23,7 +23,7 @@ func NewPlayerRepo(playerDb playerDb) PlayerRepo {
 	}
 }
 
-func (r PlayerRepo) GetPlayerById(ctx context.Context, playerId player_domain.PlayerID) (player_domain.Player, error) {
+func (r PlayerRepo) GetPlayerById(ctx context.Context, playerId player_domain.PlayerId) (player_domain.Player, error) {
 	dto, err := r.playerDb.GetPlayerById(ctx, playerId.UUID())
 	if err != nil {
 		return player_domain.Player{}, err

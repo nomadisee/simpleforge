@@ -9,7 +9,7 @@ import (
 )
 
 type StatValueRepo interface {
-	GetStatValue(ctx context.Context, playerId player.PlayerID, statName generic.Name) (player.StatValueDto, error)
+	GetStatValue(ctx context.Context, playerId player.PlayerId, statName generic.Name) (player.StatValueDto, error)
 }
 
 type GetStatValueInput struct {
@@ -34,13 +34,13 @@ func NewGetStatValueQuery(statValueRepo StatValueRepo) GetStatValueQuery {
 }
 
 func (q GetStatValueQuery) Execute(ctx context.Context, input GetStatValueInput) (GetStatValueOutput, error) {
-	statValue, err := q.statValueRepo.GetStatValue(ctx, player.PlayerID(input.PlayerId), generic.Name(input.StatName))
+	statValue, err := q.statValueRepo.GetStatValue(ctx, player.PlayerId(input.PlayerId), generic.Name(input.StatName))
 	if err != nil {
 		return GetStatValueOutput{}, err
 	}
 
 	return GetStatValueOutput{
-		PlayerId: statValue.PlayerID,
+		PlayerId: statValue.PlayerId,
 		StatName: statValue.StatName,
 		Value:    statValue.Value,
 	}, nil

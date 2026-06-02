@@ -7,7 +7,7 @@ import (
 )
 
 type StatEventDb interface {
-	InsertStatEvent(ctx context.Context, statEvent player.StatEvent) error
+	InsertStatEvent(ctx context.Context, statEvent player.StatEventDto) error
 }
 
 type StatEventRepo struct {
@@ -21,7 +21,7 @@ func NewStatEventRepo(statEventDb StatEventDb) StatEventRepo {
 }
 
 func (r StatEventRepo) InsertStatEvent(ctx context.Context, statEvent player.StatEvent) (player.StatEvent, error) {
-	err := r.statEventDb.InsertStatEvent(ctx, statEvent)
+	err := r.statEventDb.InsertStatEvent(ctx, statEvent.Dto())
 	if localerr.IsUniqueViolation(err) {
 		return player.StatEvent{}, localerr.Conflict("event id has already been used")
 	}

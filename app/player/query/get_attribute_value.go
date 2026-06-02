@@ -16,7 +16,7 @@ type AttributeRepo interface {
 }
 
 type AttributeValueRepo interface {
-	GetAttributeValue(ctx context.Context, playerId player.PlayerID, attributeId metric.AttributeId) (player.AttributeValue, error)
+	GetAttributeValue(ctx context.Context, playerId player.PlayerId, attributeId metric.AttributeId) (player.AttributeValue, error)
 }
 
 type GetAttributeValueInput struct {
@@ -53,7 +53,7 @@ func (q GetAttributeValueQuery) Execute(ctx context.Context, input GetAttributeV
 			return err
 		}
 
-		attributeValue, err = q.attributeValueRepo.GetAttributeValue(ctx, player.PlayerID(input.PlayerId), attribute.Id())
+		attributeValue, err = q.attributeValueRepo.GetAttributeValue(ctx, player.PlayerId(input.PlayerId), attribute.Id())
 		if err != nil {
 			return err
 		}

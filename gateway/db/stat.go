@@ -26,14 +26,14 @@ func NewStatDb(db *localdb.DB) StatDb {
 
 func (d StatDb) InsertStat(
 	ctx context.Context,
-	stat metric.Stat,
+	dto metric.StatDto,
 ) error {
 	query := `
         INSERT INTO {{stat}} (id, name, min_value, max_value)
         VALUES ($1, $2, $3, $4)
     `
 
-	model := d.statToModel(stat.Dto())
+	model := d.statToModel(dto)
 
 	_, err := d.Db.Exec(ctx, query, model.Id, model.Name, model.MinValue, model.MaxValue)
 	return err

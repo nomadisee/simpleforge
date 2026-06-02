@@ -3,7 +3,10 @@ package localdb
 import (
 	"context"
 	"errors"
+	"fmt"
+	"net/url"
 	"regexp"
+	"simpleforge/config"
 	"simpleforge/locallib/localctx"
 	"strings"
 	"sync"
@@ -30,8 +33,36 @@ type DB struct {
 	pool *pgxpool.Pool
 }
 
-func NewDb(pool *pgxpool.Pool) *DB {
-	return &DB{pool: pool}
+func NewDb(ctx context.Context, cfg config.DatabaseConfig) (*DB, error) {
+	dbURL := url.URL{
+		Scheme: "postgres",
+		User:   url.UserPassword(cfg.User, cfg.Password),
+		Host:   fmt.Sprintf("%s:%d", cfg.Host, cfg.Port),
+		Path:   cfg.Name,
+	}
+
+	poolConfig, err := pgxpool.ParseConfig(dbURL.String())
+	if err != nil {
+		return nil, err
+	}
+
+	poolConfig.ConnConfig.RuntimeParams["search_path"] = ""
+
+	pool, err := pgxpool.NewWithConfig(ctx, poolConfig)
+	if err != nil {
+		return nil, err
+	}
+
+	var searchPath string
+
+	err = pool.QueryRow(context.Background(), "SHOW search_path").Scan(&searchPath)
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("search_path=%q\n", searchPath)
+
+	return &DB{pool: pool}, nil
 }
 
 func GetTenantSchema(ctx context.Context) string {

@@ -8,7 +8,7 @@ import (
 )
 
 type PlayerRepo interface {
-	GetPlayerById(ctx context.Context, playerId player.PlayerID) (player.Player, error)
+	GetPlayerById(ctx context.Context, playerId player.PlayerId) (player.Player, error)
 }
 
 type GetPlayerByIdInput struct {
@@ -31,7 +31,7 @@ func NewGetPlayerByIdQuery(playerRepo PlayerRepo) GetPlayerByIdQuery {
 }
 
 func (q GetPlayerByIdQuery) Execute(ctx context.Context, input GetPlayerByIdInput) (GetPlayerByIdOutput, error) {
-	player, err := q.playerRepo.GetPlayerById(ctx, player.PlayerID(input.Id))
+	player, err := q.playerRepo.GetPlayerById(ctx, player.PlayerId(input.Id))
 	if err != nil {
 		return GetPlayerByIdOutput{}, err
 	}

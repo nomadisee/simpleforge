@@ -32,7 +32,7 @@ func NewAttributeDb(db *localdb.DB) AttributeDb {
 
 func (d AttributeDb) InsertAttributeWithOptions(
 	ctx context.Context,
-	attribute metric.Attribute,
+	dto metric.AttributeDto,
 ) error {
 	insertAttribute := `
         INSERT INTO {{attribute}} (id, name)
@@ -61,24 +61,24 @@ func (d AttributeDb) InsertAttributeWithOptions(
 	var orderings []int
 	var isDefaults []bool
 
-	for _, option := range attribute.Options() {
-		ids = append(ids, option.Id().UUID())
-		names = append(names, option.Name().String())
-		orderings = append(orderings, option.Ordering())
-		isDefaults = append(isDefaults, option.IsDefault())
+	for _, option := range dto.Options {
+		ids = append(ids, option.Id)
+		names = append(names, option.Name)
+		orderings = append(orderings, option.Ordering)
+		isDefaults = append(isDefaults, option.IsDefault)
 	}
 
 	return d.Db.Batch(ctx, func(b *localdb.Batch) error {
 		b.Exec(
 			insertAttribute,
-			attribute.Id().UUID(),
-			attribute.Name().String(),
+			dto.Id,
+			dto.Name,
 		)
 
 		b.Exec(
 			insertOptions,
 			ids,
-			attribute.Id().UUID(),
+			dto.Id,
 			names,
 			orderings,
 			isDefaults,

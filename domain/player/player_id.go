@@ -2,8 +2,8 @@ package player
 
 import "github.com/google/uuid"
 
-type PlayerID uuid.UUID
+type PlayerId uuid.UUID
 
-func (id PlayerID) UUID() uuid.UUID {
+func (id PlayerId) UUID() uuid.UUID {
 	return uuid.UUID(id)
 }

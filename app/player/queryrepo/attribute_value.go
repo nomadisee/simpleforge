@@ -1,4 +1,4 @@
-package query
+package queryrepo
 
 import (
 	"context"
@@ -24,7 +24,7 @@ func NewAttributeValueRepo(attributeValueDb attributeValueDb) AttributeValueRepo
 
 func (c AttributeValueRepo) GetAttributeValue(
 	ctx context.Context,
-	playerId player.PlayerID,
+	playerId player.PlayerId,
 	attributeId metric.AttributeId,
 ) (player.AttributeValue, error) {
 	dto, err := c.attributeValueDb.GetAttributeValue(ctx, playerId.UUID(), attributeId.UUID())

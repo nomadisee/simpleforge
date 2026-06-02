@@ -14,7 +14,7 @@ type PlayerDto struct {
 }
 
 type Player struct {
-	id   PlayerID
+	id   PlayerId
 	name generic.Name
 }
 
@@ -24,12 +24,12 @@ func NewPlayer(dto PlayerDto) (Player, error) {
 	}
 
 	return Player{
-		id:   PlayerID(uuid.New()),
+		id:   PlayerId(uuid.New()),
 		name: generic.Name(dto.Name),
 	}, nil
 }
 
-func (p Player) Id() PlayerID {
+func (p Player) Id() PlayerId {
 	return p.id
 }
 
@@ -46,7 +46,7 @@ func (p Player) Dto() PlayerDto {
 
 func ReconstitutePlayer(dto PlayerDto) Player {
 	return Player{
-		id:   PlayerID(dto.Id),
+		id:   PlayerId(dto.Id),
 		name: generic.Name(dto.Name),
 	}
 }

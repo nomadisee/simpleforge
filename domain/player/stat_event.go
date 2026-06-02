@@ -22,7 +22,7 @@ type NewStatEventDto struct {
 
 type StatEvent struct {
 	id       StatEventId
-	playerId PlayerID
+	playerId PlayerId
 	stat     metric.Stat
 	value    generic.Number
 }
@@ -34,7 +34,7 @@ func NewStatEvent(dto NewStatEventDto) (StatEvent, error) {
 
 	return StatEvent{
 		id:       StatEventId(uuid.New()),
-		playerId: PlayerID(dto.PlayerId),
+		playerId: PlayerId(dto.PlayerId),
 		stat:     dto.Stat,
 		value:    generic.Number(dto.Value),
 	}, nil
@@ -44,7 +44,7 @@ func (e StatEvent) Id() StatEventId {
 	return e.id
 }
 
-func (e StatEvent) PlayerId() PlayerID {
+func (e StatEvent) PlayerId() PlayerId {
 	return e.playerId
 }
 
@@ -68,7 +68,7 @@ func (e StatEvent) Dto() StatEventDto {
 func ReconstituteStatEvent(dto StatEventDto) StatEvent {
 	return StatEvent{
 		id:       StatEventId(dto.Id),
-		playerId: PlayerID(dto.PlayerId),
+		playerId: PlayerId(dto.PlayerId),
 		stat:     metric.ReconstituteStat(dto.Stat),
 		value:    generic.Number(dto.Value),
 	}

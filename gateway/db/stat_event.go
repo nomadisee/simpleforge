@@ -25,16 +25,17 @@ func NewStatEventDb(db *localdb.DB) StatEventDb {
 
 func (d StatEventDb) InsertStatEvent(
 	ctx context.Context,
-	statEvent player.StatEvent,
+	statEvent player.StatEventDto,
 ) error {
 	query := `
         INSERT INTO {{player_stat_event}} (id, player_id, stat_id, value)
         VALUES ($1, $2, $3, $4)
     `
 
-	model := d.statEventDtoToModel(statEvent.Dto())
+	model := d.statEventDtoToModel(statEvent)
 
 	_, err := d.Db.Exec(ctx, query, model.Id, model.PlayerId, model.StatId, model.Value)
+
 	return err
 }
 

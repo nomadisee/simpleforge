@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"net/url"
 	health_query "simpleforge/app/health/query"
 	health_queryrepo "simpleforge/app/health/queryrepo"
 	"simpleforge/app/metric/cmd"
@@ -23,7 +22,6 @@ import (
 	"simpleforge/gateway/db"
 	"simpleforge/locallib/localdb"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -33,23 +31,12 @@ func main() {
 		panic(err)
 	}
 
-	dbURL := url.URL{
-		Scheme: "postgres",
-		User:   url.UserPassword(cfg.Database.User, cfg.Database.Password),
-		Host:   fmt.Sprintf("%s:%d", cfg.Database.Host, cfg.Database.Port),
-		Path:   cfg.Database.Name,
-	}
+	ctx := context.Background()
 
-	poolConfig, err := pgxpool.ParseConfig(dbURL.String())
+	database, err := localdb.NewDb(ctx, cfg.Database)
 	if err != nil {
 		panic(err)
 	}
-
-	pool, err := pgxpool.NewWithConfig(context.Background(), poolConfig)
-	if err != nil {
-		panic(err)
-	}
-	database := localdb.NewDb(pool)
 
 	redisClient := redis.NewClient(
 		&redis.Options{

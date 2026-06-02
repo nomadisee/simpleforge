@@ -33,20 +33,16 @@ func TestNewAttributeValue(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		optionID *metric.AttributeOptionId
+		optionID metric.AttributeOptionId
 		wantErr  bool
 	}{
 		{
-			name:     "nil option uses default",
-			optionID: nil,
-		},
-		{
 			name:     "valid explicit option",
-			optionID: &validOptionID,
+			optionID: validOptionID,
 		},
 		{
 			name:     "rejects option not contained by attribute",
-			optionID: &unknownOptionID,
+			optionID: unknownOptionID,
 			wantErr:  true,
 		},
 	}
@@ -54,8 +50,8 @@ func TestNewAttributeValue(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			_, err := NewAttributeValue(NewAttributeValueDto{
-				Attributes: attribute,
-				OptionId:   tt.optionID,
+				Attribute: attribute,
+				OptionId:  tt.optionID,
 			})
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("NewAttributeValue() error = %v, wantErr %v", err, tt.wantErr)
@@ -72,8 +68,8 @@ func TestReconstituteAttributeValue(t *testing.T) {
 	optionID := attribute.Options()[0].Id()
 
 	value := ReconstituteAttributeValue(NewAttributeValueDto{
-		Attributes: attribute,
-		OptionId:   &optionID,
+		Attribute: attribute,
+		OptionId:  optionID,
 	})
 
 	if !value.attribute.Equals(&attribute) {

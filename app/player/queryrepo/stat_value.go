@@ -1,13 +1,15 @@
-package query
+package queryrepo
 
 import (
 	"context"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/player"
+
+	"github.com/google/uuid"
 )
 
 type statValueDb interface {
-	GetStatValue(ctx context.Context, playerId player.PlayerID, statName generic.Name) (player.StatValueDto, error)
+	GetStatValue(ctx context.Context, playerId uuid.UUID, statName string) (player.StatValueDto, error)
 }
 
 type StatValueRepo struct {
@@ -20,6 +22,6 @@ func NewStatValueRepo(statValueDb statValueDb) StatValueRepo {
 	}
 }
 
-func (c StatValueRepo) GetStatValue(ctx context.Context, playerId player.PlayerID, statName generic.Name) (player.StatValueDto, error) {
-	return c.statValueDb.GetStatValue(ctx, playerId, statName)
+func (c StatValueRepo) GetStatValue(ctx context.Context, playerId player.PlayerId, statName generic.Name) (player.StatValueDto, error) {
+	return c.statValueDb.GetStatValue(ctx, playerId.UUID(), statName.String())
 }
