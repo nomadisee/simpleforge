@@ -24,12 +24,12 @@ func NewAttributeValueDb(db *localdb.DB) AttributeValueDb {
 	return AttributeValueDb{Db: db}
 }
 
-func (d AttributeValueDb) InsertAttributeValue(ctx context.Context, model AttributeValueModel) error {
+func (d AttributeValueDb) InsertAttributeValue(ctx context.Context, dto player.AttributeValueDto) error {
 	query := `
 		INSERT INTO {{player_attribute_value}} (player_id, attribute_id, attribute_option_id)
 		VALUES ($1, $2, $3)
 	`
-	_, err := d.Db.Exec(ctx, query, model.PlayerId, model.AttributeId, model.AttributeOptionId)
+	_, err := d.Db.Exec(ctx, query, dto.PlayerId, dto.Attribute.Id, dto.OptionId)
 	return err
 }
 
@@ -60,6 +60,7 @@ func (d AttributeValueDb) GetAttributeValue(ctx context.Context, playerId uuid.U
 	}
 
 	return player.AttributeValueDto{
+		PlayerId: playerId,
 		Attribute: player.AttributeValueAttributeDto{
 			Id:   model.AttributeId,
 			Name: model.AttributeName,

@@ -64,13 +64,15 @@ func main() {
 	statEventRepo := player_cmdrepo.NewStatEventRepo(db.NewStatEventDb(database))
 	statValueRepo := player_queryrepo.NewStatValueRepo(db.NewStatValueDb(database))
 	playerRepo := player_cmdrepo.NewPlayerRepo(db.NewPlayerDb(database))
-	attributeValueQueryRepo := player_queryrepo.NewAttributeValueRepo(db.NewAttributeValueDb(database))
+	attributeValueQueryRepo := player_queryrepo.NewAttributeValueQueryRepo(db.NewAttributeValueDb(database))
+	attributeValueCommandRepo := player_cmdrepo.NewAttributeValueCommandRepo(db.NewAttributeValueDb(database))
 
 	// COMMAND
 	createAttributeCmd := cmd.NewCreateAttributeCmd(attributeCmdRepo)
 	createStatCmd := cmd.NewCreateStatCmd(statCmdRepo)
 	createStatEventCommand := player_cmd.NewCreateStatEventCmd(statQueryRepo, statEventRepo)
 	createPlayerCommand := player_cmd.NewCreatePlayerCmd(playerRepo)
+	createAttributeValueCommand := player_cmd.NewCreateAttributeValueCmd(attributeQueryRepo, attributeValueCommandRepo)
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
@@ -109,6 +111,7 @@ func main() {
 			getPlayerByIdQuery,
 			createPlayerCommand,
 			getAttributeValueQuery,
+			createAttributeValueCommand,
 		)...,
 	)
 

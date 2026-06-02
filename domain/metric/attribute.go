@@ -72,6 +72,15 @@ func (a *Attribute) GetOptionById(id AttributeOptionId) (AttributeOption, bool) 
 	return AttributeOption{}, false
 }
 
+func (a *Attribute) GetOptionByName(name generic.Name) (AttributeOption, bool) {
+	for _, option := range a.options {
+		if option.Name() == name {
+			return option, true
+		}
+	}
+	return AttributeOption{}, false
+}
+
 func (a *Attribute) Id() AttributeId {
 	return a.id
 }

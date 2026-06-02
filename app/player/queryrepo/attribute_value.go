@@ -16,7 +16,7 @@ type AttributeValueRepo struct {
 	attributeValueDb attributeValueDb
 }
 
-func NewAttributeValueRepo(attributeValueDb attributeValueDb) AttributeValueRepo {
+func NewAttributeValueQueryRepo(attributeValueDb attributeValueDb) AttributeValueRepo {
 	return AttributeValueRepo{
 		attributeValueDb: attributeValueDb,
 	}
