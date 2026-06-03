@@ -6,6 +6,6 @@ import (
 
 type StatValueDto struct {
 	PlayerId uuid.UUID
-	StatName string
+	Name     string
 	Value    float64
 }

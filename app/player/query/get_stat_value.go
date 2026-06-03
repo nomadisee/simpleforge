@@ -41,7 +41,7 @@ func (q GetStatValueQuery) Execute(ctx context.Context, input GetStatValueInput)
 
 	return GetStatValueOutput{
 		PlayerId: statValue.PlayerId,
-		StatName: statValue.StatName,
+		StatName: statValue.Name,
 		Value:    statValue.Value,
 	}, nil
 }

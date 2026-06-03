@@ -9,7 +9,7 @@ import (
 )
 
 type StatValueModel struct {
-	Name  string  `db:"stat_id"`
+	Name  string  `db:"name"`
 	Value float64 `db:"value"`
 }
 
@@ -29,8 +29,8 @@ func (d StatValueDb) GetStatValues(
 	SELECT
     	s.name,
     	COALESCE(SUM(value), 0) AS value
-	FROM player_stat_event pse
-	JOIN stat s ON pse.stat_id = s.id
+	FROM {{player_stat_event}} pse
+	JOIN {{stat}} s ON pse.stat_id = s.id
 	WHERE pse.player_id = $1
 	GROUP BY s.name
 	`
@@ -63,8 +63,8 @@ func (d StatValueDb) GetStatValue(
 	SELECT
     	s.name,
     	COALESCE(SUM(value), 0) AS value
-	FROM player_stat_event pse
-	JOIN stat s ON pse.stat_id = s.id
+	FROM {{player_stat_event}} pse
+	JOIN {{stat}} s ON pse.stat_id = s.id
 	WHERE pse.player_id = $1
 	AND s.name = $2
 	GROUP BY s.name
@@ -88,7 +88,7 @@ func (d StatValueDb) GetStatValue(
 func (d StatValueDb) modelToStatValueDto(playerId uuid.UUID, model StatValueModel) player.StatValueDto {
 	return player.StatValueDto{
 		PlayerId: playerId,
-		StatName: model.Name,
+		Name:     model.Name,
 		Value:    model.Value,
 	}
 }

@@ -85,6 +85,7 @@ func main() {
 	getPlayerByIdQuery := player_query.NewGetPlayerByIdQuery(playerRepo)
 	getAttributeValueQuery := player_query.NewGetAttributeValueQuery(attributeQueryRepo, attributeValueQueryRepo)
 	getAttributeValuesQuery := player_query.NewGetAttributeValuesQuery(attributeValueQueryRepo)
+	getStatValuesQuery := player_query.NewGetStatValuesQuery(statValueRepo)
 
 	// ENDPOINT
 	endpointsConfigs := health.Endpoints(
@@ -114,6 +115,7 @@ func main() {
 			getAttributeValueQuery,
 			createAttributeValueCommand,
 			getAttributeValuesQuery,
+			getStatValuesQuery,
 		)...,
 	)
 
