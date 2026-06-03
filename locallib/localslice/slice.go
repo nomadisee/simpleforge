@@ -66,6 +66,14 @@ func HasDuplicate[T comparable](slice []T) bool {
 	return false
 }
 
+func Flatten[T any](slices [][]T) []T {
+	result := make([]T, 0, len(slices))
+	for _, slice := range slices {
+		result = append(result, slice...)
+	}
+	return result
+}
+
 func Intersect[T comparable](slice1 []T, slice2 []T) []T {
 	m := make(map[T]bool)
 	for _, item := range slice2 {
