@@ -9,6 +9,7 @@ import (
 )
 
 type StatValueModel struct {
+	Name  string  `db:"stat_id"`
 	Value float64 `db:"value"`
 }
 
@@ -20,18 +21,53 @@ func NewStatValueDb(db *localdb.DB) StatValueDb {
 	return StatValueDb{Db: db}
 }
 
+func (d StatValueDb) GetStatValues(
+	ctx context.Context,
+	playerId uuid.UUID,
+) ([]player.StatValueDto, error) {
+	query := `
+	SELECT
+    	s.name,
+    	COALESCE(SUM(value), 0) AS value
+	FROM player_stat_event pse
+	JOIN stat s ON pse.stat_id = s.id
+	WHERE pse.player_id = $1
+	GROUP BY s.name
+	`
+
+	models, err := localdb.Query(
+		ctx,
+		d.Db,
+		query,
+		localdb.StructScanner[StatValueModel],
+		playerId,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	statValueDtos := make([]player.StatValueDto, 0, len(models))
+	for _, model := range models {
+		statValueDtos = append(statValueDtos, d.modelToStatValueDto(playerId, model))
+	}
+
+	return statValueDtos, nil
+}
+
 func (d StatValueDb) GetStatValue(
 	ctx context.Context,
 	playerId uuid.UUID,
 	statName string,
 ) (player.StatValueDto, error) {
 	query := `
-	SELECT COALESCE(SUM(value), 0) AS value
-	FROM {{player_stat_event}} pse
+	SELECT
+    	s.name,
+    	COALESCE(SUM(value), 0) AS value
+	FROM player_stat_event pse
+	JOIN stat s ON pse.stat_id = s.id
 	WHERE pse.player_id = $1
-  	AND pse.stat_id =	(SELECT s.id
-                     	FROM {{stat}} s
-                     	WHERE s.name = $2)
+	AND s.name = $2
+	GROUP BY s.name
 	`
 
 	model, err := localdb.QueryOne(
@@ -46,9 +82,13 @@ func (d StatValueDb) GetStatValue(
 		return player.StatValueDto{}, err
 	}
 
+	return d.modelToStatValueDto(playerId, model), nil
+}
+
+func (d StatValueDb) modelToStatValueDto(playerId uuid.UUID, model StatValueModel) player.StatValueDto {
 	return player.StatValueDto{
 		PlayerId: playerId,
-		StatName: statName,
+		StatName: model.Name,
 		Value:    model.Value,
-	}, nil
+	}
 }
