@@ -71,7 +71,7 @@ func TestGetAttributeQueryExecute(t *testing.T) {
 	})
 
 	t.Run("repo error propagates", func(t *testing.T) {
-		wantErr := errors.New("query failed")
+		wantErr := errors.New("filter failed")
 		repo := &fakeAttributeByNameRepo{err: wantErr}
 		q := NewAttributeQuery(repo)
 

@@ -1,8 +1,8 @@
 package leaderboard
 
 import (
+	"simpleforge/domain/filter"
 	"simpleforge/domain/generic"
-	"simpleforge/domain/query"
 	"simpleforge/locallib/localerr"
 	"testing"
 )
@@ -65,7 +65,7 @@ func TestNewBoard(t *testing.T) {
 			_, err := NewBoard(
 				tt.boardName,
 				tt.metric,
-				query.NewDescOrder(),
+				filter.NewDescOrder(),
 				tt.whereAttributes,
 				nil,
 			)

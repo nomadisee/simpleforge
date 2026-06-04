@@ -1,0 +1,33 @@
+package leaderboard
+
+import "simpleforge/domain/generic"
+
+type ColumnDto struct {
+	ColumnType string
+	Name       string
+}
+
+type Column struct {
+	columnType ColumnType
+	name       generic.Name
+}
+
+func NewColumn(dto ColumnDto) (Column, error) {
+	columnType, err := NewColumnType(dto.ColumnType)
+	if err != nil {
+		return Column{}, err
+	}
+
+	return Column{
+		columnType: columnType,
+		name:       generic.Name(dto.Name),
+	}, nil
+}
+
+func (c Column) IsRankingAttribute() bool {
+	return c.columnType.IsRankingAttribute()
+}
+
+func (c Column) IsRankingStat() bool {
+	return c.columnType.IsRankingStat()
+}

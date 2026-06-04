@@ -1,8 +1,8 @@
 package db
 
 import (
+	"simpleforge/domain/filter"
 	"simpleforge/domain/generic"
-	"simpleforge/domain/query"
 
 	"github.com/google/uuid"
 )
@@ -27,7 +27,7 @@ func NewLeaderBoardDb() LeaderBoardDb {
 	return LeaderBoardDb{}
 }
 
-func (db LeaderBoardDb) GetLeaders(query query.Query) (map[uuid.UUID][]PlayerMetricModel, error) {
+func (db LeaderBoardDb) GetLeaders(query filter.Filter) (map[uuid.UUID][]PlayerMetricModel, error) {
 
 	return nil, nil
 }

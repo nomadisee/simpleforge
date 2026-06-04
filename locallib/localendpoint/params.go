@@ -12,10 +12,10 @@ type Params struct {
 
 func (p *Params) validateParam(str string) {
 	if p.queryParams == nil {
-		panicBadRequest(fmt.Errorf("missing query param %q", str))
+		panicBadRequest(fmt.Errorf("missing filter param %q", str))
 	}
 
 	if _, ok := p.queryParams[str]; !ok {
-		panicBadRequest(fmt.Errorf("missing query param %q", str))
+		panicBadRequest(fmt.Errorf("missing filter param %q", str))
 	}
 }

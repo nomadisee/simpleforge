@@ -5,27 +5,27 @@ import (
 	"simpleforge/locallib/localslice"
 )
 
-type NewEquationDto struct {
+type NewFormulaDto struct {
 	Terms []NewTermDto
 }
 
-type EquationDto struct {
+type FormulaDto struct {
 	Terms []TermDto
 }
 
-type Equation struct {
+type Formula struct {
 	terms []Term
 }
 
-func NewEquation(dto NewEquationDto) Equation {
-	return Equation{
+func NewFormula(dto NewFormulaDto) Formula {
+	return Formula{
 		terms: localslice.Map(dto.Terms, func(t NewTermDto) Term {
 			return NewTerm(t)
 		}),
 	}
 }
 
-func (e Equation) Stats() []metric.Stat {
+func (e Formula) Stats() []metric.Stat {
 	stats := localslice.Flatten(
 		localslice.Map(
 			e.terms,
@@ -38,16 +38,16 @@ func (e Equation) Stats() []metric.Stat {
 	return localslice.RemoveDuplicates(stats)
 }
 
-func (e Equation) Dto() EquationDto {
-	return EquationDto{
+func (e Formula) Dto() FormulaDto {
+	return FormulaDto{
 		Terms: localslice.Map(e.terms, func(t Term) TermDto {
 			return t.Dto()
 		}),
 	}
 }
 
-func ReconstituteEquation(dto EquationDto) Equation {
-	return Equation{
+func ReconstituteFormula(dto FormulaDto) Formula {
+	return Formula{
 		terms: localslice.Map(dto.Terms, func(t TermDto) Term {
 			return ReconstituteTerm(t)
 		}),
