@@ -65,6 +65,11 @@ func scanLeaderboard(row pgx.CollectableRow) (testLeaderboard, error) {
 	return b, err
 }
 
+
+func newTestDb(pool *pgxpool.Pool) *DB {
+	return &DB{pool: pool}
+}
+
 func setupTenantSchemas(t *testing.T, ctx context.Context, database *DB) {
 	t.Helper()
 
@@ -100,7 +105,7 @@ func TestWithTenantSchema(t *testing.T) {
 		clientName generic.Name
 	}{
 		{
-			name:       "valid_attribute",
+			name:       "valid tenant schema",
 			ctx:        context.Background(),
 			clientId:   client.ClientId(uuid.New()),
 			clientName: generic.Name("simpleforge"),
@@ -126,7 +131,7 @@ func TestExecUsesTenantSchema(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -153,7 +158,7 @@ func TestTenantIsolation(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -185,7 +190,7 @@ func TestMissingTenantHardFails(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 
 	_, err := database.Exec(ctx, `SELECT 1`)
 	require.ErrorIs(t, err, ErrMissingTenantSchema)
@@ -208,7 +213,7 @@ func TestInvalidTenantTokenFails(t *testing.T) {
 	defer cleanup()
 
 	ctx := WithTenantSchema(context.Background(), "client_a")
-	database := NewDb(pool)
+	database := newTestDb(pool)
 
 	_, err := database.Exec(ctx, `
 		SELECT * FROM {{bad-token}}
@@ -221,7 +226,7 @@ func TestQueryOne(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -250,7 +255,7 @@ func TestQueryOptionalReturnsFalseForMissingRow(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -270,7 +275,7 @@ func TestBatchInsertsIntoTenantSchema(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -300,7 +305,7 @@ func TestBatchIsAtomic(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -325,7 +330,7 @@ func TestTransactionCommit(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -355,7 +360,7 @@ func TestTransactionRollback(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -384,7 +389,7 @@ func TestNestedTransactionRollbackMarksOuterRollbackOnly(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -420,7 +425,7 @@ func TestNestedTransactionCommitFlattens(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -454,7 +459,7 @@ func TestBatchInsideTransaction(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -486,7 +491,7 @@ func TestUnsafeWithoutTenantAllowsPublicAccess(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	unsafeCtx := database.Unsafe().WithoutTenant(ctx)
@@ -520,7 +525,7 @@ func TestBatchCallbackErrorDoesNotExecuteStatements(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")
@@ -545,7 +550,7 @@ func TestUnqualifiedTenantTableFails(t *testing.T) {
 	defer cleanup()
 
 	ctx := context.Background()
-	database := NewDb(pool)
+	database := newTestDb(pool)
 	setupTenantSchemas(t, ctx, database)
 
 	ctxA := WithTenantSchema(ctx, "client_a")

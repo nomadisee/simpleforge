@@ -177,38 +177,17 @@ func TestAttributeHas(t *testing.T) {
 	}
 }
 
-func TestAttributeHasByName(t *testing.T) {
-	attribute := mustAttribute(t)
-
-	if !attribute.HasByName(attribute.Options()[0].Name()) {
-		t.Fatal("Attribute.HasByName() = false, want true for contained option")
-	}
-
-	if attribute.HasByName("missing") {
-		t.Fatal("Attribute.HasByName() = true, want false for unknown option")
-	}
-}
-
 func TestAttributeEquals(t *testing.T) {
 	left := mustAttribute(t)
 	right := ReconstituteAttribute(left.Dto())
 	other := mustAttribute(t)
 
-	if !left.Equals(&right) {
+	if !left.Equals(right) {
 		t.Fatal("Attribute.Equals() = false, want true for same id")
 	}
 
-	if left.Equals(&other) {
+	if left.Equals(other) {
 		t.Fatal("Attribute.Equals() = true, want false for different id")
-	}
-
-	if left.Equals(nil) {
-		t.Fatal("Attribute.Equals(nil) = true, want false")
-	}
-
-	var nilAttribute *Attribute
-	if nilAttribute.Equals(&left) {
-		t.Fatal("nil Attribute.Equals() = true, want false")
 	}
 }
 

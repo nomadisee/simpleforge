@@ -3,6 +3,7 @@ package query
 import (
 	"context"
 	"errors"
+	"simpleforge/locallib/localslice"
 	"testing"
 
 	"simpleforge/domain/metric"
@@ -80,7 +81,11 @@ func TestAttributeQueryRepoGetAttributeById(t *testing.T) {
 		}
 
 		if len(attribute.Options()) != 1 || attribute.Options()[0].Id().UUID() != optionID {
-			t.Fatalf("attribute.Options() = %+v, want option %v", attribute.OptionDtos(), optionID)
+			t.Fatalf("attribute.Options() = %+v, want option %v", localslice.Map(
+				attribute.Options(),
+				func(option metric.AttributeOption) metric.AttributeOptionDto {
+					return option.Dto()
+				}), optionID)
 		}
 	})
 

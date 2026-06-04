@@ -29,7 +29,7 @@ type StatEvent struct {
 
 func NewStatEvent(dto NewStatEventDto) (StatEvent, error) {
 	if !dto.Stat.IsValidValue(generic.Number(dto.Value)) {
-		return StatEvent{}, localerr.Validationf("invalid value for stat %q", dto.Stat.Name)
+		return StatEvent{}, localerr.Validationf("invalid value for stat %q", dto.Stat.Name())
 	}
 
 	return StatEvent{

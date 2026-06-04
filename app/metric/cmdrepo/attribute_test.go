@@ -13,11 +13,11 @@ import (
 )
 
 type fakeAttributeDb struct {
-	inserted []metric.Attribute
+	inserted []metric.AttributeDto
 	err      error
 }
 
-func (db *fakeAttributeDb) InsertAttributeWithOptions(_ context.Context, attribute metric.Attribute) error {
+func (db *fakeAttributeDb) InsertAttributeWithOptions(_ context.Context, attribute metric.AttributeDto) error {
 	db.inserted = append(db.inserted, attribute)
 	return db.err
 }
@@ -61,7 +61,7 @@ func TestAttributeRepoInsertAttribute(t *testing.T) {
 			t.Fatalf("db insert count = %d, want 1", len(db.inserted))
 		}
 
-		if !got.Equals(&attribute) {
+		if !got.Equals(attribute) {
 			t.Fatal("InsertAttribute() did not return same attribute")
 		}
 	})

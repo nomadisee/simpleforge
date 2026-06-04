@@ -81,6 +81,10 @@ func (a *Attribute) GetOptionByName(name generic.Name) (AttributeOption, bool) {
 	return AttributeOption{}, false
 }
 
+func (a *Attribute) Equals(other Attribute) bool {
+	return a.id == other.id
+}
+
 func (a *Attribute) Id() AttributeId {
 	return a.id
 }
