@@ -1,7 +1,6 @@
 package ranking
 
 import (
-	"simpleforge/domain/metric"
 	"simpleforge/locallib/localslice"
 )
 
@@ -11,6 +10,19 @@ type NewFormulaDto struct {
 
 type FormulaDto struct {
 	Terms []TermDto
+}
+
+func (e NewFormulaDto) StatNames() []string {
+	stats := localslice.Flatten(
+		localslice.Map(
+			e.Terms,
+			func(t NewTermDto) []string {
+				return t.StatNames()
+			},
+		),
+	)
+
+	return localslice.Deduplicate(stats)
 }
 
 type Formula struct {
@@ -25,17 +37,17 @@ func NewFormula(dto NewFormulaDto) Formula {
 	}
 }
 
-func (e Formula) Stats() []metric.Stat {
+func (e Formula) Stats() []Stat {
 	stats := localslice.Flatten(
 		localslice.Map(
 			e.terms,
-			func(t Term) []metric.Stat {
+			func(t Term) []Stat {
 				return t.Stats()
 			},
 		),
 	)
 
-	return localslice.RemoveDuplicates(stats)
+	return localslice.Deduplicate(stats)
 }
 
 func (e Formula) Dto() FormulaDto {

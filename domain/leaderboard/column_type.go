@@ -19,7 +19,7 @@ var (
 func NewColumnType(s string) (ColumnType, error) {
 	columnType := ColumnType(s)
 	if !localslice.Has(columnTypes, columnType) {
-		return "", localerr.Validation("column type is not supported")
+		return "", localerr.Validationf("column type %q is not supported", s)
 	}
 
 	return columnType, nil
@@ -31,4 +31,8 @@ func (c ColumnType) IsRankingAttribute() bool {
 
 func (c ColumnType) IsRankingStat() bool {
 	return c == StatColumn
+}
+
+func (c ColumnType) String() string {
+	return string(c)
 }

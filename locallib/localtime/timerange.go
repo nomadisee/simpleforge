@@ -20,3 +20,11 @@ func NewTimeRange(startTime time.Time, endTime *time.Time) (TimeRange, error) {
 		endTime:   endTime,
 	}, nil
 }
+
+func (t TimeRange) StartTime() time.Time {
+	return t.startTime
+}
+
+func (t TimeRange) EndTime() *time.Time {
+	return t.endTime
+}

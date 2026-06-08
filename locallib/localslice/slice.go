@@ -13,6 +13,35 @@ func Has[T comparable](slice []T, item T) bool {
 	return false
 }
 
+func ContainsAll[T comparable](slice []T, items []T) bool {
+	existing := make(map[T]bool)
+	for _, item := range slice {
+		existing[item] = true
+	}
+	for _, item := range items {
+		if _, ok := existing[item]; !ok {
+			return false
+		}
+	}
+
+	return true
+}
+
+func Missing[T comparable](slice []T, items []T) []T {
+	existing := make(map[T]bool)
+	for _, item := range slice {
+		existing[item] = true
+	}
+	missing := make([]T, 0, len(items))
+	for _, item := range items {
+		if _, ok := existing[item]; !ok {
+			missing = append(missing, item)
+		}
+	}
+
+	return missing
+}
+
 func AssertEqual[T comparable](slice1, slice2 []T) bool {
 	if len(slice1) != len(slice2) {
 		return false
@@ -43,7 +72,7 @@ func Map[I, O any](slice []I, fn func(I) O) []O {
 	return result
 }
 
-func RemoveDuplicates[T comparable](slice []T) []T {
+func Deduplicate[T comparable](slice []T) []T {
 	keys := make(map[T]bool)
 	list := []T{}
 	for _, entry := range slice {

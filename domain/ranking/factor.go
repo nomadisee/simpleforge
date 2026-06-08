@@ -1,26 +1,28 @@
 package ranking
 
-import "simpleforge/domain/metric"
-
 type FactorDto struct {
 	Coefficient float64
-	Stat        metric.Stat
+	Stat        string
 	Exponent    float64
 }
 
 type NewFactorDto struct {
 	Coefficient *float64
-	Stat        metric.Stat
+	Stat        string
 	Exponent    *float64
+}
+
+func (f NewFactorDto) StatName() string {
+	return f.Stat
 }
 
 type Factor struct {
 	coefficient float64
-	stat        metric.Stat
+	stat        Stat
 	exponent    float64
 }
 
-func (f Factor) Stat() metric.Stat {
+func (f Factor) Stat() Stat {
 	return f.stat
 }
 
@@ -42,7 +44,7 @@ func NewFactor(dto NewFactorDto) Factor {
 
 	return Factor{
 		coefficient: coefficient,
-		stat:        dto.Stat,
+		stat:        Stat(dto.Stat),
 		exponent:    exponent,
 	}
 }
@@ -50,7 +52,7 @@ func NewFactor(dto NewFactorDto) Factor {
 func (f Factor) Dto() FactorDto {
 	return FactorDto{
 		Coefficient: f.coefficient,
-		Stat:        f.stat,
+		Stat:        f.stat.String(),
 		Exponent:    f.exponent,
 	}
 }
@@ -58,7 +60,7 @@ func (f Factor) Dto() FactorDto {
 func ReconstituteFactor(dto FactorDto) Factor {
 	return Factor{
 		coefficient: dto.Coefficient,
-		stat:        dto.Stat,
+		stat:        Stat(dto.Stat),
 		exponent:    dto.Exponent,
 	}
 }

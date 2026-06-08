@@ -24,3 +24,7 @@ func NewOrder(s string) (Order, error) {
 
 	return order, nil
 }
+
+func (o Order) String() string {
+	return string(o)
+}

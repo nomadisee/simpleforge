@@ -24,10 +24,25 @@ func NewColumn(dto ColumnDto) (Column, error) {
 	}, nil
 }
 
+func (c Column) ColumnType() ColumnType {
+	return c.columnType
+}
+
+func (c Column) Name() generic.Name {
+	return c.name
+}
+
 func (c Column) IsRankingAttribute() bool {
 	return c.columnType.IsRankingAttribute()
 }
 
 func (c Column) IsRankingStat() bool {
 	return c.columnType.IsRankingStat()
+}
+
+func (c Column) Dto() ColumnDto {
+	return ColumnDto{
+		ColumnType: c.columnType.String(),
+		Name:       c.name.String(),
+	}
 }
