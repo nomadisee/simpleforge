@@ -18,9 +18,9 @@ func NewColumns(dtos []ColumnDto) ([]Column, error) {
 
 		columns = append(columns, column)
 
-		if column.IsRankingAttribute() {
+		if column.IsAttribute() {
 			attributeColumns = append(attributeColumns, column)
-		} else if column.IsRankingStat() {
+		} else if column.IsStat() {
 			statColumns = append(statColumns, column)
 		}
 	}

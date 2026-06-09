@@ -6,6 +6,8 @@ import (
 	"net/http"
 	health_query "simpleforge/app/health/query"
 	health_queryrepo "simpleforge/app/health/queryrepo"
+	leaderboard_cmd "simpleforge/app/leaderboard/cmd"
+	leaderboard_cmdrepo "simpleforge/app/leaderboard/cmdrepo"
 	"simpleforge/app/metric/cmd"
 	"simpleforge/app/metric/cmdrepo"
 	metric_query "simpleforge/app/metric/query"
@@ -16,6 +18,7 @@ import (
 	player_queryrepo "simpleforge/app/player/queryrepo"
 	"simpleforge/config"
 	"simpleforge/endpoint/health"
+	"simpleforge/endpoint/leaderboard"
 	"simpleforge/endpoint/metric"
 	"simpleforge/endpoint/player"
 	"simpleforge/gateway/cache"
@@ -67,12 +70,15 @@ func main() {
 	attributeValueQueryRepo := player_queryrepo.NewAttributeValueQueryRepo(db.NewAttributeValueDb(database))
 	attributeValueCommandRepo := player_cmdrepo.NewAttributeValueCommandRepo(db.NewAttributeValueDb(database))
 
+	boardRepo := leaderboard_cmdrepo.NewBoardRepo(db.NewLeaderboardDb(database))
+
 	// COMMAND
 	createAttributeCmd := cmd.NewCreateAttributeCmd(attributeCmdRepo)
 	createStatCmd := cmd.NewCreateStatCmd(statCmdRepo)
 	createStatEventCommand := player_cmd.NewCreateStatEventCmd(statQueryRepo, statEventRepo)
 	createPlayerCommand := player_cmd.NewCreatePlayerCmd(playerRepo)
 	createAttributeValueCommand := player_cmd.NewCreateAttributeValueCmd(attributeQueryRepo, attributeValueCommandRepo)
+	createBoardCommand := leaderboard_cmd.NewCreateBoardCmd(statQueryRepo, attributeQueryRepo, boardRepo)
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
@@ -116,6 +122,13 @@ func main() {
 			createAttributeValueCommand,
 			getAttributeValuesQuery,
 			getStatValuesQuery,
+		)...,
+	)
+
+	endpointsConfigs = append(
+		endpointsConfigs,
+		leaderboard.Endpoints(
+			createBoardCommand,
 		)...,
 	)
 

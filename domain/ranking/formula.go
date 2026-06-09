@@ -37,6 +37,10 @@ func NewFormula(dto NewFormulaDto) Formula {
 	}
 }
 
+func (e Formula) Terms() []Term {
+	return e.terms
+}
+
 func (e Formula) Stats() []Stat {
 	stats := localslice.Flatten(
 		localslice.Map(

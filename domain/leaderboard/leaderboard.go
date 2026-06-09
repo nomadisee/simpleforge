@@ -13,34 +13,31 @@ import (
 )
 
 type NewBoardDto struct {
-	Name              string
-	Columns           []ColumnDto
-	Formula           ranking.NewFormulaDto
-	RankingAttributes []ColumnDto
-	StartDate         time.Time
-	EndDate           *time.Time
-	RankingOrder      *string
+	Name       string
+	Columns    []ColumnDto
+	Formula    ranking.NewFormulaDto
+	StartDate  time.Time
+	EndDate    *time.Time
+	LowestWins bool
 }
 
 type BoardDto struct {
-	Id                uuid.UUID
-	Name              string
-	Columns           []ColumnDto
-	Formula           ranking.FormulaDto
-	RankingAttributes []ColumnDto
-	StartDate         time.Time
-	EndDate           *time.Time
-	RankingOrder      string
+	Id         uuid.UUID
+	Name       string
+	Columns    []ColumnDto
+	Formula    ranking.FormulaDto
+	StartDate  time.Time
+	EndDate    *time.Time
+	LowestWins bool
 }
 
 type Board struct {
-	id                BoardID
-	name              generic.Name
-	columns           []Column
-	rankingFormula    ranking.Formula
-	rankingAttributes []Column
-	timeRange         localtime.TimeRange
-	rankingOrder      ranking.Order
+	id             BoardID
+	name           generic.Name
+	columns        []Column
+	rankingFormula ranking.Formula
+	timeRange      localtime.TimeRange
+	lowestWins     bool
 }
 
 func NewBoard(dto NewBoardDto) (Board, error) {
@@ -64,7 +61,7 @@ func NewBoard(dto NewBoardDto) (Board, error) {
 	}
 
 	attributeColumns := localslice.Filter(columns, func(column Column) bool {
-		return column.IsRankingAttribute()
+		return column.IsAttribute()
 	})
 
 	if len(attributeColumns) != len(localslice.Deduplicate(attributeColumns)) {
@@ -72,7 +69,7 @@ func NewBoard(dto NewBoardDto) (Board, error) {
 	}
 
 	statColumns := localslice.Filter(columns, func(column Column) bool {
-		return column.IsRankingStat()
+		return column.IsStat()
 	})
 
 	if len(statColumns) != len(localslice.Deduplicate(statColumns)) {
@@ -84,27 +81,13 @@ func NewBoard(dto NewBoardDto) (Board, error) {
 		return Board{}, err
 	}
 
-	rankingOrder := ranking.HighestWins
-	if dto.RankingOrder != nil {
-		rankingOrder, err = ranking.NewOrder(*dto.RankingOrder)
-		if err != nil {
-			return Board{}, err
-		}
-	}
-
-	rankingAttributes, err := NewColumns(dto.RankingAttributes)
-	if err != nil {
-		return Board{}, err
-	}
-
 	return Board{
-		id:                BoardID(uuid.New()),
-		name:              generic.Name(trimmedBoardName),
-		columns:           columns,
-		rankingFormula:    ranking.NewFormula(dto.Formula),
-		rankingAttributes: rankingAttributes,
-		timeRange:         dateRange,
-		rankingOrder:      rankingOrder,
+		id:             BoardID(uuid.New()),
+		name:           generic.Name(trimmedBoardName),
+		columns:        columns,
+		rankingFormula: ranking.NewFormula(dto.Formula),
+		timeRange:      dateRange,
+		lowestWins:     dto.LowestWins,
 	}, nil
 }
 
@@ -124,27 +107,18 @@ func (b Board) Formula() ranking.Formula {
 	return b.rankingFormula
 }
 
-func (b Board) RankingAttributes() []Column {
-	return b.rankingAttributes
-}
-
 func (b Board) TimeRange() localtime.TimeRange {
 	return b.timeRange
 }
 
-func (b Board) RankingerOrder() ranking.Order {
-	return b.rankingOrder
-}
-
 func (b Board) Dto() BoardDto {
 	return BoardDto{
-		Id:                b.id.UUID(),
-		Name:              b.name.String(),
-		Columns:           localslice.Map(b.columns, func(column Column) ColumnDto { return column.Dto() }),
-		Formula:           b.rankingFormula.Dto(),
-		RankingAttributes: localslice.Map(b.rankingAttributes, func(attribute Column) ColumnDto { return attribute.Dto() }),
-		StartDate:         b.timeRange.StartTime(),
-		EndDate:           b.timeRange.EndTime(),
-		RankingOrder:      b.rankingOrder.String(),
+		Id:         b.id.UUID(),
+		Name:       b.name.String(),
+		Columns:    localslice.Map(b.columns, func(column Column) ColumnDto { return column.Dto() }),
+		Formula:    b.rankingFormula.Dto(),
+		StartDate:  b.timeRange.StartTime(),
+		EndDate:    b.timeRange.EndTime(),
+		LowestWins: b.lowestWins,
 	}
 }

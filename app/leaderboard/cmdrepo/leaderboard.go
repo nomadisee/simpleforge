@@ -7,7 +7,7 @@ import (
 )
 
 type BoardDb interface {
-	InsertBoard(ctx context.Context, board leaderboard.BoardDto) error
+	InsertBoard(ctx context.Context, dto leaderboard.BoardDto) error
 }
 
 type BoardRepo struct {

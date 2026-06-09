@@ -1,9 +1,11 @@
-package health
+package leaderboard
 
 import (
 	"simpleforge/locallib/localendpoint"
 )
 
-func Endpoints() []localendpoint.Config {
-	return localendpoint.Endpoints()
+func Endpoints(createBoardCommand CreateBoardCommand) []localendpoint.Config {
+	return localendpoint.Endpoints(
+		NewPostBoard(createBoardCommand),
+	)
 }

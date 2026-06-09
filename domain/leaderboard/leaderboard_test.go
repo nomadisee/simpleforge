@@ -61,12 +61,12 @@ func TestColumnTypePredicates(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := tt.columnType.IsRankingAttribute(); got != tt.wantIsRankingAttribute {
-				t.Fatalf("IsRankingAttribute() = %v, want %v", got, tt.wantIsRankingAttribute)
+			if got := tt.columnType.IsAttribute(); got != tt.wantIsRankingAttribute {
+				t.Fatalf("IsAttribute() = %v, want %v", got, tt.wantIsRankingAttribute)
 			}
 
-			if got := tt.columnType.IsRankingStat(); got != tt.wantIsRankingStat {
-				t.Fatalf("IsRankingStat() = %v, want %v", got, tt.wantIsRankingStat)
+			if got := tt.columnType.IsStat(); got != tt.wantIsRankingStat {
+				t.Fatalf("IsStat() = %v, want %v", got, tt.wantIsRankingStat)
 			}
 		})
 	}
@@ -96,12 +96,12 @@ func TestNewColumn(t *testing.T) {
 				return
 			}
 
-			if got := column.IsRankingAttribute(); got != tt.wantIsRankingAttribute {
-				t.Fatalf("IsRankingAttribute() = %v, want %v", got, tt.wantIsRankingAttribute)
+			if got := column.IsAttribute(); got != tt.wantIsRankingAttribute {
+				t.Fatalf("IsAttribute() = %v, want %v", got, tt.wantIsRankingAttribute)
 			}
 
-			if got := column.IsRankingStat(); got != tt.wantIsRankingStat {
-				t.Fatalf("IsRankingStat() = %v, want %v", got, tt.wantIsRankingStat)
+			if got := column.IsStat(); got != tt.wantIsRankingStat {
+				t.Fatalf("IsStat() = %v, want %v", got, tt.wantIsRankingStat)
 			}
 		})
 	}
@@ -123,7 +123,7 @@ func TestNewBoard(t *testing.T) {
 			mutate: func(dto *BoardDto) {
 				dto.StartDate = &start
 				dto.EndDate = &end
-				dto.RankingOrder = &lowestWins
+				dto.LowestWins = &lowestWins
 			},
 		},
 		{

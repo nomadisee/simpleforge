@@ -32,12 +32,12 @@ func (c Column) Name() generic.Name {
 	return c.name
 }
 
-func (c Column) IsRankingAttribute() bool {
-	return c.columnType.IsRankingAttribute()
+func (c Column) IsAttribute() bool {
+	return c.columnType.IsAttribute()
 }
 
-func (c Column) IsRankingStat() bool {
-	return c.columnType.IsRankingStat()
+func (c Column) IsStat() bool {
+	return c.columnType.IsStat()
 }
 
 func (c Column) Dto() ColumnDto {

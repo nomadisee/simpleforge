@@ -25,11 +25,11 @@ func NewColumnType(s string) (ColumnType, error) {
 	return columnType, nil
 }
 
-func (c ColumnType) IsRankingAttribute() bool {
+func (c ColumnType) IsAttribute() bool {
 	return c == AttributeColumn
 }
 
-func (c ColumnType) IsRankingStat() bool {
+func (c ColumnType) IsStat() bool {
 	return c == StatColumn
 }
 

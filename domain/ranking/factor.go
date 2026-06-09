@@ -22,10 +22,6 @@ type Factor struct {
 	exponent    float64
 }
 
-func (f Factor) Stat() Stat {
-	return f.stat
-}
-
 func NewFactor(dto NewFactorDto) Factor {
 	var coefficient float64
 	var exponent float64
@@ -47,6 +43,18 @@ func NewFactor(dto NewFactorDto) Factor {
 		stat:        Stat(dto.Stat),
 		exponent:    exponent,
 	}
+}
+
+func (f Factor) Coefficient() float64 {
+	return f.coefficient
+}
+
+func (f Factor) Stat() Stat {
+	return f.stat
+}
+
+func (f Factor) Exponent() float64 {
+	return f.exponent
 }
 
 func (f Factor) Dto() FactorDto {

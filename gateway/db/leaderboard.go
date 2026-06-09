@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"simpleforge/domain/leaderboard"
-	"simpleforge/domain/ranking"
 	"simpleforge/locallib/localdb"
 	"time"
 
@@ -13,28 +12,27 @@ import (
 )
 
 type BoardModel struct {
-	Id                uuid.UUID       `db:"id"`
-	Name              string          `db:"name"`
-	Columns           json.RawMessage `db:"columns"`
-	Formula           json.RawMessage `db:"formula"`
-	RankingAttributes json.RawMessage `db:"ranking_attributes"`
-	StartDate         time.Time       `db:"start_date"`
-	EndDate           sql.NullTime    `db:"end_date"`
-	HighestWins       bool            `db:"highest_wins"`
+	Id         uuid.UUID       `db:"id"`
+	Name       string          `db:"name"`
+	Columns    json.RawMessage `db:"columns"`
+	Formula    json.RawMessage `db:"formula"`
+	StartDate  time.Time       `db:"start_date"`
+	EndDate    sql.NullTime    `db:"end_date"`
+	LowestWins bool            `db:"lowest_wins"`
 }
 
-type LeaderBoardDb struct {
+type LeaderboardDb struct {
 	Db *localdb.DB
 }
 
-func NewLeaderBoardDb(db *localdb.DB) AttributeDb {
-	return AttributeDb{Db: db}
+func NewLeaderboardDb(db *localdb.DB) LeaderboardDb {
+	return LeaderboardDb{Db: db}
 }
 
-func (db LeaderBoardDb) InsertBoard(ctx context.Context, dto leaderboard.BoardDto) error {
+func (db LeaderboardDb) InsertBoard(ctx context.Context, dto leaderboard.BoardDto) error {
 	query := `
-	INSERT INTO {{leaderboard}} (id, name, columns, formula, ranking_attributes, start_date, end_date, highest_wins)
-	VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+	INSERT INTO {{leaderboard}} (id, name, columns, formula, start_date, end_date, lowest_wins)
+	VALUES ($1, $2, $3, $4, $5, $6, $7)
 	`
 
 	model, err := db.boardDtoToModel(dto)
@@ -47,27 +45,21 @@ func (db LeaderBoardDb) InsertBoard(ctx context.Context, dto leaderboard.BoardDt
 		model.Name,
 		model.Columns,
 		model.Formula,
-		model.RankingAttributes,
 		model.StartDate,
 		model.EndDate,
-		model.HighestWins,
+		model.LowestWins,
 	)
 
 	return err
 }
 
-func (db LeaderBoardDb) boardDtoToModel(dto leaderboard.BoardDto) (BoardModel, error) {
+func (db LeaderboardDb) boardDtoToModel(dto leaderboard.BoardDto) (BoardModel, error) {
 	columnsJson, err := json.Marshal(dto.Columns)
 	if err != nil {
 		return BoardModel{}, err
 	}
 
 	formula, err := json.Marshal(dto.Formula)
-	if err != nil {
-		return BoardModel{}, err
-	}
-
-	rankingAttributes, err := json.Marshal(dto.RankingAttributes)
 	if err != nil {
 		return BoardModel{}, err
 	}
@@ -84,13 +76,12 @@ func (db LeaderBoardDb) boardDtoToModel(dto leaderboard.BoardDto) (BoardModel, e
 	}
 
 	return BoardModel{
-		Id:                dto.Id,
-		Name:              dto.Name,
-		Columns:           columnsJson,
-		Formula:           formula,
-		RankingAttributes: rankingAttributes,
-		StartDate:         dto.StartDate,
-		EndDate:           endTime,
-		HighestWins:       dto.RankingOrder == ranking.HighestWins.String(),
+		Id:         dto.Id,
+		Name:       dto.Name,
+		Columns:    columnsJson,
+		Formula:    formula,
+		StartDate:  dto.StartDate,
+		EndDate:    endTime,
+		LowestWins: dto.LowestWins,
 	}, nil
 }

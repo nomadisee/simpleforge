@@ -52,7 +52,7 @@ type CreateBoardInput struct {
 	Formula               CreateCreateBoardFormulaInput
 	StartDate             time.Time
 	EndDate               *time.Time
-	RankingOrder          *string
+	LowestWins            bool
 }
 
 type CreateBoardFactorOutput struct {
@@ -82,7 +82,7 @@ type CreateBoardOutput struct {
 	RankingAttributes []string
 	StartDate         time.Time
 	EndDate           *time.Time
-	RankingOrder      string
+	LowestWins        bool
 }
 
 type CreateBoardCmd struct {
@@ -126,22 +126,16 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 					}
 				}),
 			},
-			RankingAttributes: localslice.Map(input.RankingAttributeNames, func(a string) leaderboard.ColumnDto {
-				return leaderboard.ColumnDto{
-					ColumnType: leaderboard.AttributeColumn.String(),
-					Name:       a,
-				}
-			}),
-			StartDate:    input.StartDate,
-			EndDate:      input.EndDate,
-			RankingOrder: input.RankingOrder,
+			StartDate:  input.StartDate,
+			EndDate:    input.EndDate,
+			LowestWins: input.LowestWins,
 		},
 	)
 	if err != nil {
 		return CreateBoardOutput{}, err
 	}
 
-	localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
 
 		// Validate Board
 
@@ -159,14 +153,12 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 			return s.String()
 		})
 
-		attributeNames := localslice.Map(board.RankingAttributes(), func(a leaderboard.Column) string {
-			return a.Name().String()
-		})
+		var attributeNames []string
 
 		for _, column := range board.Columns() {
-			if column.IsRankingAttribute() {
+			if column.IsAttribute() {
 				attributeNames = append(attributeNames, column.Name().String())
-			} else if column.IsRankingStat() {
+			} else if column.IsStat() {
 				statNames = append(statNames, column.Name().String())
 			} else {
 				localerr.Validationf("unknown column type for %q", column.ColumnType().String())
@@ -197,6 +189,9 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 
 		return nil
 	})
+	if err != nil {
+		return CreateBoardOutput{}, err
+	}
 
 	boardDto := board.Dto()
 
@@ -230,14 +225,8 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 				},
 			),
 		},
-		RankingAttributes: localslice.Map(
-			boardDto.RankingAttributes,
-			func(attr leaderboard.ColumnDto) string {
-				return attr.Name
-			},
-		),
-		StartDate:    board.TimeRange().StartTime(),
-		EndDate:      board.TimeRange().EndTime(),
-		RankingOrder: boardDto.RankingOrder,
+		StartDate:  board.TimeRange().StartTime(),
+		EndDate:    board.TimeRange().EndTime(),
+		LowestWins: boardDto.LowestWins,
 	}, nil
 }

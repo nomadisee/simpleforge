@@ -40,6 +40,10 @@ func NewTerm(dto NewTermDto) Term {
 	}
 }
 
+func (t Term) Factors() []Factor {
+	return t.factors
+}
+
 func (t Term) Dto() TermDto {
 	return TermDto{
 		Factors: localslice.Map(t.factors, func(f Factor) FactorDto {
