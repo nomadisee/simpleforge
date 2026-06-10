@@ -21,6 +21,7 @@ type GetRankingColumnResponse struct {
 }
 
 type GetRankingResponse struct {
+	Rank       int                        `json:"rank"`
 	PlayerId   uuid.UUID                  `json:"player_id"`
 	PlayerName string                     `json:"player_name"`
 	RankScore  float64                    `json:"rank_score"`
@@ -67,6 +68,7 @@ func getRankingsOutputToResponse(output query.GetRankingsOutput) GetRankingsResp
 
 func getRankingOutputToResponse(output query.GetRankingOutput) GetRankingResponse {
 	return GetRankingResponse{
+		Rank:       output.Rank,
 		PlayerId:   output.PlayerId,
 		PlayerName: output.PlayerName,
 		RankScore:  output.RankScore,

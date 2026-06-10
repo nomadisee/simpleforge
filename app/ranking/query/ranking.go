@@ -36,11 +36,13 @@ type GetRankingColumnOutput struct {
 }
 
 type GetRankingOutput struct {
+	Rank       int
 	PlayerId   uuid.UUID
 	PlayerName string
 	RankScore  float64
 	Columns    []GetRankingColumnOutput
 }
+
 type GetRankingsQuery struct {
 	boardRepo    RankingBoardRepo
 	rankingsRepo RankingsRepo
@@ -80,14 +82,27 @@ func (q GetRankingsQuery) Execute(
 	}
 
 	return GetRankingsOutput{
-		Rankings: localslice.Map(rankings, q.rankingDtoToOutput),
+		Rankings: q.rankingDtosToOutputs(rankings),
 	}, nil
 }
 
+func (q GetRankingsQuery) rankingDtosToOutputs(
+	rankings []leaderboard.RankingDto,
+) []GetRankingOutput {
+	outputs := make([]GetRankingOutput, 0, len(rankings))
+	for i, ranking := range rankings {
+		outputs = append(outputs, q.rankingDtoToOutput(i+1, ranking))
+	}
+
+	return outputs
+}
+
 func (q GetRankingsQuery) rankingDtoToOutput(
+	rank int,
 	ranking leaderboard.RankingDto,
 ) GetRankingOutput {
 	return GetRankingOutput{
+		Rank:       rank,
 		PlayerId:   ranking.PlayerId,
 		PlayerName: ranking.PlayerName,
 		RankScore:  ranking.RankScore,
