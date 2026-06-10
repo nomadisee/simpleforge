@@ -36,7 +36,7 @@ func TestNewStat(t *testing.T) {
 			dto: NewStatDto{
 				Name: "damage",
 			},
-			wantMin: math.SmallestNonzeroFloat64,
+			wantMin: -math.MaxFloat64,
 			wantMax: math.MaxFloat64,
 		},
 		{

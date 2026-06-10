@@ -34,7 +34,7 @@ func NewStat(dto NewStatDto) (Stat, error) {
 	}
 
 	if dto.MinValue == nil {
-		floatMin := math.SmallestNonzeroFloat64
+		floatMin := -math.MaxFloat64
 		dto.MinValue = &floatMin
 	}
 

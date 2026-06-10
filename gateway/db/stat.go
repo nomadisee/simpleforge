@@ -44,6 +44,7 @@ func (d StatDb) GetStatByName(ctx context.Context, name string) (metric.StatDto,
 	SELECT s.id, s.name, s.min_value, s.max_value
 	FROM {{stat}} s
 	WHERE s.name= $1
+	AND s.deleted = false
 	`
 
 	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[StatModel], name)
@@ -58,6 +59,7 @@ func (d StatDb) GetStats(ctx context.Context) ([]metric.StatDto, error) {
 	query := `
 	SELECT s.id, s.name, s.min_value, s.max_value
 	FROM {{stat}} s
+	WHERE s.deleted = false
 	`
 
 	models, err := localdb.Query(ctx, d.Db, query, localdb.StructScanner[StatModel])

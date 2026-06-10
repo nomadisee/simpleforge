@@ -38,10 +38,7 @@ func (d RankingDb) GetRankings(ctx context.Context, board leaderboard.Board) ([]
 		return nil, err
 	}
 
-	sql, err = d.qualifyRankingSQL(ctx, sql)
-	if err != nil {
-		return nil, err
-	}
+	sql = d.useTenantTokens(sql)
 
 	return localdb.Query(ctx, d.db, sql, scanRankingDto(board.Columns()), args...)
 }
@@ -424,24 +421,15 @@ func float64FromDbValue(value any) (float64, error) {
 	}
 }
 
-func (d RankingDb) qualifyRankingSQL(ctx context.Context, sql string) (string, error) {
-	schema := localdb.GetTenantSchema(ctx)
-	if schema == "" {
-		return "", localdb.ErrMissingTenantSchema
-	}
-
-	qualified := func(table string) string {
-		return pgx.Identifier{schema, table}.Sanitize()
-	}
-
+func (d RankingDb) useTenantTokens(sql string) string {
 	replacer := strings.NewReplacer(
-		`"player_stat_event"`, qualified("player_stat_event"),
-		`"player_attribute_value"`, qualified("player_attribute_value"),
-		`"attribute_option"`, qualified("attribute_option"),
-		`"attribute"`, qualified("attribute"),
-		`"player"`, qualified("player"),
-		`"stat"`, qualified("stat"),
+		`"player_stat_event"`, `{{player_stat_event}}`,
+		`"player_attribute_value"`, `{{player_attribute_value}}`,
+		`"attribute_option"`, `{{attribute_option}}`,
+		`"attribute"`, `{{attribute}}`,
+		`"player"`, `{{player}}`,
+		`"stat"`, `{{stat}}`,
 	)
 
-	return replacer.Replace(sql), nil
+	return replacer.Replace(sql)
 }

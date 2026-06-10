@@ -15,7 +15,7 @@ CREATE TABLE leaderboard
 
 
     CONSTRAINT chk_leaderboard_date_range
-        CHECK (start_date <= end_date),
+        CHECK (end_date IS NULL OR start_date <= end_date),
 
     CONSTRAINT chk_leaderboard_columns_json_array
         CHECK (jsonb_typeof(columns) = 'array'),

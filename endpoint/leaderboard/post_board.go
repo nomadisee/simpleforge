@@ -16,10 +16,10 @@ type CreateBoardCommand interface {
 }
 
 type PostBoardExpressionRequest struct {
-	Operator *string                      `json:"operator"`
-	Args     []PostBoardExpressionRequest `json:"args"`
-	Stat     *string                      `json:"stat"`
-	Constant *float64                     `json:"constant"`
+	Operator *string                      `json:"operator,omitempty"`
+	Args     []PostBoardExpressionRequest `json:"args,omitempty"`
+	Stat     *string                      `json:"stat,omitempty"`
+	Constant *float64                     `json:"constant,omitempty"`
 }
 
 type PostBoardFormulaRequest struct {
@@ -36,15 +36,15 @@ type PostBoardRequest struct {
 	Columns    []PostBoardColumnRequest `json:"columns"`
 	Formula    PostBoardFormulaRequest  `json:"formula"`
 	StartDate  time.Time                `json:"start_date"`
-	EndDate    *time.Time               `json:"end_date"`
+	EndDate    *time.Time               `json:"end_date,omitempty"`
 	LowestWins bool                     `json:"lowest_wins"`
 }
 
 type PostBoardExpressionResponse struct {
-	Operator *string                       `json:"operator"`
-	Args     []PostBoardExpressionResponse `json:"args"`
-	Stat     *string                       `json:"stat"`
-	Constant *float64                      `json:"constant"`
+	Operator *string                       `json:"operator,omitempty"`
+	Args     []PostBoardExpressionResponse `json:"args,omitempty"`
+	Stat     *string                       `json:"stat,omitempty"`
+	Constant *float64                      `json:"constant,omitempty"`
 }
 
 type PostBoardFormulaResponse struct {
@@ -62,7 +62,7 @@ type PostBoardResponse struct {
 	Columns    []PostBoardColumnResponse `json:"columns"`
 	Formula    PostBoardFormulaResponse  `json:"formula"`
 	StartDate  time.Time                 `json:"start_date"`
-	EndDate    *time.Time                `json:"end_date"`
+	EndDate    *time.Time                `json:"end_date,omitempty"`
 	LowestWins bool                      `json:"lowest_wins"`
 }
 

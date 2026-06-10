@@ -42,6 +42,7 @@ func (d PlayerDb) GetPlayerById(ctx context.Context, id uuid.UUID) (player.Playe
 	SELECT s.id, s.name
 	FROM {{player}} s
 	WHERE s.id= $1
+	AND s.deleted = false
 	`
 
 	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[PlayerModel], id)
@@ -56,6 +57,7 @@ func (d PlayerDb) GetPlayers(ctx context.Context) ([]player.PlayerDto, error) {
 	query := `
 	SELECT s.id, s.name
 	FROM {{player}} s
+	WHERE s.deleted = false
 	`
 
 	models, err := localdb.Query(ctx, d.Db, query, localdb.StructScanner[PlayerModel])

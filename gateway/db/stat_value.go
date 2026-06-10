@@ -32,6 +32,7 @@ func (d StatValueDb) GetStatValues(
 	FROM {{player_stat_event}} pse
 	JOIN {{stat}} s ON pse.stat_id = s.id
 	WHERE pse.player_id = $1
+	AND pse.deleted = false
 	GROUP BY s.name
 	`
 
@@ -67,6 +68,7 @@ func (d StatValueDb) GetStatValue(
 	JOIN {{stat}} s ON pse.stat_id = s.id
 	WHERE pse.player_id = $1
 	AND s.name = $2
+	AND pse.deleted = false
 	GROUP BY s.name
 	`
 

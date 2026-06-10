@@ -38,16 +38,17 @@ func (d AttributeValueDb) InsertAttributeValue(ctx context.Context, dto player.A
 
 func (d AttributeValueDb) GetAttributeValue(ctx context.Context, playerId uuid.UUID, attributeId uuid.UUID) (player.AttributeValueDto, error) {
 	query := `
-	SELECT pse.player_id,
-       		pse.attribute_id,
+	SELECT pav.player_id,
+       		pav.attribute_id,
        		a.name  AS attribute_name,
-       		pse.attribute_option_id AS option_id,
+       		pav.attribute_option_id AS option_id,
        		ao.name AS option_name
-		FROM {{player_attribute_value}} pse
-         		JOIN {{attribute}} a ON pse.attribute_id = a.id
-         		JOIN {{attribute_option}} ao ON pse.attribute_option_id = ao.id
-		WHERE pse.player_id = $1
-  		AND pse.attribute_id = $2
+		FROM {{player_attribute_value}} pav
+         		JOIN {{attribute}} a ON pav.attribute_id = a.id
+         		JOIN {{attribute_option}} ao ON pav.attribute_option_id = ao.id
+		WHERE pav.player_id = $1
+  		AND pav.attribute_id = $2
+		AND pav.deleted = false
 	`
 
 	model, err := localdb.QueryOne(
@@ -66,15 +67,15 @@ func (d AttributeValueDb) GetAttributeValue(ctx context.Context, playerId uuid.U
 }
 func (d AttributeValueDb) GetAttributeValues(ctx context.Context, playerId uuid.UUID) ([]player.AttributeValueDto, error) {
 	query := `
-	SELECT pse.player_id,
-       		pse.attribute_id,
+	SELECT pav.player_id,
+       		pav.attribute_id,
        		a.name  AS attribute_name,
-       		pse.attribute_option_id AS option_id,
+       		pav.attribute_option_id AS option_id,
        		ao.name AS option_name
-		FROM {{player_attribute_value}} pse
-         		JOIN {{attribute}} a ON pse.attribute_id = a.id
-         		JOIN {{attribute_option}} ao ON pse.attribute_option_id = ao.id
-		WHERE pse.player_id = $1
+		FROM {{player_attribute_value}} pav
+         		JOIN {{attribute}} a ON pav.attribute_id = a.id
+         		JOIN {{attribute_option}} ao ON pav.attribute_option_id = ao.id
+		WHERE pav.player_id = $1
 	`
 
 	models, err := localdb.Query(

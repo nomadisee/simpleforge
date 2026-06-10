@@ -20,7 +20,7 @@ type GetBoardResponse struct {
 	Columns    []GetBoardColumnResponse `json:"columns"`
 	Formula    GetBoardFormulaResponse  `json:"formula"`
 	StartDate  string                   `json:"start_date"`
-	EndDate    *string                  `json:"end_date"`
+	EndDate    *string                  `json:"end_date,omitempty"`
 	LowestWins bool                     `json:"lowest_wins"`
 }
 

@@ -6,9 +6,7 @@ import (
 	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
 	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/localerr"
 	"simpleforge/locallib/localslice"
-	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -46,13 +44,12 @@ type CreateBoardColumnInput struct {
 }
 
 type CreateBoardInput struct {
-	Name                  string
-	Columns               []CreateBoardColumnInput
-	RankingAttributeNames []string
-	Formula               CreateBoardFormulaInput
-	StartDate             time.Time
-	EndDate               *time.Time
-	LowestWins            bool
+	Name       string
+	Columns    []CreateBoardColumnInput
+	Formula    CreateBoardFormulaInput
+	StartDate  time.Time
+	EndDate    *time.Time
+	LowestWins bool
 }
 
 type CreateBoardExpressionOutput struct {
@@ -72,14 +69,13 @@ type CreateBoardColumnOutput struct {
 }
 
 type CreateBoardOutput struct {
-	Id                uuid.UUID
-	Name              string
-	Columns           []CreateBoardColumnOutput
-	Formula           CreateBoardFormulaOutput
-	RankingAttributes []string
-	StartDate         time.Time
-	EndDate           *time.Time
-	LowestWins        bool
+	Id         uuid.UUID
+	Name       string
+	Columns    []CreateBoardColumnOutput
+	Formula    CreateBoardFormulaOutput
+	StartDate  time.Time
+	EndDate    *time.Time
+	LowestWins bool
 }
 
 type CreateBoardCmd struct {
@@ -159,11 +155,10 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 				}
 			},
 		),
-		Formula:           createBoardFormulaOutputFromDto(boardDto.Formula),
-		RankingAttributes: append([]string{}, input.RankingAttributeNames...),
-		StartDate:         board.TimeRange().StartTime(),
-		EndDate:           board.TimeRange().EndTime(),
-		LowestWins:        boardDto.LowestWins,
+		Formula:    createBoardFormulaOutputFromDto(boardDto.Formula),
+		StartDate:  board.TimeRange().StartTime(),
+		EndDate:    board.TimeRange().EndTime(),
+		LowestWins: boardDto.LowestWins,
 	}, nil
 }
 

@@ -58,9 +58,10 @@ func (db LeaderboardDb) InsertBoard(ctx context.Context, dto leaderboard.BoardDt
 }
 func (db LeaderboardDb) GetBoard(ctx context.Context, name string) (leaderboard.BoardDto, error) {
 	query := `
-	SELECT id, name, columns, formula, start_date, end_date, lowest_wins
-	FROM {{leaderboard}}
-	WHERE name = $1
+	SELECT lb.id, lb.name, lb.columns, lb.formula, lb.start_date, lb.end_date, lb.lowest_wins
+	FROM {{leaderboard}} lb
+	WHERE lb.name = $1
+	AND lb.deleted = false
 	`
 
 	model, err := localdb.QueryOne(

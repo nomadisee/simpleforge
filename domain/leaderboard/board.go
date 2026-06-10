@@ -2,6 +2,7 @@ package leaderboard
 
 import (
 	"simpleforge/domain/generic"
+	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
 	"simpleforge/locallib/localerr"
 	"simpleforge/locallib/localslice"
@@ -40,19 +41,14 @@ type Board struct {
 	lowestWins     bool
 }
 
-func NewBoard(dto NewBoardDto) (Board, error) {
+func NewBoard(
+	dto NewBoardDto,
+	statsByName map[string]metric.Stat,
+	attributesByName map[string]metric.Attribute,
+) (Board, error) {
 	trimmedBoardName := strings.TrimSpace(dto.Name)
 	if trimmedBoardName == "" {
 		return Board{}, localerr.Validation("leaderboard name cannot be empty")
-	}
-
-	columns := make([]Column, 0, len(dto.Columns))
-	for _, columnDto := range dto.Columns {
-		column, err := NewColumn(columnDto)
-		if err != nil {
-			return Board{}, err
-		}
-		columns = append(columns, column)
 	}
 
 	columns, err := NewColumns(dto.Columns)
@@ -60,20 +56,13 @@ func NewBoard(dto NewBoardDto) (Board, error) {
 		return Board{}, err
 	}
 
-	attributeColumns := localslice.Filter(columns, func(column Column) bool {
-		return column.IsAttribute()
-	})
-
-	if len(attributeColumns) != len(localslice.Deduplicate(attributeColumns)) {
-		return Board{}, localerr.Validation("leaderboard must have unique attribute columns")
+	if err := validateColumnReferences(columns, statsByName, attributesByName); err != nil {
+		return Board{}, err
 	}
 
-	statColumns := localslice.Filter(columns, func(column Column) bool {
-		return column.IsStat()
-	})
-
-	if len(statColumns) != len(localslice.Deduplicate(statColumns)) {
-		return Board{}, localerr.Validation("leaderboard must have unique stat columns")
+	formula, err := ranking.NewFormula(dto.Formula, statsByName)
+	if err != nil {
+		return Board{}, err
 	}
 
 	dateRange, err := localtime.NewTimeRange(dto.StartDate, dto.EndDate)
@@ -85,10 +74,38 @@ func NewBoard(dto NewBoardDto) (Board, error) {
 		id:             BoardID(uuid.New()),
 		name:           generic.Name(trimmedBoardName),
 		columns:        columns,
-		rankingFormula: ranking.NewFormula(dto.Formula),
+		rankingFormula: formula,
 		timeRange:      dateRange,
 		lowestWins:     dto.LowestWins,
 	}, nil
+}
+
+func validateColumnReferences(
+	columns []Column,
+	statsByName map[string]metric.Stat,
+	attributesByName map[string]metric.Attribute,
+) error {
+	for _, column := range columns {
+		name := column.Name().String()
+
+		if column.IsStat() {
+			if _, ok := statsByName[name]; !ok {
+				return localerr.Validationf("stat column %q does not exist", name)
+			}
+			continue
+		}
+
+		if column.IsAttribute() {
+			if _, ok := attributesByName[name]; !ok {
+				return localerr.Validationf("attribute column %q does not exist", name)
+			}
+			continue
+		}
+
+		return localerr.Validationf("unknown column type for %q", column.ColumnType().String())
+	}
+
+	return nil
 }
 
 func (b Board) Id() BoardID {
@@ -105,6 +122,10 @@ func (b Board) Columns() []Column {
 
 func (b Board) Formula() ranking.Formula {
 	return b.rankingFormula
+}
+
+func (b Board) StatNames() []string {
+	return b.rankingFormula.StatNames()
 }
 
 func (b Board) TimeRange() localtime.TimeRange {
@@ -129,7 +150,7 @@ func (b Board) Dto() BoardDto {
 
 func ReconstituteBoard(dto BoardDto) Board {
 	return Board{
-		id:             BoardID(uuid.New()),
+		id:             BoardID(dto.Id),
 		name:           generic.Name(dto.Name),
 		columns:        localslice.Map(dto.Columns, func(column ColumnDto) Column { return ReconstituteColumn(column) }),
 		rankingFormula: ranking.ReconstituteFormula(dto.Formula),

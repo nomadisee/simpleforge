@@ -92,7 +92,8 @@ func (d AttributeDb) GetAttributeByName(ctx context.Context, name string) (metri
 	query := `
 	SELECT a.id, a.name
 	FROM {{attribute}} a
-	WHERE a.name= $1
+	WHERE a.name = $1
+	AND a.deleted = false
 	`
 
 	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[AttributeModel], name)
@@ -107,6 +108,7 @@ func (d AttributeDb) GetAttributes(ctx context.Context) ([]metric.AttributeDto, 
 	query := `
 	SELECT a.id, a.name
 	FROM {{attribute}} a
+	WHERE a.deleted = false
 	`
 
 	models, err := localdb.Query(ctx, d.Db, query, localdb.StructScanner[AttributeModel])
@@ -122,6 +124,7 @@ func (d AttributeDb) GetAttributeOptionsByAttributeId(ctx context.Context, id uu
 	SELECT ao.id, ao.attribute_id, ao.name, ao.ordering, ao.is_default
 	FROM {{attribute_option}} ao
 	WHERE ao.attribute_id = $1
+	AND ao.deleted = false
 	ORDER BY ao.ordering
 	`
 
@@ -137,6 +140,7 @@ func (d AttributeDb) GetAttributeOptions(ctx context.Context) (map[uuid.UUID][]m
 	query := `
 	SELECT ao.id, ao.attribute_id, ao.name, ao.ordering, ao.is_default
 	FROM {{attribute_option}} ao
+	WHERE ao.deleted = false
 	ORDER BY ao.ordering
 	`
 
