@@ -28,3 +28,10 @@ func (t TimeRange) StartTime() time.Time {
 func (t TimeRange) EndTime() *time.Time {
 	return t.endTime
 }
+
+func ReconstituteTimeRange(startTime time.Time, endTime *time.Time) TimeRange {
+	return TimeRange{
+		startTime: startTime,
+		endTime:   endTime,
+	}
+}

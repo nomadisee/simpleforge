@@ -8,6 +8,8 @@ import (
 	health_queryrepo "simpleforge/app/health/queryrepo"
 	leaderboard_cmd "simpleforge/app/leaderboard/cmd"
 	leaderboard_cmdrepo "simpleforge/app/leaderboard/cmdrepo"
+	leaderboard_query "simpleforge/app/leaderboard/query"
+	leaderboard_queryrepo "simpleforge/app/leaderboard/queryrepo"
 	"simpleforge/app/metric/cmd"
 	"simpleforge/app/metric/cmdrepo"
 	metric_query "simpleforge/app/metric/query"
@@ -70,7 +72,8 @@ func main() {
 	attributeValueQueryRepo := player_queryrepo.NewAttributeValueQueryRepo(db.NewAttributeValueDb(database))
 	attributeValueCommandRepo := player_cmdrepo.NewAttributeValueCommandRepo(db.NewAttributeValueDb(database))
 
-	boardRepo := leaderboard_cmdrepo.NewBoardRepo(db.NewLeaderboardDb(database))
+	boardCommandRepo := leaderboard_cmdrepo.NewBoardCommandRepo(db.NewLeaderboardDb(database))
+	boardQueryRepo := leaderboard_queryrepo.NewBoardQueryRepo(db.NewLeaderboardDb(database))
 
 	// COMMAND
 	createAttributeCmd := cmd.NewCreateAttributeCmd(attributeCmdRepo)
@@ -78,20 +81,25 @@ func main() {
 	createStatEventCommand := player_cmd.NewCreateStatEventCmd(statQueryRepo, statEventRepo)
 	createPlayerCommand := player_cmd.NewCreatePlayerCmd(playerRepo)
 	createAttributeValueCommand := player_cmd.NewCreateAttributeValueCmd(attributeQueryRepo, attributeValueCommandRepo)
-	createBoardCommand := leaderboard_cmd.NewCreateBoardCmd(statQueryRepo, attributeQueryRepo, boardRepo)
+	createBoardCommand := leaderboard_cmd.NewCreateBoardCmd(statQueryRepo, attributeQueryRepo, boardCommandRepo)
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
 	cacheHealthQuery := health_query.NewCacheHealthQuery(cacheHealthRepo)
+
 	getAttributeQuery := metric_query.NewAttributeQuery(attributeQueryRepo)
 	getAttributesQuery := metric_query.NewAttributesQuery(attributeQueryRepo)
 	getStatByNameQuery := metric_query.NewGetStatByNameQuery(statQueryRepo)
 	getStatsQuery := metric_query.NewStatsQuery(statQueryRepo)
 	getStatValueQuery := player_query.NewGetStatValueQuery(statValueRepo)
-	getPlayerByIdQuery := player_query.NewGetPlayerByIdQuery(playerRepo)
+
 	getAttributeValueQuery := player_query.NewGetAttributeValueQuery(attributeQueryRepo, attributeValueQueryRepo)
 	getAttributeValuesQuery := player_query.NewGetAttributeValuesQuery(attributeValueQueryRepo)
 	getStatValuesQuery := player_query.NewGetStatValuesQuery(statValueRepo)
+
+	getPlayerByIdQuery := player_query.NewGetPlayerByIdQuery(playerRepo)
+
+	getBoardByNameQuery := leaderboard_query.NewGetBoardQuery(boardQueryRepo)
 
 	// ENDPOINT
 	endpointsConfigs := health.Endpoints(
@@ -129,10 +137,12 @@ func main() {
 		endpointsConfigs,
 		leaderboard.Endpoints(
 			createBoardCommand,
+			getBoardByNameQuery,
 		)...,
 	)
 
 	if len(endpointsConfigs) > 0 {
+
 		for _, config := range endpointsConfigs {
 			endpoint := config.Build(database.RunTx)
 			http.Handle(fmt.Sprintf("%s %s", endpoint.Method.String(), endpoint.Path.String()), endpoint.Handler)

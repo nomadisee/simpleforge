@@ -111,6 +111,10 @@ func (b Board) TimeRange() localtime.TimeRange {
 	return b.timeRange
 }
 
+func (b Board) LowestWins() bool {
+	return b.lowestWins
+}
+
 func (b Board) Dto() BoardDto {
 	return BoardDto{
 		Id:         b.id.UUID(),
@@ -120,5 +124,16 @@ func (b Board) Dto() BoardDto {
 		StartDate:  b.timeRange.StartTime(),
 		EndDate:    b.timeRange.EndTime(),
 		LowestWins: b.lowestWins,
+	}
+}
+
+func ReconstituteBoard(dto BoardDto) Board {
+	return Board{
+		id:             BoardID(uuid.New()),
+		name:           generic.Name(dto.Name),
+		columns:        localslice.Map(dto.Columns, func(column ColumnDto) Column { return ReconstituteColumn(column) }),
+		rankingFormula: ranking.ReconstituteFormula(dto.Formula),
+		timeRange:      localtime.ReconstituteTimeRange(dto.StartDate, dto.EndDate),
+		lowestWins:     dto.LowestWins,
 	}
 }

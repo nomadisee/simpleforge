@@ -14,7 +14,7 @@ type BoardRepo struct {
 	boardDb BoardDb
 }
 
-func NewBoardRepo(boardDb BoardDb) BoardRepo {
+func NewBoardCommandRepo(boardDb BoardDb) BoardRepo {
 	return BoardRepo{
 		boardDb: boardDb,
 	}

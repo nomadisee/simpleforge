@@ -46,3 +46,10 @@ func (c Column) Dto() ColumnDto {
 		Name:       c.name.String(),
 	}
 }
+
+func ReconstituteColumn(dto ColumnDto) Column {
+	return Column{
+		columnType: ColumnType(dto.ColumnType),
+		name:       generic.Name(dto.Name),
+	}
+}

@@ -5,10 +5,12 @@ import (
 	"database/sql"
 	"encoding/json"
 	"simpleforge/domain/leaderboard"
+	"simpleforge/domain/ranking"
 	"simpleforge/locallib/localdb"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 )
 
 type BoardModel struct {
@@ -26,7 +28,9 @@ type LeaderboardDb struct {
 }
 
 func NewLeaderboardDb(db *localdb.DB) LeaderboardDb {
-	return LeaderboardDb{Db: db}
+	return LeaderboardDb{
+		Db: db,
+	}
 }
 
 func (db LeaderboardDb) InsertBoard(ctx context.Context, dto leaderboard.BoardDto) error {
@@ -52,7 +56,65 @@ func (db LeaderboardDb) InsertBoard(ctx context.Context, dto leaderboard.BoardDt
 
 	return err
 }
+func (db LeaderboardDb) GetBoard(ctx context.Context, name string) (leaderboard.BoardDto, error) {
+	query := `
+	SELECT id, name, columns, formula, start_date, end_date, lowest_wins
+	FROM {{leaderboard}}
+	WHERE name = $1
+	`
 
+	model, err := localdb.QueryOne(
+		ctx,
+		db.Db,
+		query,
+		func(row pgx.CollectableRow) (BoardModel, error) {
+			var model BoardModel
+			err := row.Scan(
+				&model.Id,
+				&model.Name,
+				&model.Columns,
+				&model.Formula,
+				&model.StartDate,
+				&model.EndDate,
+				&model.LowestWins,
+			)
+			return model, err
+		},
+		name,
+	)
+	if err != nil {
+		return leaderboard.BoardDto{}, err
+	}
+
+	return db.boardModelToDto(model)
+}
+
+func (db LeaderboardDb) boardModelToDto(model BoardModel) (leaderboard.BoardDto, error) {
+	var columns []leaderboard.ColumnDto
+	if err := json.Unmarshal(model.Columns, &columns); err != nil {
+		return leaderboard.BoardDto{}, err
+	}
+
+	var formula ranking.FormulaDto
+	if err := json.Unmarshal(model.Formula, &formula); err != nil {
+		return leaderboard.BoardDto{}, err
+	}
+
+	var endDate *time.Time
+	if model.EndDate.Valid {
+		endDate = &model.EndDate.Time
+	}
+
+	return leaderboard.BoardDto{
+		Id:         model.Id,
+		Name:       model.Name,
+		Columns:    columns,
+		Formula:    formula,
+		StartDate:  model.StartDate,
+		EndDate:    endDate,
+		LowestWins: model.LowestWins,
+	}, nil
+}
 func (db LeaderboardDb) boardDtoToModel(dto leaderboard.BoardDto) (BoardModel, error) {
 	columnsJson, err := json.Marshal(dto.Columns)
 	if err != nil {
