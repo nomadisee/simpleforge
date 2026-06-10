@@ -18,11 +18,14 @@ import (
 	player_cmdrepo "simpleforge/app/player/cmdrepo"
 	player_query "simpleforge/app/player/query"
 	player_queryrepo "simpleforge/app/player/queryrepo"
+	ranking_query "simpleforge/app/ranking/query"
+	ranking_queryrepo "simpleforge/app/ranking/queryrepo"
 	"simpleforge/config"
 	"simpleforge/endpoint/health"
 	"simpleforge/endpoint/leaderboard"
 	"simpleforge/endpoint/metric"
 	"simpleforge/endpoint/player"
+	"simpleforge/endpoint/ranking"
 	"simpleforge/gateway/cache"
 	"simpleforge/gateway/db"
 	"simpleforge/locallib/localdb"
@@ -75,6 +78,8 @@ func main() {
 	boardCommandRepo := leaderboard_cmdrepo.NewBoardCommandRepo(db.NewLeaderboardDb(database))
 	boardQueryRepo := leaderboard_queryrepo.NewBoardQueryRepo(db.NewLeaderboardDb(database))
 
+	rankingQueryRepo := ranking_queryrepo.NewRankingQueryRepo(db.NewRankingDb(database))
+
 	// COMMAND
 	createAttributeCmd := cmd.NewCreateAttributeCmd(attributeCmdRepo)
 	createStatCmd := cmd.NewCreateStatCmd(statCmdRepo)
@@ -100,6 +105,8 @@ func main() {
 	getPlayerByIdQuery := player_query.NewGetPlayerByIdQuery(playerRepo)
 
 	getBoardByNameQuery := leaderboard_query.NewGetBoardQuery(boardQueryRepo)
+
+	getRankingsQuery := ranking_query.NewGetRankingsQuery(boardQueryRepo, rankingQueryRepo)
 
 	// ENDPOINT
 	endpointsConfigs := health.Endpoints(
@@ -138,6 +145,13 @@ func main() {
 		leaderboard.Endpoints(
 			createBoardCommand,
 			getBoardByNameQuery,
+		)...,
+	)
+
+	endpointsConfigs = append(
+		endpointsConfigs,
+		ranking.Endpoints(
+			getRankingsQuery,
 		)...,
 	)
 

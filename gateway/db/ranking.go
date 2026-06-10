@@ -6,9 +6,13 @@ import (
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/ranking"
 	"simpleforge/locallib/localdb"
+	"strconv"
+	"strings"
 
 	"github.com/doug-martin/goqu/v9"
 	"github.com/doug-martin/goqu/v9/exp"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 )
 
 const rankingStatTotalsCTE = "stat_totals"
@@ -27,12 +31,18 @@ func NewRankingDb(
 	}
 }
 
-func (d RankingDb) GetRanking(ctx context.Context, board leaderboard.Board) error {
-	ds := d.BuildSelect(board)
-	sql, args, err := ds.Prepared(true).ToSQL()
-	fmt.Println(sql, args)
+func (d RankingDb) GetRankings(ctx context.Context, board leaderboard.Board) ([]leaderboard.RankingDto, error) {
+	sql, args, err := d.BuildSelect(board).ToSQL()
+	if err != nil {
+		return nil, err
+	}
 
-	return err
+	sql, err = d.qualifyRankingSQL(ctx, sql)
+	if err != nil {
+		return nil, err
+	}
+
+	return localdb.Query(ctx, d.db, sql, scanRankingDto, args...)
 }
 
 func (s RankingDb) BuildWithStatCTE(formula ranking.Formula) *goqu.SelectDataset {
@@ -250,4 +260,111 @@ func (s RankingDb) statNamesForBoard(board leaderboard.Board) []string {
 	}
 
 	return names
+}
+
+func scanRankingDto(row pgx.CollectableRow) (leaderboard.RankingDto, error) {
+	fields := row.FieldDescriptions()
+
+	values, err := row.Values()
+	if err != nil {
+		return leaderboard.RankingDto{}, err
+	}
+
+	dto := leaderboard.RankingDto{
+		Columns: map[string]any{},
+	}
+
+	for i, field := range fields {
+		name := field.Name
+		value := values[i]
+
+		switch name {
+		case "player_id":
+			dto.PlayerId, err = uuidFromDbValue(value)
+			if err != nil {
+				return leaderboard.RankingDto{}, err
+			}
+		case "player_name":
+			dto.PlayerName, err = stringFromDbValue(value)
+			if err != nil {
+				return leaderboard.RankingDto{}, err
+			}
+		case "rank_score":
+			dto.RankScore, err = float64FromDbValue(value)
+			if err != nil {
+				return leaderboard.RankingDto{}, err
+			}
+		default:
+			dto.Columns[name] = value
+		}
+	}
+
+	return dto, nil
+}
+
+func uuidFromDbValue(value any) (uuid.UUID, error) {
+	switch v := value.(type) {
+	case uuid.UUID:
+		return v, nil
+	case string:
+		return uuid.Parse(v)
+	case []byte:
+		return uuid.Parse(string(v))
+	default:
+		return uuid.Nil, fmt.Errorf("cannot scan uuid from %T", value)
+	}
+}
+
+func stringFromDbValue(value any) (string, error) {
+	switch v := value.(type) {
+	case string:
+		return v, nil
+	case []byte:
+		return string(v), nil
+	default:
+		return "", fmt.Errorf("cannot scan string from %T", value)
+	}
+}
+
+func float64FromDbValue(value any) (float64, error) {
+	switch v := value.(type) {
+	case float64:
+		return v, nil
+	case float32:
+		return float64(v), nil
+	case int:
+		return float64(v), nil
+	case int32:
+		return float64(v), nil
+	case int64:
+		return float64(v), nil
+	case string:
+		return strconv.ParseFloat(v, 64)
+	case []byte:
+		return strconv.ParseFloat(string(v), 64)
+	default:
+		return 0, fmt.Errorf("cannot scan float64 from %T", value)
+	}
+}
+
+func (d RankingDb) qualifyRankingSQL(ctx context.Context, sql string) (string, error) {
+	schema := localdb.GetTenantSchema(ctx)
+	if schema == "" {
+		return "", localdb.ErrMissingTenantSchema
+	}
+
+	qualified := func(table string) string {
+		return pgx.Identifier{schema, table}.Sanitize()
+	}
+
+	replacer := strings.NewReplacer(
+		`"player_stat_event"`, qualified("player_stat_event"),
+		`"player_attribute_value"`, qualified("player_attribute_value"),
+		`"attribute_option"`, qualified("attribute_option"),
+		`"attribute"`, qualified("attribute"),
+		`"player"`, qualified("player"),
+		`"stat"`, qualified("stat"),
+	)
+
+	return replacer.Replace(sql), nil
 }
