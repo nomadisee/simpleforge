@@ -161,6 +161,19 @@ func (s RankingDb) BuildFactorLiteral(factor ranking.Factor) exp.LiteralExpressi
 		factor.Stat().String(),
 	)
 
+	if factor.Exponent() < 0 {
+		return goqu.L(
+			`? * CASE
+				WHEN ? = 0 THEN 0
+				ELSE POWER(?, ?)
+			END`,
+			factor.Coefficient(),
+			stat,
+			stat,
+			factor.Exponent(),
+		)
+	}
+
 	return goqu.L(
 		"? * POWER(?, ?)",
 		factor.Coefficient(),
