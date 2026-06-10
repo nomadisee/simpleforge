@@ -13,6 +13,7 @@ import (
 	"github.com/doug-martin/goqu/v9/exp"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const rankingStatTotalsCTE = "stat_totals"
@@ -103,7 +104,7 @@ func (s RankingDb) BuildSelect(board leaderboard.Board) *goqu.SelectDataset {
 			goqu.I("p.name"),
 		)
 
-	if board.Dto().LowestWins {
+	if board.LowestWins() {
 		ds = ds.Order(goqu.I("rank_score").Asc())
 	} else {
 		ds = ds.Order(goqu.I("rank_score").Desc())
@@ -306,6 +307,8 @@ func uuidFromDbValue(value any) (uuid.UUID, error) {
 	switch v := value.(type) {
 	case uuid.UUID:
 		return v, nil
+	case [16]byte:
+		return uuid.UUID(v), nil
 	case string:
 		return uuid.Parse(v)
 	case []byte:
@@ -338,12 +341,19 @@ func float64FromDbValue(value any) (float64, error) {
 		return float64(v), nil
 	case int64:
 		return float64(v), nil
+	case pgtype.Numeric:
+		f, err := v.Float64Value()
+		if err != nil {
+			return 0, err
+		}
+
+		return f.Float64, nil
 	case string:
 		return strconv.ParseFloat(v, 64)
 	case []byte:
 		return strconv.ParseFloat(string(v), 64)
 	default:
-		return 0, fmt.Errorf("cannot scan float64 from %T", value)
+		return 0, fmt.Errorf("cannot scan float64 from type %T value %#v", value, value)
 	}
 }
 
