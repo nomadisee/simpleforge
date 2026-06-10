@@ -3,8 +3,9 @@ package leaderboard
 import "github.com/google/uuid"
 
 type RankingColumnDto struct {
-	Name  string
-	Value any
+	ColumnType string
+	Name       string
+	Value      any
 }
 
 type RankingDto struct {

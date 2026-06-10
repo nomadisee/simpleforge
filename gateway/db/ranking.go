@@ -43,7 +43,7 @@ func (d RankingDb) GetRankings(ctx context.Context, board leaderboard.Board) ([]
 		return nil, err
 	}
 
-	return localdb.Query(ctx, d.db, sql, scanRankingDto, args...)
+	return localdb.Query(ctx, d.db, sql, scanRankingDto(board.Columns()), args...)
 }
 
 func (s RankingDb) BuildWithStatCTE(formula ranking.Formula) *goqu.SelectDataset {
@@ -263,47 +263,55 @@ func (s RankingDb) statNamesForBoard(board leaderboard.Board) []string {
 	return names
 }
 
-func scanRankingDto(row pgx.CollectableRow) (leaderboard.RankingDto, error) {
-	fields := row.FieldDescriptions()
+func scanRankingDto(columns []leaderboard.Column) func(row pgx.CollectableRow) (leaderboard.RankingDto, error) {
+	return func(row pgx.CollectableRow) (leaderboard.RankingDto, error) {
+		fields := row.FieldDescriptions()
 
-	values, err := row.Values()
-	if err != nil {
-		return leaderboard.RankingDto{}, err
-	}
-
-	dto := leaderboard.RankingDto{
-		Columns: []leaderboard.RankingColumnDto{},
-	}
-
-	for i, field := range fields {
-		name := field.Name
-		value := values[i]
-
-		switch name {
-		case "player_id":
-			dto.PlayerId, err = uuidFromDbValue(value)
-			if err != nil {
-				return leaderboard.RankingDto{}, err
-			}
-		case "player_name":
-			dto.PlayerName, err = stringFromDbValue(value)
-			if err != nil {
-				return leaderboard.RankingDto{}, err
-			}
-		case "rank_score":
-			dto.RankScore, err = float64FromDbValue(value)
-			if err != nil {
-				return leaderboard.RankingDto{}, err
-			}
-		default:
-			dto.Columns = append(dto.Columns, leaderboard.RankingColumnDto{
-				Name:  name,
-				Value: value,
-			})
+		values, err := row.Values()
+		if err != nil {
+			return leaderboard.RankingDto{}, err
 		}
-	}
 
-	return dto, nil
+		dto := leaderboard.RankingDto{
+			Columns: []leaderboard.RankingColumnDto{},
+		}
+
+		columnIndex := 0
+
+		for i, field := range fields {
+			name := field.Name
+			value := values[i]
+
+			switch name {
+			case "player_id":
+				dto.PlayerId, err = uuidFromDbValue(value)
+				if err != nil {
+					return leaderboard.RankingDto{}, err
+				}
+			case "player_name":
+				dto.PlayerName, err = stringFromDbValue(value)
+				if err != nil {
+					return leaderboard.RankingDto{}, err
+				}
+			case "rank_score":
+				dto.RankScore, err = float64FromDbValue(value)
+				if err != nil {
+					return leaderboard.RankingDto{}, err
+				}
+			default:
+				column := columns[columnIndex]
+				columnIndex++
+
+				dto.Columns = append(dto.Columns, leaderboard.RankingColumnDto{
+					ColumnType: column.ColumnType().String(),
+					Name:       column.Name().String(),
+					Value:      value,
+				})
+			}
+		}
+
+		return dto, nil
+	}
 }
 
 func uuidFromDbValue(value any) (uuid.UUID, error) {

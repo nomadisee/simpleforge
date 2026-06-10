@@ -15,8 +15,9 @@ type GetRankingsQuery interface {
 }
 
 type GetRankingColumnResponse struct {
-	Name  string `json:"name"`
-	Value any    `json:"value"`
+	ColumnType string `json:"column_type"`
+	Name       string `json:"name"`
+	Value      any    `json:"value"`
 }
 
 type GetRankingResponse struct {
@@ -63,6 +64,7 @@ func getRankingsOutputToResponse(output query.GetRankingsOutput) GetRankingsResp
 		Rankings: localslice.Map(output.Rankings, getRankingOutputToResponse),
 	}
 }
+
 func getRankingOutputToResponse(output query.GetRankingOutput) GetRankingResponse {
 	return GetRankingResponse{
 		PlayerId:   output.PlayerId,
@@ -74,7 +76,8 @@ func getRankingOutputToResponse(output query.GetRankingOutput) GetRankingRespons
 
 func getRankingColumnOutputToResponse(output query.GetRankingColumnOutput) GetRankingColumnResponse {
 	return GetRankingColumnResponse{
-		Name:  output.Name,
-		Value: output.Value,
+		ColumnType: output.ColumnType,
+		Name:       output.Name,
+		Value:      output.Value,
 	}
 }

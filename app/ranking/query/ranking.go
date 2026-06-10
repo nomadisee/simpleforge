@@ -30,8 +30,9 @@ type GetRankingsOutput struct {
 }
 
 type GetRankingColumnOutput struct {
-	Name  string
-	Value any
+	ColumnType string
+	Name       string
+	Value      any
 }
 
 type GetRankingOutput struct {
@@ -40,7 +41,6 @@ type GetRankingOutput struct {
 	RankScore  float64
 	Columns    []GetRankingColumnOutput
 }
-
 type GetRankingsQuery struct {
 	boardRepo    RankingBoardRepo
 	rankingsRepo RankingsRepo
@@ -99,7 +99,8 @@ func (q GetRankingsQuery) rankingColumnDtoToOutput(
 	column leaderboard.RankingColumnDto,
 ) GetRankingColumnOutput {
 	return GetRankingColumnOutput{
-		Name:  column.Name,
-		Value: column.Value,
+		ColumnType: column.ColumnType,
+		Name:       column.Name,
+		Value:      column.Value,
 	}
 }
