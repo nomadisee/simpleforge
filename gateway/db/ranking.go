@@ -142,10 +142,7 @@ func (s RankingDb) buildStatTotalsCTE(statNames []string) *goqu.SelectDataset {
 }
 
 func (s RankingDb) BuildStatColumnLiteral(column leaderboard.Column) exp.AliasedExpression {
-	return goqu.L(
-		"COALESCE(MAX(CASE WHEN st.stat_name = ? THEN st.value END), 0)",
-		column.Name().String(),
-	).As(column.Name().String())
+	return s.BuildStatValueLiteral(column.Name().String()).As(column.Name().String())
 }
 
 func (s RankingDb) BuildAttributeColumnLiteral(column leaderboard.Column) exp.AliasedExpression {
@@ -155,106 +152,152 @@ func (s RankingDb) BuildAttributeColumnLiteral(column leaderboard.Column) exp.Al
 	).As(column.Name().String())
 }
 
-func (s RankingDb) BuildFactorLiteral(factor ranking.Factor) exp.LiteralExpression {
-	stat := goqu.L(
-		"COALESCE(MAX(CASE WHEN st.stat_name = ? THEN st.value END), 0)",
-		factor.Stat().String(),
-	)
+func (s RankingDb) BuildFormulaLiteral(formula ranking.Formula) exp.LiteralExpression {
+	return s.BuildExpressionLiteral(formula.Root())
+}
 
-	if factor.Exponent() < 0 {
-		return goqu.L(
-			`? * CASE
-				WHEN ? = 0 THEN 0
-				ELSE POWER(?, ?)
-			END`,
-			factor.Coefficient(),
-			stat,
-			stat,
-			factor.Exponent(),
-		)
+func (s RankingDb) BuildExpressionLiteral(expression ranking.Expression) exp.LiteralExpression {
+	if expression.IsStat() {
+		return s.BuildStatValueLiteral(expression.Stat().String())
 	}
+
+	if expression.IsConstant() {
+		return goqu.L("?", expression.Constant())
+	}
+
+	args := expression.Args()
+
+	switch expression.Operator() {
+	case ranking.AddOperator:
+		return s.buildVariadicOperatorLiteral(" + ", args)
+	case ranking.SubtractOperator:
+		return s.buildBinaryOperatorLiteral("(? - ?)", args)
+	case ranking.MultiplyOperator:
+		return s.buildVariadicOperatorLiteral(" * ", args)
+	case ranking.DivideOperator:
+		return s.buildDivideLiteral(args)
+	case ranking.PowerOperator:
+		return s.buildPowerLiteral(args)
+	case ranking.MinOperator:
+		return s.buildFunctionLiteral("LEAST", args)
+	case ranking.MaxOperator:
+		return s.buildFunctionLiteral("GREATEST", args)
+	default:
+		return goqu.L("0")
+	}
+}
+
+func (s RankingDb) BuildStatValueLiteral(statName string) exp.LiteralExpression {
+	return goqu.L(
+		"COALESCE(MAX(CASE WHEN st.stat_name = ? THEN st.value END), 0)",
+		statName,
+	)
+}
+
+func (s RankingDb) buildBinaryOperatorLiteral(sql string, args []ranking.Expression) exp.LiteralExpression {
+	return goqu.L(
+		"("+sql+")",
+		s.BuildExpressionLiteral(args[0]),
+		s.BuildExpressionLiteral(args[1]),
+	)
+}
+
+func (s RankingDb) buildVariadicOperatorLiteral(separator string, args []ranking.Expression) exp.LiteralExpression {
+	expressions := s.buildExpressionLiterals(args)
+
+	if len(expressions) == 0 {
+		return goqu.L("0")
+	}
+
+	if len(expressions) == 1 {
+		return expressions[0]
+	}
+
+	sql := "(?"
+	for i := 1; i < len(expressions); i++ {
+		sql += separator + "?"
+	}
+	sql += ")"
+
+	return goqu.L(sql, expressionLiteralsToArgs(expressions)...)
+}
+
+func (s RankingDb) buildFunctionLiteral(functionName string, args []ranking.Expression) exp.LiteralExpression {
+	expressions := s.buildExpressionLiterals(args)
+
+	if len(expressions) == 0 {
+		return goqu.L("0")
+	}
+
+	sql := "(" + functionName + "(?"
+	for i := 1; i < len(expressions); i++ {
+		sql += ", ?"
+	}
+	sql += "))"
+
+	return goqu.L(sql, expressionLiteralsToArgs(expressions)...)
+}
+
+func (s RankingDb) buildDivideLiteral(args []ranking.Expression) exp.LiteralExpression {
+	numerator := s.BuildExpressionLiteral(args[0])
+	denominator := s.BuildExpressionLiteral(args[1])
 
 	return goqu.L(
-		"? * POWER(?, ?)",
-		factor.Coefficient(),
-		stat,
-		factor.Exponent(),
+		"(COALESCE((? / NULLIF(?, 0)), 0))",
+		numerator,
+		denominator,
 	)
 }
 
-func (s RankingDb) BuildTermLiteral(term ranking.Term) exp.LiteralExpression {
-	factors := make([]exp.LiteralExpression, 0, len(term.Factors()))
+func (s RankingDb) buildPowerLiteral(args []ranking.Expression) exp.LiteralExpression {
+	base := s.BuildExpressionLiteral(args[0])
+	exponent := s.BuildExpressionLiteral(args[1])
 
-	for _, factor := range term.Factors() {
-		factors = append(factors, s.BuildFactorLiteral(factor))
-	}
-
-	if len(factors) == 0 {
-		return goqu.L("0")
-	}
-
-	if len(factors) == 1 {
-		return factors[0]
-	}
-
-	mul := "?"
-	for i := 1; i < len(factors); i++ {
-		mul += " * ?"
-	}
-
-	args := make([]any, 0, len(factors))
-	for _, factor := range factors {
-		args = append(args, factor)
-	}
-
-	return goqu.L(mul, args...)
+	return goqu.L(
+		`(CASE
+			WHEN ? = 0 AND ? < 0 THEN 0
+			WHEN ? < 0 AND ? != FLOOR(?) THEN 0
+			ELSE POWER(?, ?)
+		END)`,
+		base,
+		exponent,
+		base,
+		exponent,
+		exponent,
+		base,
+		exponent,
+	)
 }
 
-func (s RankingDb) BuildFormulaLiteral(formula ranking.Formula) exp.LiteralExpression {
-	terms := make([]exp.LiteralExpression, 0, len(formula.Terms()))
+func (s RankingDb) buildExpressionLiterals(args []ranking.Expression) []exp.LiteralExpression {
+	expressions := make([]exp.LiteralExpression, 0, len(args))
 
-	for _, term := range formula.Terms() {
-		terms = append(terms, s.BuildTermLiteral(term))
+	for _, arg := range args {
+		expressions = append(expressions, s.BuildExpressionLiteral(arg))
 	}
 
-	if len(terms) == 0 {
-		return goqu.L("0")
+	return expressions
+}
+
+func expressionLiteralsToArgs(expressions []exp.LiteralExpression) []any {
+	args := make([]any, 0, len(expressions))
+
+	for _, expression := range expressions {
+		args = append(args, expression)
 	}
 
-	if len(terms) == 1 {
-		return terms[0]
-	}
-
-	add := "?"
-	for i := 1; i < len(terms); i++ {
-		add += " + ?"
-	}
-
-	args := make([]any, 0, len(terms))
-	for _, term := range terms {
-		args = append(args, term)
-	}
-
-	return goqu.L(add, args...)
+	return args
 }
 
 func (s RankingDb) statNamesForFormula(formula ranking.Formula) []string {
-	stats := formula.Stats()
-	names := make([]string, 0, len(stats))
-
-	for _, stat := range stats {
-		names = append(names, stat.String())
-	}
-
-	return names
+	return formula.StatNames()
 }
 
 func (s RankingDb) statNamesForBoard(board leaderboard.Board) []string {
 	seen := map[string]bool{}
 	names := make([]string, 0)
 
-	for _, stat := range board.Formula().Stats() {
-		name := stat.String()
+	for _, name := range board.Formula().StatNames() {
 		if !seen[name] {
 			seen[name] = true
 			names = append(names, name)

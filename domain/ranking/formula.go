@@ -1,71 +1,86 @@
 package ranking
 
 import (
-	"simpleforge/locallib/localslice"
+	"simpleforge/domain/metric"
+	"simpleforge/locallib/localerr"
+)
+
+const (
+	maxFormulaDepth = 12
+	maxFormulaNodes = 100
 )
 
 type NewFormulaDto struct {
-	Terms []NewTermDto
+	Root NewExpressionDto
 }
 
 type FormulaDto struct {
-	Terms []TermDto
+	Root ExpressionDto
 }
 
-func (e NewFormulaDto) StatNames() []string {
-	stats := localslice.Flatten(
-		localslice.Map(
-			e.Terms,
-			func(t NewTermDto) []string {
-				return t.StatNames()
-			},
-		),
-	)
+func (dto NewFormulaDto) StatNames() []string {
+	expression, err := newExpression(dto.Root)
+	if err != nil {
+		return nil
+	}
 
-	return localslice.Deduplicate(stats)
+	return expression.StatNames()
 }
 
 type Formula struct {
-	terms []Term
+	root Expression
 }
 
-func NewFormula(dto NewFormulaDto) Formula {
-	return Formula{
-		terms: localslice.Map(dto.Terms, func(t NewTermDto) Term {
-			return NewTerm(t)
-		}),
+func NewFormula(dto NewFormulaDto, statsByName map[string]metric.Stat) (Formula, error) {
+	if statsByName == nil {
+		return Formula{}, localerr.Validation("ranking formula requires stat metadata")
 	}
+
+	root, err := newExpression(dto.Root)
+	if err != nil {
+		return Formula{}, err
+	}
+
+	formula := Formula{root: root}
+	if err := formula.Validate(statsByName); err != nil {
+		return Formula{}, err
+	}
+
+	return formula, nil
 }
 
-func (e Formula) Terms() []Term {
-	return e.terms
+func (f Formula) Root() Expression {
+	return f.root
 }
 
-func (e Formula) Stats() []Stat {
-	stats := localslice.Flatten(
-		localslice.Map(
-			e.terms,
-			func(t Term) []Stat {
-				return t.Stats()
-			},
-		),
-	)
-
-	return localslice.Deduplicate(stats)
+func (f Formula) Stats() []Stat {
+	return f.root.Stats()
 }
 
-func (e Formula) Dto() FormulaDto {
+func (f Formula) StatNames() []string {
+	return f.root.StatNames()
+}
+
+func (f Formula) Validate(statsByName map[string]metric.Stat) error {
+	if statsByName == nil {
+		return localerr.Validation("ranking formula requires stat metadata")
+	}
+
+	if f.root.nodeCount() > maxFormulaNodes {
+		return localerr.Validationf("ranking formula cannot exceed %d expressions", maxFormulaNodes)
+	}
+
+	return f.root.validate(statsByName)
+}
+
+func (f Formula) Dto() FormulaDto {
 	return FormulaDto{
-		Terms: localslice.Map(e.terms, func(t Term) TermDto {
-			return t.Dto()
-		}),
+		Root: f.root.Dto(),
 	}
 }
 
 func ReconstituteFormula(dto FormulaDto) Formula {
 	return Formula{
-		terms: localslice.Map(dto.Terms, func(t TermDto) Term {
-			return ReconstituteTerm(t)
-		}),
+		root: ReconstituteExpression(dto.Root),
 	}
 }

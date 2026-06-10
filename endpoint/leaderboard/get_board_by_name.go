@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"simpleforge/app/leaderboard/query"
 	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
 )
@@ -29,17 +30,14 @@ type GetBoardColumnResponse struct {
 }
 
 type GetBoardFormulaResponse struct {
-	Terms []GetBoardTermResponse `json:"terms"`
+	Root GetBoardExpressionResponse `json:"root"`
 }
 
-type GetBoardTermResponse struct {
-	Factors []GetBoardFactorResponse `json:"factors"`
-}
-
-type GetBoardFactorResponse struct {
-	Coefficient float64 `json:"coefficient"`
-	Stat        string  `json:"stat"`
-	Exponent    float64 `json:"exponent"`
+type GetBoardExpressionResponse struct {
+	Operator *string                      `json:"operator,omitempty"`
+	Args     []GetBoardExpressionResponse `json:"args,omitempty"`
+	Stat     *string                      `json:"stat,omitempty"`
+	Constant *float64                     `json:"constant,omitempty"`
 }
 
 func NewGetBoard(getBoardQuery GetBoardQuery) localendpoint.Config {
@@ -83,11 +81,7 @@ func getBoardOutputToResponse(output query.GetBoardOutput) GetBoardResponse {
 }
 
 func getBoardColumnOutputsToResponses(outputs []query.GetBoardColumnOutput) []GetBoardColumnResponse {
-	responses := make([]GetBoardColumnResponse, 0, len(outputs))
-	for _, output := range outputs {
-		responses = append(responses, getBoardColumnOutputToResponse(output))
-	}
-	return responses
+	return localslice.Map(outputs, getBoardColumnOutputToResponse)
 }
 
 func getBoardColumnOutputToResponse(output query.GetBoardColumnOutput) GetBoardColumnResponse {
@@ -99,36 +93,27 @@ func getBoardColumnOutputToResponse(output query.GetBoardColumnOutput) GetBoardC
 
 func getBoardFormulaOutputToResponse(output query.GetBoardFormulaOutput) GetBoardFormulaResponse {
 	return GetBoardFormulaResponse{
-		Terms: getBoardTermOutputsToResponses(output.Terms),
+		Root: getBoardExpressionOutputToResponse(output.Root),
 	}
 }
 
-func getBoardTermOutputsToResponses(outputs []query.GetBoardTermOutput) []GetBoardTermResponse {
-	responses := make([]GetBoardTermResponse, 0, len(outputs))
-	for _, output := range outputs {
-		responses = append(responses, getBoardTermOutputToResponse(output))
+func getBoardExpressionOutputToResponse(output query.GetBoardExpressionOutput) GetBoardExpressionResponse {
+	if output.Stat != nil {
+		return GetBoardExpressionResponse{
+			Stat: output.Stat,
+		}
 	}
-	return responses
-}
 
-func getBoardTermOutputToResponse(output query.GetBoardTermOutput) GetBoardTermResponse {
-	return GetBoardTermResponse{
-		Factors: getBoardFactorOutputsToResponses(output.Factors),
+	if output.Constant != nil {
+		return GetBoardExpressionResponse{
+			Constant: output.Constant,
+		}
 	}
-}
 
-func getBoardFactorOutputsToResponses(outputs []query.GetBoardFactorOutput) []GetBoardFactorResponse {
-	responses := make([]GetBoardFactorResponse, 0, len(outputs))
-	for _, output := range outputs {
-		responses = append(responses, getBoardFactorOutputToResponse(output))
-	}
-	return responses
-}
-
-func getBoardFactorOutputToResponse(output query.GetBoardFactorOutput) GetBoardFactorResponse {
-	return GetBoardFactorResponse{
-		Coefficient: output.Coefficient,
-		Stat:        output.Stat,
-		Exponent:    output.Exponent,
+	return GetBoardExpressionResponse{
+		Operator: output.Operator,
+		Args: localslice.Map(output.Args, func(arg query.GetBoardExpressionOutput) GetBoardExpressionResponse {
+			return getBoardExpressionOutputToResponse(arg)
+		}),
 	}
 }

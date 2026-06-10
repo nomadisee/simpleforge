@@ -26,19 +26,19 @@ type BoardRepo interface {
 	InsertBoard(ctx context.Context, board leaderboard.Board) (leaderboard.Board, error)
 }
 
-type CreateBoardFactorInput struct {
-	Coefficient *float64
-	StatName    string
-	Exponent    *float64
+type CreateBoardExpressionInput struct {
+	Operator *string
+	Args     []CreateBoardExpressionInput
+	Stat     *string
+	Constant *float64
 }
 
-type CreateBoardTermInput struct {
-	Factors []CreateBoardFactorInput
+type CreateBoardFormulaInput struct {
+	Root CreateBoardExpressionInput
 }
 
-type CreateCreateBoardFormulaInput struct {
-	Terms []CreateBoardTermInput
-}
+// Backwards-compatible alias for the old typo'd type name while callers are updated.
+type CreateCreateBoardFormulaInput = CreateBoardFormulaInput
 
 type CreateBoardColumnInput struct {
 	Type string
@@ -49,24 +49,21 @@ type CreateBoardInput struct {
 	Name                  string
 	Columns               []CreateBoardColumnInput
 	RankingAttributeNames []string
-	Formula               CreateCreateBoardFormulaInput
+	Formula               CreateBoardFormulaInput
 	StartDate             time.Time
 	EndDate               *time.Time
 	LowestWins            bool
 }
 
-type CreateBoardFactorOutput struct {
-	Coefficient float64
-	StatName    string
-	Exponent    float64
-}
-
-type CreateBoardTermOutput struct {
-	Factors []CreateBoardFactorOutput
+type CreateBoardExpressionOutput struct {
+	Operator *string
+	Args     []CreateBoardExpressionOutput
+	Stat     *string
+	Constant *float64
 }
 
 type CreateBoardFormulaOutput struct {
-	Terms []CreateBoardTermOutput
+	Root CreateBoardExpressionOutput
 }
 
 type CreateBoardColumnOutput struct {
@@ -102,43 +99,7 @@ func NewCreateBoardCmd(statsRepo StatsRepo, attributesRepo AttributesRepo, board
 func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (CreateBoardOutput, error) {
 	var board leaderboard.Board
 
-	// New Board
-
-	board, err := leaderboard.NewBoard(
-		leaderboard.NewBoardDto{
-			Name: input.Name,
-			Columns: localslice.Map(input.Columns, func(c CreateBoardColumnInput) leaderboard.ColumnDto {
-				return leaderboard.ColumnDto{
-					ColumnType: c.Type,
-					Name:       c.Name,
-				}
-			}),
-			Formula: ranking.NewFormulaDto{
-				Terms: localslice.Map(input.Formula.Terms, func(t CreateBoardTermInput) ranking.NewTermDto {
-					return ranking.NewTermDto{
-						Factors: localslice.Map(t.Factors, func(f CreateBoardFactorInput) ranking.NewFactorDto {
-							return ranking.NewFactorDto{
-								Coefficient: f.Coefficient,
-								Stat:        f.StatName,
-								Exponent:    f.Exponent,
-							}
-						}),
-					}
-				}),
-			},
-			StartDate:  input.StartDate,
-			EndDate:    input.EndDate,
-			LowestWins: input.LowestWins,
-		},
-	)
-	if err != nil {
-		return CreateBoardOutput{}, err
-	}
-
-	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
-
-		// Validate Board
-
+	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
 		allStats, err := c.statsRepo.GetStats(ctx)
 		if err != nil {
 			return err
@@ -149,38 +110,30 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 			return err
 		}
 
-		statNames := localslice.Map(board.Formula().Stats(), func(s ranking.Stat) string {
-			return s.String()
-		})
+		statsByName := mapStatsByName(allStats)
 
-		var attributeNames []string
+		attributesByName := mapAttributesByName(allAttributes)
 
-		for _, column := range board.Columns() {
-			if column.IsAttribute() {
-				attributeNames = append(attributeNames, column.Name().String())
-			} else if column.IsStat() {
-				statNames = append(statNames, column.Name().String())
-			} else {
-				localerr.Validationf("unknown column type for %q", column.ColumnType().String())
-			}
+		board, err = leaderboard.NewBoard(
+			leaderboard.NewBoardDto{
+				Name: input.Name,
+				Columns: localslice.Map(input.Columns, func(c CreateBoardColumnInput) leaderboard.ColumnDto {
+					return leaderboard.ColumnDto{
+						ColumnType: c.Type,
+						Name:       c.Name,
+					}
+				}),
+				Formula:    input.Formula.toRankingDto(),
+				StartDate:  input.StartDate,
+				EndDate:    input.EndDate,
+				LowestWins: input.LowestWins,
+			},
+			statsByName,
+			attributesByName,
+		)
+		if err != nil {
+			return err
 		}
-
-		statNames = localslice.Deduplicate(statNames)
-		attributeNames = localslice.Deduplicate(attributeNames)
-
-		if missingStats := localslice.Missing(localslice.Map(allStats, func(s metric.Stat) string {
-			return s.Name().String()
-		}), statNames); len(missingStats) > 0 {
-			return localerr.Validationf("stats %q do not exist", strings.Join(missingStats, ", "))
-		}
-
-		if missingAttributes := localslice.Missing(localslice.Map(allAttributes, func(s metric.Attribute) string {
-			return s.Name().String()
-		}), attributeNames); len(missingAttributes) > 0 {
-			return localerr.Validationf("stats %q do not exist", strings.Join(missingAttributes, ", "))
-		}
-
-		// Insert Board
 
 		board, err = c.boardRepo.InsertBoard(ctx, board)
 		if err != nil {
@@ -206,27 +159,74 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 				}
 			},
 		),
-		Formula: CreateBoardFormulaOutput{
-			Terms: localslice.Map(
-				boardDto.Formula.Terms,
-				func(dto ranking.TermDto) CreateBoardTermOutput {
-					return CreateBoardTermOutput{
-						Factors: localslice.Map(
-							dto.Factors,
-							func(factor ranking.FactorDto) CreateBoardFactorOutput {
-								return CreateBoardFactorOutput{
-									Coefficient: factor.Coefficient,
-									StatName:    factor.Stat,
-									Exponent:    factor.Exponent,
-								}
-							},
-						),
-					}
-				},
-			),
-		},
-		StartDate:  board.TimeRange().StartTime(),
-		EndDate:    board.TimeRange().EndTime(),
-		LowestWins: boardDto.LowestWins,
+		Formula:           createBoardFormulaOutputFromDto(boardDto.Formula),
+		RankingAttributes: append([]string{}, input.RankingAttributeNames...),
+		StartDate:         board.TimeRange().StartTime(),
+		EndDate:           board.TimeRange().EndTime(),
+		LowestWins:        boardDto.LowestWins,
 	}, nil
+}
+
+func (i CreateBoardFormulaInput) toRankingDto() ranking.NewFormulaDto {
+	return ranking.NewFormulaDto{
+		Root: i.Root.toRankingDto(),
+	}
+}
+
+func (i CreateBoardExpressionInput) toRankingDto() ranking.NewExpressionDto {
+	var operator *ranking.OperatorDto
+	if i.Operator != nil {
+		operatorDto := ranking.OperatorDto(*i.Operator)
+		operator = &operatorDto
+	}
+
+	return ranking.NewExpressionDto{
+		Operator: operator,
+		Args: localslice.Map(i.Args, func(arg CreateBoardExpressionInput) ranking.NewExpressionDto {
+			return arg.toRankingDto()
+		}),
+		Stat:     i.Stat,
+		Constant: i.Constant,
+	}
+}
+
+func createBoardFormulaOutputFromDto(dto ranking.FormulaDto) CreateBoardFormulaOutput {
+	return CreateBoardFormulaOutput{
+		Root: createBoardExpressionOutputFromDto(dto.Root),
+	}
+}
+
+func createBoardExpressionOutputFromDto(dto ranking.ExpressionDto) CreateBoardExpressionOutput {
+	var operator *string
+	if dto.Operator != nil {
+		operatorString := string(*dto.Operator)
+		operator = &operatorString
+	}
+
+	return CreateBoardExpressionOutput{
+		Operator: operator,
+		Args: localslice.Map(dto.Args, func(arg ranking.ExpressionDto) CreateBoardExpressionOutput {
+			return createBoardExpressionOutputFromDto(arg)
+		}),
+		Stat:     dto.Stat,
+		Constant: dto.Constant,
+	}
+}
+
+func mapStatsByName(stats []metric.Stat) map[string]metric.Stat {
+	statsByName := make(map[string]metric.Stat, len(stats))
+	for _, stat := range stats {
+		statsByName[stat.Name().String()] = stat
+	}
+
+	return statsByName
+}
+
+func mapAttributesByName(attributes []metric.Attribute) map[string]metric.Attribute {
+	attributesByName := make(map[string]metric.Attribute, len(attributes))
+	for _, attribute := range attributes {
+		attributesByName[attribute.Name().String()] = attribute
+	}
+
+	return attributesByName
 }

@@ -34,17 +34,14 @@ type GetBoardColumnOutput struct {
 }
 
 type GetBoardFormulaOutput struct {
-	Terms []GetBoardTermOutput
+	Root GetBoardExpressionOutput
 }
 
-type GetBoardTermOutput struct {
-	Factors []GetBoardFactorOutput
-}
-
-type GetBoardFactorOutput struct {
-	Coefficient float64
-	Stat        string
-	Exponent    float64
+type GetBoardExpressionOutput struct {
+	Operator *string
+	Args     []GetBoardExpressionOutput
+	Stat     *string
+	Constant *float64
 }
 
 type GetBoardQuery struct {
@@ -98,20 +95,30 @@ func (q GetBoardQuery) columnToGetBoardColumnOutput(column leaderboard.Column) G
 
 func (q GetBoardQuery) formulaToGetBoardFormulaOutput(formula ranking.Formula) GetBoardFormulaOutput {
 	return GetBoardFormulaOutput{
-		Terms: localslice.Map(formula.Terms(), q.termToGetBoardTermOutput),
+		Root: q.expressionToGetBoardExpressionOutput(formula.Root()),
 	}
 }
 
-func (q GetBoardQuery) termToGetBoardTermOutput(term ranking.Term) GetBoardTermOutput {
-	return GetBoardTermOutput{
-		Factors: localslice.Map(term.Factors(), q.factorToGetBoardFactorOutput),
+func (q GetBoardQuery) expressionToGetBoardExpressionOutput(expression ranking.Expression) GetBoardExpressionOutput {
+	if expression.IsStat() {
+		stat := expression.Stat().String()
+		return GetBoardExpressionOutput{
+			Stat: &stat,
+		}
 	}
-}
 
-func (q GetBoardQuery) factorToGetBoardFactorOutput(factor ranking.Factor) GetBoardFactorOutput {
-	return GetBoardFactorOutput{
-		Coefficient: factor.Coefficient(),
-		Stat:        factor.Stat().String(),
-		Exponent:    factor.Exponent(),
+	if expression.IsConstant() {
+		constant := expression.Constant()
+		return GetBoardExpressionOutput{
+			Constant: &constant,
+		}
+	}
+
+	operator := expression.Operator().String()
+	return GetBoardExpressionOutput{
+		Operator: &operator,
+		Args: localslice.Map(expression.Args(), func(arg ranking.Expression) GetBoardExpressionOutput {
+			return q.expressionToGetBoardExpressionOutput(arg)
+		}),
 	}
 }

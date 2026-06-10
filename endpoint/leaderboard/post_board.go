@@ -15,18 +15,15 @@ type CreateBoardCommand interface {
 	Execute(ctx context.Context, input cmd.CreateBoardInput) (cmd.CreateBoardOutput, error)
 }
 
-type PostBoardFactorRequest struct {
-	Coefficient *float64 `json:"coefficient"`
-	StatName    string   `json:"stat_name"`
-	Exponent    *float64 `json:"exponent"`
-}
-
-type PostBoardTermRequest struct {
-	Factors []PostBoardFactorRequest `json:"factors"`
+type PostBoardExpressionRequest struct {
+	Operator *string                      `json:"operator"`
+	Args     []PostBoardExpressionRequest `json:"args"`
+	Stat     *string                      `json:"stat"`
+	Constant *float64                     `json:"constant"`
 }
 
 type PostBoardFormulaRequest struct {
-	Terms []PostBoardTermRequest `json:"terms"`
+	Root PostBoardExpressionRequest `json:"root"`
 }
 
 type PostBoardColumnRequest struct {
@@ -43,18 +40,15 @@ type PostBoardRequest struct {
 	LowestWins bool                     `json:"lowest_wins"`
 }
 
-type PostBoardFactorResponse struct {
-	Coefficient float64 `json:"coefficient"`
-	StatName    string  `json:"stat_name"`
-	Exponent    float64 `json:"exponent"`
-}
-
-type PostBoardTermResponse struct {
-	Factors []PostBoardFactorResponse `json:"factors"`
+type PostBoardExpressionResponse struct {
+	Operator *string                       `json:"operator"`
+	Args     []PostBoardExpressionResponse `json:"args"`
+	Stat     *string                       `json:"stat"`
+	Constant *float64                      `json:"constant"`
 }
 
 type PostBoardFormulaResponse struct {
-	Terms []PostBoardTermResponse `json:"terms"`
+	Root PostBoardExpressionResponse `json:"root"`
 }
 
 type PostBoardColumnResponse struct {
@@ -84,19 +78,7 @@ func NewPostBoard(createBoardCommand CreateBoardCommand) localendpoint.Config {
 						Name: c.Name,
 					}
 				}),
-				Formula: cmd.CreateCreateBoardFormulaInput{
-					Terms: localslice.Map(r.Body.Formula.Terms, func(t PostBoardTermRequest) cmd.CreateBoardTermInput {
-						return cmd.CreateBoardTermInput{
-							Factors: localslice.Map(t.Factors, func(f PostBoardFactorRequest) cmd.CreateBoardFactorInput {
-								return cmd.CreateBoardFactorInput{
-									Coefficient: f.Coefficient,
-									StatName:    f.StatName,
-									Exponent:    f.Exponent,
-								}
-							}),
-						}
-					}),
-				},
+				Formula:    r.Body.Formula.toCmdInput(),
 				StartDate:  r.Body.StartDate,
 				EndDate:    r.Body.EndDate,
 				LowestWins: r.Body.LowestWins,
@@ -106,37 +88,63 @@ func NewPostBoard(createBoardCommand CreateBoardCommand) localendpoint.Config {
 			return PostBoardResponse{}, err
 		}
 
-		return PostBoardResponse{
-			Id:   response.Id,
-			Name: response.Name,
-			Columns: localslice.Map(response.Columns, func(c cmd.CreateBoardColumnOutput) PostBoardColumnResponse {
-				return PostBoardColumnResponse{
-					Type: c.Type,
-					Name: c.Name,
-				}
-			}),
-			Formula: PostBoardFormulaResponse{
-				Terms: localslice.Map(response.Formula.Terms, func(t cmd.CreateBoardTermOutput) PostBoardTermResponse {
-					return PostBoardTermResponse{
-						Factors: localslice.Map(t.Factors, func(f cmd.CreateBoardFactorOutput) PostBoardFactorResponse {
-							return PostBoardFactorResponse{
-								Coefficient: f.Coefficient,
-								StatName:    f.StatName,
-								Exponent:    f.Exponent,
-							}
-						}),
-					}
-				}),
-			},
-			StartDate:  response.StartDate,
-			EndDate:    response.EndDate,
-			LowestWins: response.LowestWins,
-		}, nil
+		return postBoardResponseFromCmdOutput(response), nil
 	}
 
 	return localendpoint.HandlerConfig[PostBoardRequest, PostBoardResponse]{
 		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/leaderboard", localendpoint.Tenant)),
 		Method:  localendpoint.POST,
 		Handler: handler,
+	}
+}
+
+func (r PostBoardFormulaRequest) toCmdInput() cmd.CreateBoardFormulaInput {
+	return cmd.CreateBoardFormulaInput{
+		Root: r.Root.toCmdInput(),
+	}
+}
+
+func (r PostBoardExpressionRequest) toCmdInput() cmd.CreateBoardExpressionInput {
+	return cmd.CreateBoardExpressionInput{
+		Operator: r.Operator,
+		Args: localslice.Map(r.Args, func(arg PostBoardExpressionRequest) cmd.CreateBoardExpressionInput {
+			return arg.toCmdInput()
+		}),
+		Stat:     r.Stat,
+		Constant: r.Constant,
+	}
+}
+
+func postBoardResponseFromCmdOutput(output cmd.CreateBoardOutput) PostBoardResponse {
+	return PostBoardResponse{
+		Id:   output.Id,
+		Name: output.Name,
+		Columns: localslice.Map(output.Columns, func(c cmd.CreateBoardColumnOutput) PostBoardColumnResponse {
+			return PostBoardColumnResponse{
+				Type: c.Type,
+				Name: c.Name,
+			}
+		}),
+		Formula:    postBoardFormulaResponseFromCmdOutput(output.Formula),
+		StartDate:  output.StartDate,
+		EndDate:    output.EndDate,
+		LowestWins: output.LowestWins,
+	}
+}
+
+func postBoardFormulaResponseFromCmdOutput(output cmd.CreateBoardFormulaOutput) PostBoardFormulaResponse {
+	return PostBoardFormulaResponse{
+		Root: postBoardExpressionResponseFromCmdOutput(output.Root),
+	}
+}
+
+func postBoardExpressionResponseFromCmdOutput(output cmd.CreateBoardExpressionOutput) PostBoardExpressionResponse {
+	return PostBoardExpressionResponse{
+		Operator: output.Operator,
+		Args: localslice.Map(output.Args, func(arg cmd.CreateBoardExpressionOutput) PostBoardExpressionResponse {
+			return postBoardExpressionResponseFromCmdOutput(arg)
+		}),
+		Stat:     output.Stat,
+		Constant: output.Constant,
 	}
 }
