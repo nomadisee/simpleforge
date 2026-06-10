@@ -272,7 +272,7 @@ func scanRankingDto(row pgx.CollectableRow) (leaderboard.RankingDto, error) {
 	}
 
 	dto := leaderboard.RankingDto{
-		Columns: map[string]any{},
+		Columns: []leaderboard.RankingColumnDto{},
 	}
 
 	for i, field := range fields {
@@ -296,7 +296,10 @@ func scanRankingDto(row pgx.CollectableRow) (leaderboard.RankingDto, error) {
 				return leaderboard.RankingDto{}, err
 			}
 		default:
-			dto.Columns[name] = value
+			dto.Columns = append(dto.Columns, leaderboard.RankingColumnDto{
+				Name:  name,
+				Value: value,
+			})
 		}
 	}
 

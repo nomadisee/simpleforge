@@ -14,15 +14,20 @@ type GetRankingsQuery interface {
 	Execute(ctx context.Context, input query.GetRankingsInput) (query.GetRankingsOutput, error)
 }
 
-type GetRankingsResponse struct {
-	Rankings []GetRankingResponse `json:"rankings"`
+type GetRankingColumnResponse struct {
+	Name  string `json:"name"`
+	Value any    `json:"value"`
 }
 
 type GetRankingResponse struct {
-	PlayerId   uuid.UUID      `json:"player_id"`
-	PlayerName string         `json:"player_name"`
-	RankScore  float64        `json:"rank_score"`
-	Columns    map[string]any `json:"columns"`
+	PlayerId   uuid.UUID                  `json:"player_id"`
+	PlayerName string                     `json:"player_name"`
+	RankScore  float64                    `json:"rank_score"`
+	Columns    []GetRankingColumnResponse `json:"columns"`
+}
+
+type GetRankingsResponse struct {
+	Rankings []GetRankingResponse `json:"rankings"`
 }
 
 func NewGetRankings(getRankingsQuery GetRankingsQuery) localendpoint.Config {
@@ -58,12 +63,18 @@ func getRankingsOutputToResponse(output query.GetRankingsOutput) GetRankingsResp
 		Rankings: localslice.Map(output.Rankings, getRankingOutputToResponse),
 	}
 }
-
 func getRankingOutputToResponse(output query.GetRankingOutput) GetRankingResponse {
 	return GetRankingResponse{
 		PlayerId:   output.PlayerId,
 		PlayerName: output.PlayerName,
 		RankScore:  output.RankScore,
-		Columns:    output.Columns,
+		Columns:    localslice.Map(output.Columns, getRankingColumnOutputToResponse),
+	}
+}
+
+func getRankingColumnOutputToResponse(output query.GetRankingColumnOutput) GetRankingColumnResponse {
+	return GetRankingColumnResponse{
+		Name:  output.Name,
+		Value: output.Value,
 	}
 }

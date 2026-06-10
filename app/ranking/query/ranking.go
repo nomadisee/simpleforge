@@ -29,11 +29,16 @@ type GetRankingsOutput struct {
 	Rankings []GetRankingOutput
 }
 
+type GetRankingColumnOutput struct {
+	Name  string
+	Value any
+}
+
 type GetRankingOutput struct {
 	PlayerId   uuid.UUID
 	PlayerName string
 	RankScore  float64
-	Columns    map[string]any
+	Columns    []GetRankingColumnOutput
 }
 
 type GetRankingsQuery struct {
@@ -86,6 +91,15 @@ func (q GetRankingsQuery) rankingDtoToOutput(
 		PlayerId:   ranking.PlayerId,
 		PlayerName: ranking.PlayerName,
 		RankScore:  ranking.RankScore,
-		Columns:    ranking.Columns,
+		Columns:    localslice.Map(ranking.Columns, q.rankingColumnDtoToOutput),
+	}
+}
+
+func (q GetRankingsQuery) rankingColumnDtoToOutput(
+	column leaderboard.RankingColumnDto,
+) GetRankingColumnOutput {
+	return GetRankingColumnOutput{
+		Name:  column.Name,
+		Value: column.Value,
 	}
 }
