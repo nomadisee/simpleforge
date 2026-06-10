@@ -81,20 +81,26 @@ func (s RankingDb) BuildSelect(board leaderboard.Board) *goqu.SelectDataset {
 			goqu.T("player_attribute_value").As("pav"),
 			goqu.On(goqu.Ex{
 				"pav.player_id": goqu.I("p.id"),
+				"pav.deleted":   false,
 			}),
 		).
 		LeftJoin(
 			goqu.T("attribute").As("a"),
 			goqu.On(goqu.Ex{
-				"a.id": goqu.I("pav.attribute_id"),
+				"a.id":      goqu.I("pav.attribute_id"),
+				"a.deleted": false,
 			}),
 		).
 		LeftJoin(
 			goqu.T("attribute_option").As("ao"),
 			goqu.On(goqu.Ex{
-				"ao.id": goqu.I("pav.attribute_option_id"),
+				"ao.id":      goqu.I("pav.attribute_option_id"),
+				"ao.deleted": false,
 			}),
 		).
+		Where(goqu.Ex{
+			"p.deleted": false,
+		}).
 		Select(selects...).
 		GroupBy(
 			goqu.I("p.id"),
@@ -116,9 +122,13 @@ func (s RankingDb) buildStatTotalsCTE(statNames []string) *goqu.SelectDataset {
 		Join(
 			goqu.T("stat").As("s"),
 			goqu.On(goqu.Ex{
-				"s.id": goqu.I("pse.stat_id"),
+				"s.id":      goqu.I("pse.stat_id"),
+				"s.deleted": false,
 			}),
 		).
+		Where(goqu.Ex{
+			"pse.deleted": false,
+		}).
 		Select(
 			goqu.I("pse.player_id"),
 			goqu.I("s.name").As("stat_name"),
