@@ -33,10 +33,19 @@ func NewLeaderboardDb(db *localdb.DB) LeaderboardDb {
 	}
 }
 
-func (db LeaderboardDb) InsertBoard(ctx context.Context, dto leaderboard.BoardDto) error {
+func (db LeaderboardDb) UpsertBoard(ctx context.Context, dto leaderboard.BoardDto) error {
 	query := `
-	INSERT INTO {{leaderboard}} (id, name, columns, formula, start_date, end_date, lowest_wins)
-	VALUES ($1, $2, $3, $4, $5, $6, $7)
+	INSERT INTO {{leaderboard}}
+		(id, name, columns, formula, start_date, end_date, lowest_wins)
+	VALUES
+		($1, $2, $3, $4, $5, $6, $7)
+	ON CONFLICT (name) WHERE deleted = false
+	DO UPDATE SET
+		columns = EXCLUDED.columns,
+		formula = EXCLUDED.formula,
+		start_date = EXCLUDED.start_date,
+		end_date = EXCLUDED.end_date,
+		lowest_wins = EXCLUDED.lowest_wins
 	`
 
 	model, err := db.boardDtoToModel(dto)
@@ -56,6 +65,7 @@ func (db LeaderboardDb) InsertBoard(ctx context.Context, dto leaderboard.BoardDt
 
 	return err
 }
+
 func (db LeaderboardDb) GetBoard(ctx context.Context, name string) (leaderboard.BoardDto, error) {
 	query := `
 	SELECT lb.id, lb.name, lb.columns, lb.formula, lb.start_date, lb.end_date, lb.lowest_wins

@@ -1,13 +1,25 @@
-DROP TABLE IF EXISTS player CASCADE;
-CREATE TABLE player
+CREATE TABLE IF NOT EXISTS player
 (
     id          UUID PRIMARY KEY     DEFAULT gen_random_uuid(),
-    name        TEXT        NOT NULL UNIQUE,
-    deleted BOOLEAN NOT NULL DEFAULT FALSE,
-    deleted_at TIMESTAMPTZ NULL,
+    name        TEXT        NOT NULL,
+
+    deleted     BOOLEAN     NOT NULL DEFAULT FALSE,
+    deleted_at  TIMESTAMPTZ NULL,
+
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT chk_player_deleted_at
+        CHECK (
+            (deleted = FALSE AND deleted_at IS NULL)
+                OR
+            (deleted = TRUE AND deleted_at IS NOT NULL)
+            )
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_player_name_active
+    ON player (name)
+    WHERE deleted = FALSE;
 
 CREATE TRIGGER trg_player_last_edited
     BEFORE UPDATE

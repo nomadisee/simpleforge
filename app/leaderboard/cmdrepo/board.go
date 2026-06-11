@@ -7,7 +7,7 @@ import (
 )
 
 type BoardDb interface {
-	InsertBoard(ctx context.Context, dto leaderboard.BoardDto) error
+	UpsertBoard(ctx context.Context, dto leaderboard.BoardDto) error
 }
 
 type BoardRepo struct {
@@ -21,7 +21,7 @@ func NewBoardCommandRepo(boardDb BoardDb) BoardRepo {
 }
 
 func (r BoardRepo) InsertBoard(ctx context.Context, board leaderboard.Board) (leaderboard.Board, error) {
-	err := r.boardDb.InsertBoard(ctx, board.Dto())
+	err := r.boardDb.UpsertBoard(ctx, board.Dto())
 	if localerr.IsUniqueViolation(err) {
 		return leaderboard.Board{}, localerr.Conflictf("board name %q has already been used", board.Name())
 	}

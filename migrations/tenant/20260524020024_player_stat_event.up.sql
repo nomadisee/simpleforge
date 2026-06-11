@@ -1,5 +1,4 @@
-DROP TABLE IF EXISTS player_stat_event CASCADE;
-CREATE TABLE player_stat_event
+CREATE TABLE IF NOT EXISTS player_stat_event
 (
     id          UUID        NOT NULL DEFAULT gen_random_uuid(),
     player_id   UUID        NOT NULL,
@@ -21,12 +20,19 @@ CREATE TABLE player_stat_event
     CONSTRAINT fk_player_stat_event_stat
         FOREIGN KEY (stat_id)
             REFERENCES stat (id)
-            ON DELETE CASCADE
+            ON DELETE CASCADE,
+
+    CONSTRAINT chk_player_stat_event_deleted_at
+        CHECK (
+            (deleted = FALSE AND deleted_at IS NULL)
+                OR
+            (deleted = TRUE AND deleted_at IS NOT NULL)
+            )
 
 );
 
-CREATE INDEX player_stat_event_player_stat_idx
-    ON player_stat_event(player_id, stat_id);
+CREATE INDEX IF NOT EXISTS player_stat_event_player_stat_idx
+    ON player_stat_event (player_id, stat_id);
 
 DROP TRIGGER IF EXISTS trg_validate_player_stat_event
     ON player_stat_event;
@@ -73,3 +79,9 @@ CREATE TRIGGER trg_validate_player_stat_event
     ON player_stat_event
     FOR EACH ROW
 EXECUTE FUNCTION validate_player_stat_event();
+
+CREATE TRIGGER trg_player_stat_event_last_edited
+    BEFORE UPDATE
+    ON player_stat_event
+    FOR EACH ROW
+EXECUTE FUNCTION public.set_last_edited();
