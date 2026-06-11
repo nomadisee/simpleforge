@@ -14,7 +14,6 @@ type AttributeOptionModel struct {
 	AttributeId uuid.UUID `db:"attribute_id"`
 	Name        string    `db:"name"`
 	Ordering    int       `db:"ordering"`
-	IsDefault   bool      `db:"is_default"`
 }
 
 type AttributeModel struct {
@@ -41,31 +40,27 @@ func (d AttributeDb) InsertAttributeWithOptions(
 
 	insertOptions := `
         INSERT INTO {{attribute_option}}
-            (id, attribute_id, name, ordering, is_default)
+            (id, attribute_id, name, ordering)
         SELECT
             id,
             $2,
             name,
-            ordering,
-            is_default
+            ordering
         FROM unnest(
             $1::UUID[],
             $3::TEXT[],
-            $4::INT[],
-            $5::BOOL[]
-        ) AS x(id, name, ordering, is_default)
+            $4::INT[]
+        ) AS x(id, name, ordering)
     `
 
 	var ids []uuid.UUID
 	var names []string
 	var orderings []int
-	var isDefaults []bool
 
 	for _, option := range dto.Options {
 		ids = append(ids, option.Id)
 		names = append(names, option.Name)
 		orderings = append(orderings, option.Ordering)
-		isDefaults = append(isDefaults, option.IsDefault)
 	}
 
 	return d.Db.Batch(ctx, func(b *localdb.Batch) error {
@@ -81,7 +76,6 @@ func (d AttributeDb) InsertAttributeWithOptions(
 			dto.Id,
 			names,
 			orderings,
-			isDefaults,
 		)
 
 		return nil
@@ -121,7 +115,7 @@ func (d AttributeDb) GetAttributes(ctx context.Context) ([]metric.AttributeDto, 
 
 func (d AttributeDb) GetAttributeOptionsByAttributeId(ctx context.Context, id uuid.UUID) ([]metric.AttributeOptionDto, error) {
 	query := `
-	SELECT ao.id, ao.attribute_id, ao.name, ao.ordering, ao.is_default
+	SELECT ao.id, ao.attribute_id, ao.name, ao.ordering
 	FROM {{attribute_option}} ao
 	WHERE ao.attribute_id = $1
 	AND ao.deleted = false
@@ -138,7 +132,7 @@ func (d AttributeDb) GetAttributeOptionsByAttributeId(ctx context.Context, id uu
 
 func (d AttributeDb) GetAttributeOptions(ctx context.Context) (map[uuid.UUID][]metric.AttributeOptionDto, error) {
 	query := `
-	SELECT ao.id, ao.attribute_id, ao.name, ao.ordering, ao.is_default
+	SELECT ao.id, ao.attribute_id, ao.name, ao.ordering
 	FROM {{attribute_option}} ao
 	WHERE ao.deleted = false
 	ORDER BY ao.ordering
@@ -173,9 +167,8 @@ func (d *AttributeDb) modelToAttribute(model AttributeModel) metric.AttributeDto
 
 func (db *AttributeDb) attributeOptionModelToAttributeOptionDto(model AttributeOptionModel) metric.AttributeOptionDto {
 	return metric.AttributeOptionDto{
-		Id:        model.Id,
-		Name:      model.Name,
-		Ordering:  model.Ordering,
-		IsDefault: model.IsDefault,
+		Id:       model.Id,
+		Name:     model.Name,
+		Ordering: model.Ordering,
 	}
 }

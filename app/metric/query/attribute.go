@@ -18,10 +18,9 @@ type GetAttributeByNameInput struct {
 }
 
 type GetAttributeByNameOptionOutput struct {
-	Id        uuid.UUID
-	Name      string
-	Ordering  int
-	IsDefault bool
+	Id       uuid.UUID
+	Name     string
+	Ordering int
 }
 
 type GetAttributeByNameOutput struct {
@@ -53,10 +52,9 @@ func (c AttributeQuery) Execute(ctx context.Context, input GetAttributeByNameInp
 			attribute.Options(),
 			func(a metric.AttributeOption) GetAttributeByNameOptionOutput {
 				return GetAttributeByNameOptionOutput{
-					Id:        a.Id().UUID(),
-					Name:      a.Name().String(),
-					Ordering:  a.Ordering(),
-					IsDefault: a.IsDefault(),
+					Id:       a.Id().UUID(),
+					Name:     a.Name().String(),
+					Ordering: a.Ordering(),
 				}
 			},
 		),

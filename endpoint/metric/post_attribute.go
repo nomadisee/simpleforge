@@ -15,9 +15,8 @@ type CreateAttributeCommand interface {
 }
 
 type PostAttributeOptionRequest struct {
-	Name      string `json:"name"`
-	Ordering  int    `json:"ordering"`
-	IsDefault bool   `json:"is_default"`
+	Name     string `json:"name"`
+	Ordering int    `json:"ordering"`
 }
 
 type PostAttributeRequest struct {
@@ -26,10 +25,9 @@ type PostAttributeRequest struct {
 }
 
 type PostAttributeOptionResponse struct {
-	Id        uuid.UUID `json:"id"`
-	Name      string    `json:"name"`
-	Ordering  int       `json:"ordering"`
-	IsDefault bool      `json:"is_default"`
+	Id       uuid.UUID `json:"id"`
+	Name     string    `json:"name"`
+	Ordering int       `json:"ordering"`
 }
 type PostAttributeResponse struct {
 	Id      uuid.UUID                     `json:"id"`
@@ -43,9 +41,8 @@ func NewPostAttribute(createAttributeCommand CreateAttributeCommand) localendpoi
 			Name: r.Body.Name,
 			Options: localslice.Map(r.Body.Options, func(attribute PostAttributeOptionRequest) cmd.CreateAttributeOptionInput {
 				return cmd.CreateAttributeOptionInput{
-					Name:      attribute.Name,
-					IsDefault: attribute.IsDefault,
-					Ordering:  attribute.Ordering,
+					Name:     attribute.Name,
+					Ordering: attribute.Ordering,
 				}
 			}),
 		}
@@ -62,10 +59,9 @@ func NewPostAttribute(createAttributeCommand CreateAttributeCommand) localendpoi
 				response.Options,
 				func(option cmd.CreateAttributeOptionOutput) PostAttributeOptionResponse {
 					return PostAttributeOptionResponse{
-						Id:        option.OptionId,
-						Name:      option.Name,
-						Ordering:  option.Ordering,
-						IsDefault: option.IsDefault,
+						Id:       option.OptionId,
+						Name:     option.Name,
+						Ordering: option.Ordering,
 					}
 				},
 			),

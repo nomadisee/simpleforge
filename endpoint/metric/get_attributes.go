@@ -48,10 +48,9 @@ func GetAttributeOutputToGetAttributeResponse(response query.GetAttributeByNameO
 			response.Options,
 			func(option query.GetAttributeByNameOptionOutput) GetAttributeByIdOptionResponse {
 				return GetAttributeByIdOptionResponse{
-					Id:        option.Id,
-					Name:      option.Name,
-					Ordering:  option.Ordering,
-					IsDefault: option.IsDefault,
+					Id:       option.Id,
+					Name:     option.Name,
+					Ordering: option.Ordering,
 				}
 			},
 		),

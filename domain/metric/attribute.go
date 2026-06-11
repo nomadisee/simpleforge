@@ -40,20 +40,13 @@ func NewAttribute(dto AttributeDto) (Attribute, error) {
 	}
 
 	options := make([]AttributeOption, 0, len(dto.Options))
-	isDefaultCount := 0
 	for _, optionDto := range dto.Options {
-		if optionDto.IsDefault {
-			isDefaultCount++
-		}
 		option, err := newAttributeOption(optionDto)
 		if err != nil {
 			return Attribute{}, err
 		}
 
 		options = append(options, option)
-	}
-	if isDefaultCount != 1 {
-		return Attribute{}, localerr.Validation("attribute must have exactly one default option")
 	}
 
 	return Attribute{

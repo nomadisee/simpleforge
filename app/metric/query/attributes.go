@@ -43,10 +43,9 @@ func (c AttributesQuery) AttributeToGetAttributeOutput(attribute metric.Attribut
 			attribute.Options(),
 			func(o metric.AttributeOption) GetAttributeByNameOptionOutput {
 				return GetAttributeByNameOptionOutput{
-					Id:        o.Id().UUID(),
-					Name:      o.Name().String(),
-					Ordering:  o.Ordering(),
-					IsDefault: o.IsDefault(),
+					Id:       o.Id().UUID(),
+					Name:     o.Name().String(),
+					Ordering: o.Ordering(),
 				}
 			},
 		),

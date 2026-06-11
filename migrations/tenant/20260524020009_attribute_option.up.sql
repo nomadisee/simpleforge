@@ -5,7 +5,6 @@ CREATE TABLE attribute_option
     attribute_id UUID NOT NULL,
     name         TEXT NOT NULL,
     ordering     INT  NOT NULL,
-    is_default   BOOL NOT NULL DEFAULT FALSE,
     deleted_at TIMESTAMPTZ NULL,
     deleted BOOLEAN NOT NULL DEFAULT FALSE,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -28,10 +27,6 @@ CREATE TABLE attribute_option
     CONSTRAINT chk_attribute_option_ordering_positive
         CHECK (ordering > 0)
 );
-
-CREATE UNIQUE INDEX uq_attribute_option_one_default
-    ON attribute_option(attribute_id)
-    WHERE is_default = TRUE;
 
 CREATE TRIGGER trg_attribute_option_last_edited
     BEFORE UPDATE ON attribute_option

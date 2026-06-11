@@ -15,10 +15,9 @@ type GetAttributeByNameQuery interface {
 }
 
 type GetAttributeByIdOptionResponse struct {
-	Id        uuid.UUID `json:"id"`
-	Name      string    `json:"name"`
-	Ordering  int       `json:"ordering"`
-	IsDefault bool      `json:"is_default"`
+	Id       uuid.UUID `json:"id"`
+	Name     string    `json:"name"`
+	Ordering int       `json:"ordering"`
 }
 type GetAttributeByNameResponse struct {
 	Id      uuid.UUID                        `json:"id"`
@@ -47,10 +46,9 @@ func NewGetAttributeByName(getAttributeQuery GetAttributeByNameQuery) localendpo
 				response.Options,
 				func(option query.GetAttributeByNameOptionOutput) GetAttributeByIdOptionResponse {
 					return GetAttributeByIdOptionResponse{
-						Id:        option.Id,
-						Name:      option.Name,
-						Ordering:  option.Ordering,
-						IsDefault: option.IsDefault,
+						Id:       option.Id,
+						Name:     option.Name,
+						Ordering: option.Ordering,
 					}
 				},
 			),

@@ -9,17 +9,15 @@ import (
 )
 
 type AttributeOptionDto struct {
-	Id        uuid.UUID
-	Name      string
-	Ordering  int
-	IsDefault bool
+	Id       uuid.UUID
+	Name     string
+	Ordering int
 }
 
 type AttributeOption struct {
-	id        AttributeOptionId
-	name      generic.Name
-	ordering  int
-	isDefault bool
+	id       AttributeOptionId
+	name     generic.Name
+	ordering int
 }
 
 // private as it is owned by Attribute which ensures data integrity
@@ -33,10 +31,9 @@ func newAttributeOption(dto AttributeOptionDto) (AttributeOption, error) {
 	}
 
 	return AttributeOption{
-		id:        AttributeOptionId(uuid.New()),
-		name:      generic.Name(dto.Name),
-		ordering:  dto.Ordering,
-		isDefault: dto.IsDefault,
+		id:       AttributeOptionId(uuid.New()),
+		name:     generic.Name(dto.Name),
+		ordering: dto.Ordering,
 	}, nil
 }
 
@@ -52,24 +49,18 @@ func (a AttributeOption) Ordering() int {
 	return a.ordering
 }
 
-func (a AttributeOption) IsDefault() bool {
-	return a.isDefault
-}
-
 func (a AttributeOption) Dto() AttributeOptionDto {
 	return AttributeOptionDto{
-		Id:        a.id.UUID(),
-		Name:      a.name.String(),
-		Ordering:  a.ordering,
-		IsDefault: a.isDefault,
+		Id:       a.id.UUID(),
+		Name:     a.name.String(),
+		Ordering: a.ordering,
 	}
 }
 
 func ReconstituteAttributeOption(dto AttributeOptionDto) AttributeOption {
 	return AttributeOption{
-		id:        AttributeOptionId(dto.Id),
-		name:      generic.Name(dto.Name),
-		ordering:  dto.Ordering,
-		isDefault: dto.IsDefault,
+		id:       AttributeOptionId(dto.Id),
+		name:     generic.Name(dto.Name),
+		ordering: dto.Ordering,
 	}
 }

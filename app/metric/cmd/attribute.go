@@ -13,9 +13,8 @@ type AttributeRepo interface {
 }
 
 type CreateAttributeOptionInput struct {
-	Name      string
-	Ordering  int
-	IsDefault bool
+	Name     string
+	Ordering int
 }
 
 type CreateAttributeInput struct {
@@ -24,10 +23,9 @@ type CreateAttributeInput struct {
 }
 
 type CreateAttributeOptionOutput struct {
-	OptionId  uuid.UUID
-	Name      string
-	Ordering  int
-	IsDefault bool
+	OptionId uuid.UUID
+	Name     string
+	Ordering int
 }
 
 type CreateAttributeOutput struct {
@@ -51,9 +49,8 @@ func (c CreateAttributeCmd) Execute(ctx context.Context, input CreateAttributeIn
 		Name: input.Name,
 		Options: localslice.Map(input.Options, func(a CreateAttributeOptionInput) metric.AttributeOptionDto {
 			return metric.AttributeOptionDto{
-				Name:      a.Name,
-				Ordering:  a.Ordering,
-				IsDefault: a.IsDefault,
+				Name:     a.Name,
+				Ordering: a.Ordering,
 			}
 		}),
 	})
@@ -73,10 +70,9 @@ func (c CreateAttributeCmd) Execute(ctx context.Context, input CreateAttributeIn
 			attribute.Options(),
 			func(option metric.AttributeOption) CreateAttributeOptionOutput {
 				return CreateAttributeOptionOutput{
-					OptionId:  option.Id().UUID(),
-					Name:      option.Name().String(),
-					Ordering:  option.Ordering(),
-					IsDefault: option.IsDefault(),
+					OptionId: option.Id().UUID(),
+					Name:     option.Name().String(),
+					Ordering: option.Ordering(),
 				}
 			},
 		),
