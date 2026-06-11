@@ -2,11 +2,12 @@ package queryrepo
 
 import (
 	"context"
+	"simpleforge/domain/filter"
 	"simpleforge/domain/leaderboard"
 )
 
 type rankingDb interface {
-	GetRankings(ctx context.Context, board leaderboard.Board) ([]leaderboard.RankingDto, error)
+	GetRankings(ctx context.Context, board leaderboard.Board, filter *filter.Filter) ([]leaderboard.RankingDto, error)
 }
 
 type RankingRepo struct {
@@ -22,6 +23,7 @@ func NewRankingQueryRepo(rankingDb rankingDb) RankingRepo {
 func (r RankingRepo) GetRankings(
 	ctx context.Context,
 	board leaderboard.Board,
+	filter *filter.Filter,
 ) ([]leaderboard.RankingDto, error) {
-	return r.rankingDb.GetRankings(ctx, board)
+	return r.rankingDb.GetRankings(ctx, board, filter)
 }

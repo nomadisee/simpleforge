@@ -2,6 +2,7 @@ package query
 
 import (
 	"context"
+	"simpleforge/domain/filter"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/leaderboard"
 	"simpleforge/locallib/localctx"
@@ -15,11 +16,12 @@ type RankingBoardRepo interface {
 }
 
 type RankingsRepo interface {
-	GetRankings(ctx context.Context, board leaderboard.Board) ([]leaderboard.RankingDto, error)
+	GetRankings(ctx context.Context, board leaderboard.Board, Filter *filter.Filter) ([]leaderboard.RankingDto, error)
 }
 
 type GetRankingsInput struct {
-	Name string
+	Name   string
+	Filter *filter.Filter
 }
 
 type GetRankingsNameInput struct {
@@ -70,7 +72,7 @@ func (q GetRankingsQuery) Execute(
 			return err
 		}
 
-		rankings, err = q.rankingsRepo.GetRankings(ctx, board)
+		rankings, err = q.rankingsRepo.GetRankings(ctx, board, input.Filter)
 		if err != nil {
 			return err
 		}

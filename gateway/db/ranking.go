@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"fmt"
+	"simpleforge/domain/filter"
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/ranking"
 	"simpleforge/locallib/localdb"
@@ -32,7 +33,7 @@ func NewRankingDb(
 	}
 }
 
-func (d RankingDb) GetRankings(ctx context.Context, board leaderboard.Board) ([]leaderboard.RankingDto, error) {
+func (d RankingDb) GetRankings(ctx context.Context, board leaderboard.Board, filter *filter.Filter) ([]leaderboard.RankingDto, error) {
 	sql, args, err := d.BuildSelect(board).ToSQL()
 	if err != nil {
 		return nil, err
