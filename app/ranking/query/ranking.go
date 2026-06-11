@@ -21,10 +21,30 @@ type RankingsRepo interface {
 
 type GetRankingsInput struct {
 	Name   string
-	Filter *filter.Filter
+	Filter *GetRankingsFilterInput
 }
 
-type GetRankingsNameInput struct {
+type GetRankingsFilterInput struct {
+	AttributeFilters [][]GetRankingsAttributeFilterInput
+	StatFilters      []GetRankingsStatFilterInput
+	Pagination       *GetRankingsPaginationInput
+	Percentile       *int
+}
+
+type GetRankingsAttributeFilterInput struct {
+	Name       string
+	OptionName string
+}
+
+type GetRankingsStatFilterInput struct {
+	Name string
+	Min  *float64
+	Max  *float64
+}
+
+type GetRankingsPaginationInput struct {
+	Limit  int
+	Offset int
 }
 
 type GetRankingsOutput struct {
@@ -38,11 +58,12 @@ type GetRankingColumnOutput struct {
 }
 
 type GetRankingOutput struct {
-	Rank       int
-	PlayerId   uuid.UUID
-	PlayerName string
-	RankScore  float64
-	Columns    []GetRankingColumnOutput
+	Rank        int
+	PlayerCount int
+	PlayerId    uuid.UUID
+	PlayerName  string
+	RankScore   float64
+	Columns     []GetRankingColumnOutput
 }
 
 type GetRankingsQuery struct {
@@ -66,13 +87,18 @@ func (q GetRankingsQuery) Execute(
 ) (GetRankingsOutput, error) {
 	var rankings []leaderboard.RankingDto
 
-	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
+	rankingFilter, err := q.buildFilter(input.Filter)
+	if err != nil {
+		return GetRankingsOutput{}, err
+	}
+
+	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
 		board, err := q.boardRepo.GetBoard(ctx, generic.Name(input.Name))
 		if err != nil {
 			return err
 		}
 
-		rankings, err = q.rankingsRepo.GetRankings(ctx, board, input.Filter)
+		rankings, err = q.rankingsRepo.GetRankings(ctx, board, rankingFilter)
 		if err != nil {
 			return err
 		}
@@ -88,27 +114,107 @@ func (q GetRankingsQuery) Execute(
 	}, nil
 }
 
+func (q GetRankingsQuery) buildFilter(input *GetRankingsFilterInput) (*filter.Filter, error) {
+	if input == nil {
+		return nil, nil
+	}
+
+	var percentile *generic.Percentile
+	if input.Percentile != nil {
+		p, err := generic.NewPercentile(*input.Percentile)
+		if err != nil {
+			return nil, err
+		}
+		percentile = &p
+	}
+
+	pagination, err := q.buildPagination(input.Pagination)
+	if err != nil {
+		return nil, err
+	}
+
+	return &filter.Filter{
+		AttributeFilters: q.buildAttributeFilters(input.AttributeFilters),
+		StatFilters:      q.buildStatFilters(input.StatFilters),
+		Pagination:       pagination,
+		Percentile:       percentile,
+	}, nil
+}
+
+func (q GetRankingsQuery) buildAttributeFilters(
+	inputs [][]GetRankingsAttributeFilterInput,
+) [][]filter.AttributeFilter {
+	if len(inputs) == 0 {
+		return nil
+	}
+
+	attributeFilters := make([][]filter.AttributeFilter, 0, len(inputs))
+	for _, inputGroup := range inputs {
+		group := make([]filter.AttributeFilter, 0, len(inputGroup))
+		for _, input := range inputGroup {
+			group = append(group, filter.AttributeFilter{
+				Name:       input.Name,
+				OptionName: input.OptionName,
+			})
+		}
+
+		attributeFilters = append(attributeFilters, group)
+	}
+
+	return attributeFilters
+}
+
+func (q GetRankingsQuery) buildStatFilters(inputs []GetRankingsStatFilterInput) []filter.StatFilter {
+	if len(inputs) == 0 {
+		return nil
+	}
+
+	statFilters := make([]filter.StatFilter, 0, len(inputs))
+	for _, input := range inputs {
+		statFilters = append(statFilters, filter.StatFilter{
+			Name: input.Name,
+			Min:  input.Min,
+			Max:  input.Max,
+		})
+	}
+
+	return statFilters
+}
+
+func (q GetRankingsQuery) buildPagination(input *GetRankingsPaginationInput) (*filter.Pagination, error) {
+	if input == nil {
+		return nil, nil
+	}
+
+	pagination, err := filter.NewPagination(input.Limit, input.Offset)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pagination, nil
+}
+
 func (q GetRankingsQuery) rankingDtosToOutputs(
 	rankings []leaderboard.RankingDto,
 ) []GetRankingOutput {
 	outputs := make([]GetRankingOutput, 0, len(rankings))
-	for i, ranking := range rankings {
-		outputs = append(outputs, q.rankingDtoToOutput(i+1, ranking))
+	for _, ranking := range rankings {
+		outputs = append(outputs, q.rankingDtoToOutput(ranking))
 	}
 
 	return outputs
 }
 
 func (q GetRankingsQuery) rankingDtoToOutput(
-	rank int,
 	ranking leaderboard.RankingDto,
 ) GetRankingOutput {
 	return GetRankingOutput{
-		Rank:       rank,
-		PlayerId:   ranking.PlayerId,
-		PlayerName: ranking.PlayerName,
-		RankScore:  ranking.RankScore,
-		Columns:    localslice.Map(ranking.Columns, q.rankingColumnDtoToOutput),
+		Rank:        ranking.Rank,
+		PlayerCount: ranking.PlayerCount,
+		PlayerId:    ranking.PlayerId,
+		PlayerName:  ranking.PlayerName,
+		RankScore:   ranking.RankScore,
+		Columns:     localslice.Map(ranking.Columns, q.rankingColumnDtoToOutput),
 	}
 }
 

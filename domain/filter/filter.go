@@ -13,11 +13,6 @@ type StatFilter struct {
 	Max  *float64
 }
 
-type Pagination struct {
-	Limit  int
-	Offset int
-}
-
 type Filter struct {
 	AttributeFilters [][]AttributeFilter
 	StatFilters      []StatFilter

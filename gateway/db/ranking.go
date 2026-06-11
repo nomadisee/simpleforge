@@ -84,8 +84,8 @@ func (s RankingDb) BuildSelect(board leaderboard.Board, filter *filter.Filter) *
 
 	if filter != nil && filter.Pagination != nil {
 		ds = ds.
-			Limit(uint(filter.Pagination.Limit)).
-			Offset(uint(filter.Pagination.Offset))
+			Limit(uint(filter.Pagination.Limit())).
+			Offset(uint(filter.Pagination.Offset()))
 	}
 
 	if board.LowestWins() {

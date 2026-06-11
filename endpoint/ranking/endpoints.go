@@ -8,6 +8,6 @@ func Endpoints(
 	getRankingsQuery GetRankingsQuery,
 ) []localendpoint.Config {
 	return localendpoint.Endpoints(
-		NewGetRankings(getRankingsQuery),
+		NewPostRankings(getRankingsQuery),
 	)
 }
