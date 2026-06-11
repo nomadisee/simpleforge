@@ -9,8 +9,10 @@ type RankingColumnDto struct {
 }
 
 type RankingDto struct {
-	PlayerId   uuid.UUID
-	PlayerName string
-	RankScore  float64
-	Columns    []RankingColumnDto
+	PlayerId    uuid.UUID
+	PlayerName  string
+	Rank        int
+	PlayerCount int
+	RankScore   float64
+	Columns     []RankingColumnDto
 }
