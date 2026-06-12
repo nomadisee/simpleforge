@@ -1,4 +1,4 @@
-package queryrepo
+package repo
 
 import (
 	"context"

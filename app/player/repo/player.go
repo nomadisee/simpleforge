@@ -1,4 +1,4 @@
-package cmdrepo
+package repo
 
 import (
 	"context"

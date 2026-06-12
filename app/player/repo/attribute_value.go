@@ -1,9 +1,10 @@
-package queryrepo
+package repo
 
 import (
 	"context"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
+	"simpleforge/locallib/localerr"
 	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
@@ -12,13 +13,14 @@ import (
 type attributeValueDb interface {
 	GetAttributeValue(ctx context.Context, playerId uuid.UUID, attributeId uuid.UUID) (player.AttributeValueDto, error)
 	GetAttributeValues(ctx context.Context, playerId uuid.UUID) ([]player.AttributeValueDto, error)
+	InsertAttributeValue(ctx context.Context, attributeValue player.AttributeValueDto) error
 }
 
 type AttributeValueRepo struct {
 	attributeValueDb attributeValueDb
 }
 
-func NewAttributeValueQueryRepo(attributeValueDb attributeValueDb) AttributeValueRepo {
+func NewAttributeValueRepo(attributeValueDb attributeValueDb) AttributeValueRepo {
 	return AttributeValueRepo{
 		attributeValueDb: attributeValueDb,
 	}
@@ -47,4 +49,16 @@ func (c AttributeValueRepo) GetAttributeValues(
 	}
 
 	return localslice.Map(dtos, player.ReconstituteAttributeValue), nil
+}
+
+func (r AttributeValueRepo) InsertAttributeValue(ctx context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error) {
+	err := r.attributeValueDb.InsertAttributeValue(ctx, attributeValue.Dto())
+	if localerr.IsUniqueViolation(err) {
+		return player.AttributeValue{}, localerr.Conflict("player already has a value for this attribute")
+	}
+	if err != nil {
+		return player.AttributeValue{}, err
+	}
+
+	return attributeValue, nil
 }

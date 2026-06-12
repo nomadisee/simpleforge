@@ -5,21 +5,18 @@ import (
 	"fmt"
 	"net/http"
 	health_query "simpleforge/app/health/query"
-	health_queryrepo "simpleforge/app/health/queryrepo"
+	health_repo "simpleforge/app/health/repo"
 	leaderboard_cmd "simpleforge/app/leaderboard/cmd"
-	leaderboard_cmdrepo "simpleforge/app/leaderboard/cmdrepo"
 	leaderboard_query "simpleforge/app/leaderboard/query"
-	leaderboard_queryrepo "simpleforge/app/leaderboard/queryrepo"
-	"simpleforge/app/metric/cmd"
-	"simpleforge/app/metric/cmdrepo"
+	leaderboard_repo "simpleforge/app/leaderboard/repo"
+	metric_cmd "simpleforge/app/metric/cmd"
 	metric_query "simpleforge/app/metric/query"
-	metric_queryrepo "simpleforge/app/metric/queryrepo"
+	metric_repo "simpleforge/app/metric/repo"
 	player_cmd "simpleforge/app/player/cmd"
-	player_cmdrepo "simpleforge/app/player/cmdrepo"
 	player_query "simpleforge/app/player/query"
-	player_queryrepo "simpleforge/app/player/queryrepo"
+	player_repo "simpleforge/app/player/repo"
 	ranking_query "simpleforge/app/ranking/query"
-	ranking_queryrepo "simpleforge/app/ranking/queryrepo"
+	ranking_repo "simpleforge/app/ranking/repo"
 	"simpleforge/config"
 	"simpleforge/endpoint/health"
 	"simpleforge/endpoint/leaderboard"
@@ -61,28 +58,28 @@ func main() {
 	cacheHealthCache := cache.NewHealthCache(redisClient)
 
 	// REPO
-	dbHealthRepo := health_queryrepo.NewDbHealthRepo(&dbHealthDb)
-	cacheHealthRepo := health_queryrepo.NewCacheHealthRepo(cacheHealthCache)
+	dbHealthRepo := health_repo.NewDbHealthRepo(&dbHealthDb)
+	cacheHealthRepo := health_repo.NewCacheHealthRepo(cacheHealthCache)
 
-	attributeCmdRepo := cmdrepo.NewAttributeRepo(attributeDb)
-	attributeQueryRepo := metric_queryrepo.NewAttributeQuery(attributeDb)
-	statCmdRepo := cmdrepo.NewStatRepo(statDb)
-	statQueryRepo := metric_queryrepo.NewStatQuery(statDb)
+	attributeCmdRepo := metric_repo.NewAttributeRepo(attributeDb)
+	attributeQueryRepo := metric_repo.NewAttributeRepo(attributeDb)
+	statCmdRepo := metric_repo.NewStatRepo(statDb)
+	statQueryRepo := metric_repo.NewStatRepo(statDb)
 
-	statEventRepo := player_cmdrepo.NewStatEventRepo(db.NewStatEventDb(database))
-	statValueRepo := player_queryrepo.NewStatValueRepo(db.NewStatValueDb(database))
-	playerRepo := player_cmdrepo.NewPlayerRepo(db.NewPlayerDb(database))
-	attributeValueQueryRepo := player_queryrepo.NewAttributeValueQueryRepo(db.NewAttributeValueDb(database))
-	attributeValueCommandRepo := player_cmdrepo.NewAttributeValueCommandRepo(db.NewAttributeValueDb(database))
+	statEventRepo := player_repo.NewStatEventRepo(db.NewStatEventDb(database))
+	statValueRepo := player_repo.NewStatValueRepo(db.NewStatValueDb(database))
+	playerRepo := player_repo.NewPlayerRepo(db.NewPlayerDb(database))
+	attributeValueQueryRepo := player_repo.NewAttributeValueRepo(db.NewAttributeValueDb(database))
+	attributeValueCommandRepo := player_repo.NewAttributeValueRepo(db.NewAttributeValueDb(database))
 
-	boardCommandRepo := leaderboard_cmdrepo.NewBoardCommandRepo(db.NewLeaderboardDb(database))
-	boardQueryRepo := leaderboard_queryrepo.NewBoardQueryRepo(db.NewLeaderboardDb(database))
+	boardCommandRepo := leaderboard_repo.NewBoardRepo(db.NewLeaderboardDb(database))
+	boardQueryRepo := leaderboard_repo.NewBoardRepo(db.NewLeaderboardDb(database))
 
-	rankingQueryRepo := ranking_queryrepo.NewRankingQueryRepo(db.NewRankingDb(database))
+	rankingQueryRepo := ranking_repo.NewRankingQueryRepo(db.NewRankingDb(database))
 
 	// COMMAND
-	createAttributeCmd := cmd.NewCreateAttributeCmd(attributeCmdRepo)
-	createStatCmd := cmd.NewCreateStatCmd(statCmdRepo)
+	createAttributeCmd := metric_cmd.NewCreateAttributeCmd(attributeCmdRepo)
+	createStatCmd := metric_cmd.NewCreateStatCmd(statCmdRepo)
 	createStatEventCommand := player_cmd.NewCreateStatEventCmd(statQueryRepo, statEventRepo)
 	createPlayerCommand := player_cmd.NewCreatePlayerCmd(playerRepo)
 	createAttributeValueCommand := player_cmd.NewCreateAttributeValueCmd(attributeQueryRepo, attributeValueCommandRepo)

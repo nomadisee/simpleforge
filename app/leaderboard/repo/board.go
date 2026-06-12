@@ -1,4 +1,4 @@
-package cmdrepo
+package repo
 
 import (
 	"context"
@@ -10,15 +10,14 @@ import (
 
 type BoardDb interface {
 	UpsertBoard(ctx context.Context, dto leaderboard.BoardDto) (uuid.UUID, error)
-,
-{ "name": "class", "type": "attribute" }
+	GetBoard(ctx context.Context, name string) (leaderboard.BoardDto, error)
 }
 
 type BoardRepo struct {
 	boardDb BoardDb
 }
 
-func NewBoardCommandRepo(boardDb BoardDb) BoardRepo {
+func NewBoardRepo(boardDb BoardDb) BoardRepo {
 	return BoardRepo{
 		boardDb: boardDb,
 	}
