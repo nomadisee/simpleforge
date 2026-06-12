@@ -10,7 +10,7 @@ func Endpoints(
 	getPlayerByIdQuery GetPlayerByIdQuery,
 	createPlayerCommand CreatePlayerCommand,
 	getAttributeValueQuery GetAttributeValueQuery,
-	createAttributeValueCommand CreateAttributeValueCommand,
+	UpsertAttributeValueCommand UpsertAttributeValueCommand,
 	getAttributeValuesQuery GetAttributeValuesQuery,
 	getStatValuesQuery GetStatValuesQuery,
 ) []localendpoint.Config {
@@ -20,7 +20,7 @@ func Endpoints(
 		NewGetPlayerById(getPlayerByIdQuery),
 		NewPostPlayer(createPlayerCommand),
 		NewGetAttributeValue(getAttributeValueQuery),
-		NewPostAttributeValue(createAttributeValueCommand),
+		NewPostAttributeValue(UpsertAttributeValueCommand),
 		NewGetAttributeValues(getAttributeValuesQuery),
 		NewGetStatValues(getStatValuesQuery),
 	)

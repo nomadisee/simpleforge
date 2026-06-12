@@ -9,8 +9,8 @@ import (
 	"github.com/google/uuid"
 )
 
-type CreateAttributeValueCommand interface {
-	Execute(ctx context.Context, input cmd.CreateAttributeValueInput) (cmd.CreateAttributeValueOutput, error)
+type UpsertAttributeValueCommand interface {
+	Execute(ctx context.Context, input cmd.UpsertAttributeValueInput) (cmd.UpsertAttributeValueOutput, error)
 }
 
 type PostAttributeValueRequest struct {
@@ -23,11 +23,11 @@ type PostAttributeValueResponse struct {
 	OptionName    string `json:"option_name"`
 }
 
-func NewPostAttributeValue(createAttributeValueCommand CreateAttributeValueCommand) localendpoint.Config {
+func NewPostAttributeValue(createAttributeValueCommand UpsertAttributeValueCommand) localendpoint.Config {
 	handler := func(ctx context.Context, r localendpoint.Request[PostAttributeValueRequest]) (PostAttributeValueResponse, error) {
 		response, err := createAttributeValueCommand.Execute(
 			ctx,
-			cmd.CreateAttributeValueInput{
+			cmd.UpsertAttributeValueInput{
 				PlayerId:      localendpoint.MustPathVariable[uuid.UUID](r.Params(), localendpoint.PlayerId),
 				AttributeName: r.Body.AttributeName,
 				OptionName:    r.Body.OptionName,

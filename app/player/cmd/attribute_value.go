@@ -19,31 +19,31 @@ type AttributeValueRepo interface {
 	UpsertAttributeValue(ctx context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error)
 }
 
-type CreateAttributeValueInput struct {
+type UpsertAttributeValueInput struct {
 	PlayerId      uuid.UUID
 	AttributeName string
 	OptionName    string
 }
 
-type CreateAttributeValueOutput struct {
+type UpsertAttributeValueOutput struct {
 	PlayerId      uuid.UUID
 	AttributeName string
 	OptionName    string
 }
 
-type CreateAttributeValueCmd struct {
+type UpsertAttributeValueCmd struct {
 	attributeRepo      AttributeRepo
 	attributeValueRepo AttributeValueRepo
 }
 
-func NewCreateAttributeValueCmd(attributeRepo AttributeRepo, attributeValueRepo AttributeValueRepo) CreateAttributeValueCmd {
-	return CreateAttributeValueCmd{
+func NewUpsertAttributeValueCmd(attributeRepo AttributeRepo, attributeValueRepo AttributeValueRepo) UpsertAttributeValueCmd {
+	return UpsertAttributeValueCmd{
 		attributeRepo:      attributeRepo,
 		attributeValueRepo: attributeValueRepo,
 	}
 }
 
-func (c CreateAttributeValueCmd) Execute(ctx context.Context, input CreateAttributeValueInput) (CreateAttributeValueOutput, error) {
+func (c UpsertAttributeValueCmd) Execute(ctx context.Context, input UpsertAttributeValueInput) (UpsertAttributeValueOutput, error) {
 	var attributeValue player.AttributeValue
 	var option metric.AttributeOption
 	var ok bool
@@ -80,11 +80,11 @@ func (c CreateAttributeValueCmd) Execute(ctx context.Context, input CreateAttrib
 		return nil
 	})
 	if err != nil {
-		return CreateAttributeValueOutput{}, err
+		return UpsertAttributeValueOutput{}, err
 	}
 
 	attribute := attributeValue.Attribute()
-	return CreateAttributeValueOutput{
+	return UpsertAttributeValueOutput{
 		PlayerId:      attributeValue.PlayerId().UUID(),
 		AttributeName: attribute.Name().String(),
 		OptionName:    option.Name().String(),
