@@ -2,15 +2,16 @@ package repo
 
 import (
 	"context"
-	player_domain "simpleforge/domain/player"
+	"simpleforge/domain/player"
 	"simpleforge/locallib/localerr"
 
 	"github.com/google/uuid"
 )
 
 type playerDb interface {
-	GetPlayerById(ctx context.Context, playerId uuid.UUID) (player_domain.PlayerDto, error)
-	InsertPlayer(ctx context.Context, dto player_domain.PlayerDto) error
+	GetPlayerById(ctx context.Context, playerId uuid.UUID) (player.PlayerDto, error)
+	InsertPlayer(ctx context.Context, dto player.PlayerDto) error
+	UpdatePlayer(ctx context.Context, dto player.PlayerDto) error
 }
 
 type PlayerRepo struct {
@@ -23,23 +24,32 @@ func NewPlayerRepo(playerDb playerDb) PlayerRepo {
 	}
 }
 
-func (r PlayerRepo) GetPlayerById(ctx context.Context, playerId player_domain.PlayerId) (player_domain.Player, error) {
+func (r PlayerRepo) GetPlayerById(ctx context.Context, playerId player.PlayerId) (player.Player, error) {
 	dto, err := r.playerDb.GetPlayerById(ctx, playerId.UUID())
 	if err != nil {
-		return player_domain.Player{}, err
+		return player.Player{}, err
 	}
 
-	return player_domain.ReconstitutePlayer(dto), nil
+	return player.ReconstitutePlayer(dto), nil
 }
 
-func (r PlayerRepo) CreatePlayer(ctx context.Context, player player_domain.Player) (player_domain.Player, error) {
-	err := r.playerDb.InsertPlayer(ctx, player.Dto())
+func (r PlayerRepo) CreatePlayer(ctx context.Context, p player.Player) (player.Player, error) {
+	err := r.playerDb.InsertPlayer(ctx, p.Dto())
 	if localerr.IsUniqueViolation(err) {
-		return player_domain.Player{}, localerr.Conflictf("player with id %q already exists", player.Id().UUID())
+		return player.Player{}, localerr.Conflictf("player with id %q already exists", p.Id().UUID())
 	}
 	if err != nil {
-		return player_domain.Player{}, err
+		return player.Player{}, err
 	}
 
-	return player, nil
+	return p, nil
+}
+
+func (r PlayerRepo) UpdatePlayer(ctx context.Context, p player.Player) (player.Player, error) {
+	err := r.playerDb.UpdatePlayer(ctx, p.Dto())
+	if err != nil {
+		return player.Player{}, err
+	}
+
+	return p, nil
 }

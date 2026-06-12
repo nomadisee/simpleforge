@@ -11,10 +11,11 @@ type Method string
 const (
 	POST = http.MethodPost
 	GET  = http.MethodGet
+	PUT  = http.MethodPut
 )
 
 var (
-	methods = []Method{POST, GET}
+	methods = []Method{POST, GET, PUT}
 )
 
 func (m Method) Validate() error {

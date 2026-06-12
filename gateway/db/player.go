@@ -2,8 +2,10 @@ package db
 
 import (
 	"context"
+	"fmt"
 	"simpleforge/domain/player"
 	"simpleforge/locallib/localdb"
+	"simpleforge/locallib/localerr"
 	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
@@ -35,6 +37,39 @@ func (d PlayerDb) InsertPlayer(
 
 	_, err := d.Db.Exec(ctx, query, model.Id, model.Name)
 	return err
+}
+
+func (d PlayerDb) UpdatePlayer(
+	ctx context.Context,
+	dto player.PlayerDto,
+) error {
+	query := `
+		UPDATE {{player}}
+		SET
+			name = $2
+		WHERE id = $1
+		AND deleted = false
+	`
+
+	model := d.playerToModel(dto)
+
+	result, err := d.Db.Exec(
+		ctx,
+		query,
+		model.Id,
+		model.Name,
+	)
+	if err != nil {
+		return err
+	}
+
+	if result.RowsAffected() == 0 {
+		return localerr.NotFound(
+			fmt.Sprintf("player %s not found", model.Id),
+		)
+	}
+
+	return nil
 }
 
 func (d PlayerDb) GetPlayerById(ctx context.Context, id uuid.UUID) (player.PlayerDto, error) {

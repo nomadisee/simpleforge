@@ -29,15 +29,19 @@ func NewPlayer(dto PlayerDto) (Player, error) {
 	}, nil
 }
 
-func (p Player) Id() PlayerId {
+func (p *Player) SetId(id PlayerId) {
+	p.id = id
+}
+
+func (p *Player) Id() PlayerId {
 	return p.id
 }
 
-func (p Player) Name() generic.Name {
+func (p *Player) Name() generic.Name {
 	return p.name
 }
 
-func (p Player) Dto() PlayerDto {
+func (p *Player) Dto() PlayerDto {
 	return PlayerDto{
 		Id:   p.id.UUID(),
 		Name: p.name.String(),
