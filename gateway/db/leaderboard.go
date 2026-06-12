@@ -33,7 +33,7 @@ func NewLeaderboardDb(db *localdb.DB) LeaderboardDb {
 	}
 }
 
-func (db LeaderboardDb) UpsertBoard(ctx context.Context, dto leaderboard.BoardDto) error {
+func (db LeaderboardDb) UpsertBoard(ctx context.Context, dto leaderboard.BoardDto) (uuid.UUID, error) {
 	query := `
 	INSERT INTO {{leaderboard}}
 		(id, name, columns, formula, start_date, end_date, lowest_wins)
@@ -46,14 +46,19 @@ func (db LeaderboardDb) UpsertBoard(ctx context.Context, dto leaderboard.BoardDt
 		start_date = EXCLUDED.start_date,
 		end_date = EXCLUDED.end_date,
 		lowest_wins = EXCLUDED.lowest_wins
+	RETURNING id
 	`
 
 	model, err := db.boardDtoToModel(dto)
 	if err != nil {
-		return err
+		return uuid.UUID{}, err
 	}
 
-	_, err = db.Db.Exec(ctx, query,
+	id, err := localdb.QueryOne(
+		ctx,
+		db.Db,
+		query,
+		localdb.OneScanner[uuid.UUID],
 		model.Id,
 		model.Name,
 		model.Columns,
@@ -63,7 +68,7 @@ func (db LeaderboardDb) UpsertBoard(ctx context.Context, dto leaderboard.BoardDt
 		model.LowestWins,
 	)
 
-	return err
+	return id, err
 }
 
 func (db LeaderboardDb) GetBoard(ctx context.Context, name string) (leaderboard.BoardDto, error) {

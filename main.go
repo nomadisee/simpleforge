@@ -86,7 +86,7 @@ func main() {
 	createStatEventCommand := player_cmd.NewCreateStatEventCmd(statQueryRepo, statEventRepo)
 	createPlayerCommand := player_cmd.NewCreatePlayerCmd(playerRepo)
 	createAttributeValueCommand := player_cmd.NewCreateAttributeValueCmd(attributeQueryRepo, attributeValueCommandRepo)
-	createBoardCommand := leaderboard_cmd.NewCreateBoardCmd(statQueryRepo, attributeQueryRepo, boardCommandRepo)
+	createBoardCommand := leaderboard_cmd.NewUpsertBoardCmd(statQueryRepo, attributeQueryRepo, boardCommandRepo)
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)

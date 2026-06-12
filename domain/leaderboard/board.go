@@ -108,35 +108,39 @@ func validateColumnReferences(
 	return nil
 }
 
-func (b Board) Id() BoardID {
+func (b *Board) SetId(id BoardID) {
+	b.id = id
+}
+
+func (b *Board) Id() BoardID {
 	return b.id
 }
 
-func (b Board) Name() generic.Name {
+func (b *Board) Name() generic.Name {
 	return b.name
 }
 
-func (b Board) Columns() []Column {
+func (b *Board) Columns() []Column {
 	return b.columns
 }
 
-func (b Board) Formula() ranking.Formula {
+func (b *Board) Formula() ranking.Formula {
 	return b.rankingFormula
 }
 
-func (b Board) StatNames() []string {
+func (b *Board) StatNames() []string {
 	return b.rankingFormula.StatNames()
 }
 
-func (b Board) TimeRange() localtime.TimeRange {
+func (b *Board) TimeRange() localtime.TimeRange {
 	return b.timeRange
 }
 
-func (b Board) LowestWins() bool {
+func (b *Board) LowestWins() bool {
 	return b.lowestWins
 }
 
-func (b Board) Dto() BoardDto {
+func (b *Board) Dto() BoardDto {
 	return BoardDto{
 		Id:         b.id.UUID(),
 		Name:       b.name.String(),

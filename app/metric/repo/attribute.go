@@ -15,19 +15,20 @@ type attributeDb interface {
 	GetAttributeByName(ctx context.Context, name string) (metric.AttributeDto, error)
 	GetAttributeOptionsByAttributeId(ctx context.Context, id uuid.UUID) ([]metric.AttributeOptionDto, error)
 	GetAttributeOptions(ctx context.Context) (map[uuid.UUID][]metric.AttributeOptionDto, error)
+	InsertAttributeWithOptions(ctx context.Context, attribute metric.AttributeDto) error
 }
 
-type AttributeQuery struct {
+type AttributeRepo struct {
 	attributeDb attributeDb
 }
 
-func NewAttributeQuery(attributeDb attributeDb) AttributeQuery {
-	return AttributeQuery{
+func NewAttributeRepo(attributeDb attributeDb) AttributeRepo {
+	return AttributeRepo{
 		attributeDb: attributeDb,
 	}
 }
 
-func (c AttributeQuery) GetAttributeByName(ctx context.Context, name generic.Name) (metric.Attribute, error) {
+func (c AttributeRepo) GetAttributeByName(ctx context.Context, name generic.Name) (metric.Attribute, error) {
 	var attribute metric.Attribute
 	var err error
 
@@ -52,7 +53,7 @@ func (c AttributeQuery) GetAttributeByName(ctx context.Context, name generic.Nam
 	return attribute, err
 }
 
-func (c AttributeQuery) GetAttributes(ctx context.Context) ([]metric.Attribute, error) {
+func (c AttributeRepo) GetAttributes(ctx context.Context) ([]metric.Attribute, error) {
 	attributes := make([]metric.Attribute, 0)
 
 	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
@@ -81,4 +82,26 @@ func (c AttributeQuery) GetAttributes(ctx context.Context) ([]metric.Attribute, 
 	})
 
 	return attributes, err
+}
+
+func (r AttributeRepo) InsertAttribute(ctx context.Context, attribute metric.Attribute) (metric.Attribute, error) {
+	err := localctx.WithinTx(
+		ctx,
+		func(ctx context.Context) error {
+			err := r.attributeDb.InsertAttributeWithOptions(ctx, attribute.Dto())
+			if localerr.IsUniqueViolation(err) {
+				return localerr.Conflictf("attribute name %q has already been used", attribute.Name())
+			}
+			if err != nil {
+				return err
+			}
+
+			return nil
+		},
+	)
+	if err != nil {
+		return metric.Attribute{}, err
+	}
+
+	return attribute, nil
 }

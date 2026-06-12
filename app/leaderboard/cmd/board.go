@@ -21,7 +21,7 @@ type AttributesRepo interface {
 }
 
 type BoardRepo interface {
-	InsertBoard(ctx context.Context, board leaderboard.Board) (leaderboard.Board, error)
+	UpsertBoard(ctx context.Context, board leaderboard.Board) (leaderboard.Board, error)
 }
 
 type CreateBoardExpressionInput struct {
@@ -84,7 +84,7 @@ type CreateBoardCmd struct {
 	boardRepo      BoardRepo
 }
 
-func NewCreateBoardCmd(statsRepo StatsRepo, attributesRepo AttributesRepo, boardRepo BoardRepo) CreateBoardCmd {
+func NewUpsertBoardCmd(statsRepo StatsRepo, attributesRepo AttributesRepo, boardRepo BoardRepo) CreateBoardCmd {
 	return CreateBoardCmd{
 		statsRepo:      statsRepo,
 		attributesRepo: attributesRepo,
@@ -131,7 +131,7 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 			return err
 		}
 
-		board, err = c.boardRepo.InsertBoard(ctx, board)
+		board, err = c.boardRepo.UpsertBoard(ctx, board)
 		if err != nil {
 			return err
 		}
