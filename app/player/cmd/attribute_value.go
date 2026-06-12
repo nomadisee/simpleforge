@@ -16,7 +16,7 @@ type AttributeRepo interface {
 }
 
 type AttributeValueRepo interface {
-	InsertAttributeValue(ctx context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error)
+	UpsertAttributeValue(ctx context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error)
 }
 
 type CreateAttributeValueInput struct {
@@ -72,7 +72,7 @@ func (c CreateAttributeValueCmd) Execute(ctx context.Context, input CreateAttrib
 			return err
 		}
 
-		attributeValue, err = c.attributeValueRepo.InsertAttributeValue(ctx, attributeValue)
+		attributeValue, err = c.attributeValueRepo.UpsertAttributeValue(ctx, attributeValue)
 		if err != nil {
 			return err
 		}

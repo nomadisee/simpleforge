@@ -13,7 +13,7 @@ type fakeAttributeRepo struct {
 	err      error
 }
 
-func (r *fakeAttributeRepo) InsertAttribute(_ context.Context, attribute metric.Attribute) (metric.Attribute, error) {
+func (r *fakeAttributeRepo) UpsertAttribute(_ context.Context, attribute metric.Attribute) (metric.Attribute, error) {
 	r.inserted = append(r.inserted, attribute)
 	if r.err != nil {
 		return metric.Attribute{}, r.err

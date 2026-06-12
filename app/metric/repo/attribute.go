@@ -15,7 +15,7 @@ type attributeDb interface {
 	GetAttributeByName(ctx context.Context, name string) (metric.AttributeDto, error)
 	GetAttributeOptionsByAttributeId(ctx context.Context, id uuid.UUID) ([]metric.AttributeOptionDto, error)
 	GetAttributeOptions(ctx context.Context) (map[uuid.UUID][]metric.AttributeOptionDto, error)
-	InsertAttributeWithOptions(ctx context.Context, attribute metric.AttributeDto) error
+	UpsertAttributeWithOptions(ctx context.Context, attribute metric.AttributeDto) (metric.AttributeDto, error)
 }
 
 type AttributeRepo struct {
@@ -84,17 +84,21 @@ func (c AttributeRepo) GetAttributes(ctx context.Context) ([]metric.Attribute, e
 	return attributes, err
 }
 
-func (r AttributeRepo) InsertAttribute(ctx context.Context, attribute metric.Attribute) (metric.Attribute, error) {
+func (r AttributeRepo) UpsertAttribute(ctx context.Context, attribute metric.Attribute) (metric.Attribute, error) {
+	var upserted metric.Attribute
+
 	err := localctx.WithinTx(
 		ctx,
 		func(ctx context.Context) error {
-			err := r.attributeDb.InsertAttributeWithOptions(ctx, attribute.Dto())
+			dto, err := r.attributeDb.UpsertAttributeWithOptions(ctx, attribute.Dto())
 			if localerr.IsUniqueViolation(err) {
-				return localerr.Conflictf("attribute name %q has already been used", attribute.Name())
+				return localerr.Conflictf("attribute %q could not be upserted due to a uniqueness conflict", attribute.Name())
 			}
 			if err != nil {
 				return err
 			}
+
+			upserted = metric.ReconstituteAttribute(dto)
 
 			return nil
 		},
@@ -103,5 +107,5 @@ func (r AttributeRepo) InsertAttribute(ctx context.Context, attribute metric.Att
 		return metric.Attribute{}, err
 	}
 
-	return attribute, nil
+	return upserted, nil
 }

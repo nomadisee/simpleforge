@@ -13,7 +13,7 @@ import (
 type attributeValueDb interface {
 	GetAttributeValue(ctx context.Context, playerId uuid.UUID, attributeId uuid.UUID) (player.AttributeValueDto, error)
 	GetAttributeValues(ctx context.Context, playerId uuid.UUID) ([]player.AttributeValueDto, error)
-	InsertAttributeValue(ctx context.Context, attributeValue player.AttributeValueDto) error
+	UpsertAttributeValue(ctx context.Context, attributeValue player.AttributeValueDto) error
 }
 
 type AttributeValueRepo struct {
@@ -51,8 +51,8 @@ func (c AttributeValueRepo) GetAttributeValues(
 	return localslice.Map(dtos, player.ReconstituteAttributeValue), nil
 }
 
-func (r AttributeValueRepo) InsertAttributeValue(ctx context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error) {
-	err := r.attributeValueDb.InsertAttributeValue(ctx, attributeValue.Dto())
+func (r AttributeValueRepo) UpsertAttributeValue(ctx context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error) {
+	err := r.attributeValueDb.UpsertAttributeValue(ctx, attributeValue.Dto())
 	if localerr.IsUniqueViolation(err) {
 		return player.AttributeValue{}, localerr.Conflict("player already has a value for this attribute")
 	}

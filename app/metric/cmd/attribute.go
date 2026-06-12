@@ -9,7 +9,7 @@ import (
 )
 
 type AttributeRepo interface {
-	InsertAttribute(ctx context.Context, attribute metric.Attribute) (metric.Attribute, error)
+	UpsertAttribute(ctx context.Context, attribute metric.Attribute) (metric.Attribute, error)
 }
 
 type CreateAttributeOptionInput struct {
@@ -58,7 +58,7 @@ func (c CreateAttributeCmd) Execute(ctx context.Context, input CreateAttributeIn
 		return CreateAttributeOutput{}, err
 	}
 
-	attribute, err = c.attributeRepo.InsertAttribute(ctx, attribute)
+	attribute, err = c.attributeRepo.UpsertAttribute(ctx, attribute)
 	if err != nil {
 		return CreateAttributeOutput{}, err
 	}

@@ -27,11 +27,17 @@ func NewAttributeValueDb(db *localdb.DB) AttributeValueDb {
 	return AttributeValueDb{Db: db}
 }
 
-func (d AttributeValueDb) InsertAttributeValue(ctx context.Context, dto player.AttributeValueDto) error {
+func (d AttributeValueDb) UpsertAttributeValue(ctx context.Context, dto player.AttributeValueDto) error {
 	query := `
-		INSERT INTO {{player_attribute_value}} (player_id, attribute_id, attribute_option_id)
-		VALUES ($1, $2, $3)
+		INSERT INTO {{player_attribute_value}}
+			(player_id, attribute_id, attribute_option_id)
+		VALUES
+			($1, $2, $3)
+		ON CONFLICT (player_id, attribute_id) WHERE deleted = FALSE
+		DO UPDATE SET
+			attribute_option_id = EXCLUDED.attribute_option_id
 	`
+
 	_, err := d.Db.Exec(ctx, query, dto.PlayerId, dto.Attribute.Id, dto.Option.Id)
 	return err
 }
@@ -76,6 +82,7 @@ func (d AttributeValueDb) GetAttributeValues(ctx context.Context, playerId uuid.
          		JOIN {{attribute}} a ON pav.attribute_id = a.id
          		JOIN {{attribute_option}} ao ON pav.attribute_option_id = ao.id
 		WHERE pav.player_id = $1
+		AND pav.deleted = false
 	`
 
 	models, err := localdb.Query(

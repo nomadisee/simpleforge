@@ -33,7 +33,7 @@ type fakeAttributeValueInsertRepo struct {
 	err      error
 }
 
-func (r *fakeAttributeValueInsertRepo) InsertAttributeValue(_ context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error) {
+func (r *fakeAttributeValueInsertRepo) UpsertAttributeValue(_ context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error) {
 	r.inserted = append(r.inserted, attributeValue)
 	if r.err != nil {
 		return player.AttributeValue{}, r.err
@@ -47,7 +47,7 @@ func mustCmdAttribute(t *testing.T) metric.Attribute {
 	attribute, err := metric.NewAttribute(metric.AttributeDto{
 		Name: "class",
 		Options: []metric.AttributeOptionDto{
-			{Name: "warrior", Ordering: 1, IsDefault: true},
+			{Name: "warrior", Ordering: 1},
 			{Name: "mage", Ordering: 2},
 		},
 	})
