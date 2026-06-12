@@ -10,8 +10,8 @@ import (
 	"github.com/google/uuid"
 )
 
-type CreateAttributeCommand interface {
-	Execute(ctx context.Context, input cmd.CreateAttributeInput) (cmd.CreateAttributeOutput, error)
+type UpsertAttributeCommand interface {
+	Execute(ctx context.Context, input cmd.UpsertAttributeInput) (cmd.UpsertAttributeOutput, error)
 }
 
 type PostAttributeOptionRequest struct {
@@ -35,19 +35,19 @@ type PostAttributeResponse struct {
 	Options []PostAttributeOptionResponse `json:"options"`
 }
 
-func NewPostAttribute(createAttributeCommand CreateAttributeCommand) localendpoint.Config {
+func NewPostAttribute(UpsertAttributeCommand UpsertAttributeCommand) localendpoint.Config {
 	handler := func(ctx context.Context, r localendpoint.Request[PostAttributeRequest]) (PostAttributeResponse, error) {
-		input := cmd.CreateAttributeInput{
+		input := cmd.UpsertAttributeInput{
 			Name: r.Body.Name,
-			Options: localslice.Map(r.Body.Options, func(attribute PostAttributeOptionRequest) cmd.CreateAttributeOptionInput {
-				return cmd.CreateAttributeOptionInput{
+			Options: localslice.Map(r.Body.Options, func(attribute PostAttributeOptionRequest) cmd.UpsertAttributeOptionInput {
+				return cmd.UpsertAttributeOptionInput{
 					Name:     attribute.Name,
 					Ordering: attribute.Ordering,
 				}
 			}),
 		}
 
-		response, err := createAttributeCommand.Execute(ctx, input)
+		response, err := UpsertAttributeCommand.Execute(ctx, input)
 		if err != nil {
 			return PostAttributeResponse{}, err
 		}
@@ -57,7 +57,7 @@ func NewPostAttribute(createAttributeCommand CreateAttributeCommand) localendpoi
 			Name: response.Name,
 			Options: localslice.Map(
 				response.Options,
-				func(option cmd.CreateAttributeOptionOutput) PostAttributeOptionResponse {
+				func(option cmd.UpsertAttributeOptionOutput) PostAttributeOptionResponse {
 					return PostAttributeOptionResponse{
 						Id:       option.OptionId,
 						Name:     option.Name,

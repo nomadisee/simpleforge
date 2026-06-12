@@ -5,7 +5,7 @@ import (
 )
 
 func Endpoints(
-	createAttributeCommand CreateAttributeCommand,
+	createAttributeCommand UpsertAttributeCommand,
 	getAttributeQuery GetAttributeByNameQuery,
 	getAttributesQuery GetAttributesQuery,
 	createStatCommand UpsertStatCommand,

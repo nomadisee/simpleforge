@@ -80,7 +80,7 @@ func main() {
 	rankingQueryRepo := ranking_repo.NewRankingQueryRepo(db.NewRankingDb(database))
 
 	// COMMAND
-	createAttributeCmd := metric_cmd.NewCreateAttributeCmd(attributeCmdRepo)
+	createAttributeCmd := metric_cmd.NewUpsertAttributeCmd(attributeCmdRepo)
 	createStatCmd := metric_cmd.NewUpsertStatCmd(statCmdRepo)
 	createStatEventCommand := cmd.NewCreateStatEventCmd(statQueryRepo, statEventRepo)
 	createPlayerCommand := player_cmd.NewCreatePlayerCmd(playerRepo)

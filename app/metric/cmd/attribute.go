@@ -12,42 +12,42 @@ type AttributeRepo interface {
 	UpsertAttribute(ctx context.Context, attribute metric.Attribute) (metric.Attribute, error)
 }
 
-type CreateAttributeOptionInput struct {
+type UpsertAttributeOptionInput struct {
 	Name     string
 	Ordering int
 }
 
-type CreateAttributeInput struct {
+type UpsertAttributeInput struct {
 	Name    string
-	Options []CreateAttributeOptionInput
+	Options []UpsertAttributeOptionInput
 }
 
-type CreateAttributeOptionOutput struct {
+type UpsertAttributeOptionOutput struct {
 	OptionId uuid.UUID
 	Name     string
 	Ordering int
 }
 
-type CreateAttributeOutput struct {
+type UpsertAttributeOutput struct {
 	Id      uuid.UUID
 	Name    string
-	Options []CreateAttributeOptionOutput
+	Options []UpsertAttributeOptionOutput
 }
 
-type CreateAttributeCmd struct {
+type UpsertAttributeCmd struct {
 	attributeRepo AttributeRepo
 }
 
-func NewCreateAttributeCmd(attributeRepo AttributeRepo) CreateAttributeCmd {
-	return CreateAttributeCmd{
+func NewUpsertAttributeCmd(attributeRepo AttributeRepo) UpsertAttributeCmd {
+	return UpsertAttributeCmd{
 		attributeRepo: attributeRepo,
 	}
 }
 
-func (c CreateAttributeCmd) Execute(ctx context.Context, input CreateAttributeInput) (CreateAttributeOutput, error) {
+func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeInput) (UpsertAttributeOutput, error) {
 	attribute, err := metric.NewAttribute(metric.AttributeDto{
 		Name: input.Name,
-		Options: localslice.Map(input.Options, func(a CreateAttributeOptionInput) metric.AttributeOptionDto {
+		Options: localslice.Map(input.Options, func(a UpsertAttributeOptionInput) metric.AttributeOptionDto {
 			return metric.AttributeOptionDto{
 				Name:     a.Name,
 				Ordering: a.Ordering,
@@ -55,21 +55,21 @@ func (c CreateAttributeCmd) Execute(ctx context.Context, input CreateAttributeIn
 		}),
 	})
 	if err != nil {
-		return CreateAttributeOutput{}, err
+		return UpsertAttributeOutput{}, err
 	}
 
 	attribute, err = c.attributeRepo.UpsertAttribute(ctx, attribute)
 	if err != nil {
-		return CreateAttributeOutput{}, err
+		return UpsertAttributeOutput{}, err
 	}
 
-	return CreateAttributeOutput{
+	return UpsertAttributeOutput{
 		Id:   attribute.Id().UUID(),
 		Name: attribute.Name().String(),
 		Options: localslice.Map(
 			attribute.Options(),
-			func(option metric.AttributeOption) CreateAttributeOptionOutput {
-				return CreateAttributeOptionOutput{
+			func(option metric.AttributeOption) UpsertAttributeOptionOutput {
+				return UpsertAttributeOptionOutput{
 					OptionId: option.Id().UUID(),
 					Name:     option.Name().String(),
 					Ordering: option.Ordering(),
