@@ -24,26 +24,11 @@ func NewStatDb(db *localdb.DB) StatDb {
 	return StatDb{Db: db}
 }
 
-func (d StatDb) InsertStat(
-	ctx context.Context,
-	dto metric.StatDto,
-) error {
-	query := `
-        INSERT INTO {{stat}} (id, name, min_value, max_value)
-        VALUES ($1, $2, $3, $4)
-    `
-
-	model := d.statToModel(dto)
-
-	_, err := d.Db.Exec(ctx, query, model.Id, model.Name, model.MinValue, model.MaxValue)
-	return err
-}
-
 func (d StatDb) GetStatByName(ctx context.Context, name string) (metric.StatDto, error) {
 	query := `
 	SELECT s.id, s.name, s.min_value, s.max_value
 	FROM {{stat}} s
-	WHERE s.name= $1
+	WHERE s.name = $1
 	AND s.deleted = false
 	`
 
@@ -68,6 +53,141 @@ func (d StatDb) GetStats(ctx context.Context) ([]metric.StatDto, error) {
 	}
 
 	return localslice.Map(models, d.modelToStat), nil
+}
+
+func (d StatDb) GetActiveStatByNameForUpdate(
+	ctx context.Context,
+	name string,
+) (metric.StatDto, bool, error) {
+	query := `
+	SELECT s.id, s.name, s.min_value, s.max_value
+	FROM {{stat}} s
+	WHERE s.name = $1
+	AND s.deleted = false
+	FOR UPDATE
+	`
+
+	model, found, err := localdb.QueryOptional(ctx, d.Db, query, localdb.StructScanner[StatModel], name)
+	if err != nil {
+		return metric.StatDto{}, false, err
+	}
+
+	if !found {
+		return metric.StatDto{}, false, nil
+	}
+
+	return d.modelToStat(model), true, nil
+}
+
+func (d StatDb) InsertStat(ctx context.Context, dto metric.StatDto) (metric.StatDto, error) {
+	query := `
+	INSERT INTO {{stat}} (id, name, min_value, max_value)
+	VALUES ($1, $2, $3, $4)
+	RETURNING id, name, min_value, max_value
+	`
+
+	model := d.statToModel(dto)
+
+	inserted, err := localdb.QueryOne(
+		ctx,
+		d.Db,
+		query,
+		localdb.StructScanner[StatModel],
+		model.Id,
+		model.Name,
+		model.MinValue,
+		model.MaxValue,
+	)
+	if err != nil {
+		return metric.StatDto{}, err
+	}
+
+	return d.modelToStat(inserted), nil
+}
+
+func (d StatDb) UpdateStatRange(
+	ctx context.Context,
+	id uuid.UUID,
+	min float64,
+	max float64,
+) (metric.StatDto, error) {
+	query := `
+	UPDATE {{stat}}
+	SET min_value = $2,
+	    max_value = $3
+	WHERE id = $1
+	AND deleted = false
+	RETURNING id, name, min_value, max_value
+	`
+
+	updated, err := localdb.QueryOne(
+		ctx,
+		d.Db,
+		query,
+		localdb.StructScanner[StatModel],
+		id,
+		min,
+		max,
+	)
+	if err != nil {
+		return metric.StatDto{}, err
+	}
+
+	return d.modelToStat(updated), nil
+}
+
+func (d StatDb) CountInvalidStatEvents(
+	ctx context.Context,
+	statId uuid.UUID,
+	min float64,
+	max float64,
+) (int64, error) {
+	query := `
+	SELECT COUNT(*)
+	FROM {{player_stat_event}}
+	WHERE stat_id = $1
+	AND deleted = false
+	AND (value < $2 OR value > $3)
+	`
+
+	return localdb.QueryOne(ctx, d.Db, query, localdb.OneScanner[int64], statId, min, max)
+}
+
+func (d StatDb) ClampInvalidStatEvents(
+	ctx context.Context,
+	statId uuid.UUID,
+	min float64,
+	max float64,
+) error {
+	query := `
+	UPDATE {{player_stat_event}}
+	SET value = LEAST(GREATEST(value, $2), $3)
+	WHERE stat_id = $1
+	AND deleted = false
+	AND (value < $2 OR value > $3)
+	`
+
+	_, err := d.Db.Exec(ctx, query, statId, min, max)
+	return err
+}
+
+func (d StatDb) RetireInvalidStatEvents(
+	ctx context.Context,
+	statId uuid.UUID,
+	min float64,
+	max float64,
+) error {
+	query := `
+	UPDATE {{player_stat_event}}
+	SET deleted = true,
+	    deleted_at = NOW()
+	WHERE stat_id = $1
+	AND deleted = false
+	AND (value < $2 OR value > $3)
+	`
+
+	_, err := d.Db.Exec(ctx, query, statId, min, max)
+	return err
 }
 
 func (d *StatDb) modelToStat(model StatModel) metric.StatDto {

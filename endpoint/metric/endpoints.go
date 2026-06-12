@@ -8,7 +8,7 @@ func Endpoints(
 	createAttributeCommand CreateAttributeCommand,
 	getAttributeQuery GetAttributeByNameQuery,
 	getAttributesQuery GetAttributesQuery,
-	createStatCommand CreateStatCommand,
+	createStatCommand UpsertStatCommand,
 	getStatByNameQuery GetStatByNameQuery,
 	getStatsQuery GetStatsQuery,
 ) []localendpoint.Config {

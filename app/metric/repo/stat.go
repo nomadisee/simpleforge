@@ -1,19 +1,27 @@
-package query
+package repo
 
 import (
 	"context"
+	"simpleforge/domain/event"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localerr"
 	"simpleforge/locallib/localslice"
+
+	"github.com/google/uuid"
 )
 
 type statDb interface {
 	GetStats(ctx context.Context) ([]metric.StatDto, error)
 	GetStatByName(ctx context.Context, name string) (metric.StatDto, error)
-	InsertStat(ctx context.Context, stat metric.StatDto) error
+	GetActiveStatByNameForUpdate(ctx context.Context, name string) (metric.StatDto, bool, error)
+	InsertStat(ctx context.Context, dto metric.StatDto) (metric.StatDto, error)
+	CountInvalidStatEvents(ctx context.Context, statId uuid.UUID, min float64, max float64) (int64, error)
+	UpdateStatRange(ctx context.Context, id uuid.UUID, min float64, max float64) (metric.StatDto, error)
+	ClampInvalidStatEvents(ctx context.Context, statId uuid.UUID, min float64, max float64) error
+	RetireInvalidStatEvents(ctx context.Context, statId uuid.UUID, min float64, max float64) error
 }
-
 type StatRepo struct {
 	statDb statDb
 }
@@ -35,17 +43,94 @@ func (c StatRepo) GetStats(ctx context.Context) ([]metric.Stat, error) {
 		return nil, err
 	}
 
-	return localslice.Map(statDtos, metric.ReconstituteStat), err
+	return localslice.Map(statDtos, metric.ReconstituteStat), nil
 }
 
-func (r StatRepo) InsertStat(ctx context.Context, stat metric.Stat) (metric.Stat, error) {
-	err := r.statDb.InsertStat(ctx, stat.Dto())
-	if localerr.IsUniqueViolation(err) {
-		return metric.Stat{}, localerr.Conflictf("stat name %q has already been used", stat.Name())
-	}
+func (r StatRepo) UpsertStat(
+	ctx context.Context,
+	stat metric.Stat,
+	invalidEventBehavior event.InvalidEventBehavior,
+) (metric.Stat, error) {
+	var statDto metric.StatDto
+
+	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
+		dto := stat.Dto()
+
+		existing, found, err := r.statDb.GetActiveStatByNameForUpdate(ctx, dto.Name)
+		if err != nil {
+			return err
+		}
+
+		if !found {
+			inserted, err := r.statDb.InsertStat(ctx, dto)
+			if err != nil {
+				return err
+			}
+
+			statDto = inserted
+			return nil
+		}
+
+		switch invalidEventBehavior {
+		case "", event.InvalidEventBehaviorReject:
+			invalidCount, err := r.statDb.CountInvalidStatEvents(ctx, existing.Id, dto.MinValue, dto.MaxValue)
+			if err != nil {
+				return err
+			}
+
+			if invalidCount > 0 {
+				return localerr.Conflictf(
+					"%d existing stat events would fall outside the new range",
+					invalidCount,
+				)
+			}
+
+			updated, err := r.statDb.UpdateStatRange(ctx, existing.Id, dto.MinValue, dto.MaxValue)
+			if err != nil {
+				return err
+			}
+
+			statDto = updated
+			return nil
+
+		case event.InvalidEventBehaviorClamp:
+			// For clamp, update stat first.
+			// Otherwise disjoint range changes like 0-100 -> 100-200
+			// would fail the player_stat_event validation trigger.
+			updated, err := r.statDb.UpdateStatRange(ctx, existing.Id, dto.MinValue, dto.MaxValue)
+			if err != nil {
+				return err
+			}
+
+			if err := r.statDb.ClampInvalidStatEvents(ctx, existing.Id, dto.MinValue, dto.MaxValue); err != nil {
+				return err
+			}
+
+			statDto = updated
+			return nil
+
+		case event.InvalidEventBehaviorRetire:
+			// For retire, update events first.
+			// Otherwise the trigger sees invalid event values under the new range.
+			if err := r.statDb.RetireInvalidStatEvents(ctx, existing.Id, dto.MinValue, dto.MaxValue); err != nil {
+				return err
+			}
+
+			updated, err := r.statDb.UpdateStatRange(ctx, existing.Id, dto.MinValue, dto.MaxValue)
+			if err != nil {
+				return err
+			}
+
+			statDto = updated
+			return nil
+
+		default:
+			return localerr.Validation("invalid invalid_event_behavior; expected reject, clamp, or retire")
+		}
+	})
 	if err != nil {
 		return metric.Stat{}, err
 	}
 
-	return stat, nil
+	return metric.ReconstituteStat(statDto), nil
 }

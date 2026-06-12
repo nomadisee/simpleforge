@@ -2,9 +2,9 @@ package cmd
 
 import (
 	"context"
+	"simpleforge/domain/event"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
-	"simpleforge/domain/player"
 	"simpleforge/locallib/localctx"
 
 	"github.com/google/uuid"
@@ -15,7 +15,7 @@ type StatRepo interface {
 }
 
 type StatEventRepo interface {
-	InsertStatEvent(ctx context.Context, statEvent player.StatEvent) (player.StatEvent, error)
+	InsertStatEvent(ctx context.Context, statEvent event.StatEvent) (event.StatEvent, error)
 }
 
 type CreateStatEventInput struct {
@@ -44,7 +44,7 @@ func NewCreateStatEventCmd(statRepo StatRepo, statEventRepo StatEventRepo) Creat
 }
 
 func (c CreateStatEventCmd) Execute(ctx context.Context, input CreateStatEventInput) (CreateStatEventOutput, error) {
-	var statEvent player.StatEvent
+	var statEvent event.StatEvent
 	var stat metric.Stat
 	var err error
 
@@ -54,7 +54,7 @@ func (c CreateStatEventCmd) Execute(ctx context.Context, input CreateStatEventIn
 			return err
 		}
 
-		statEvent, err = player.NewStatEvent(player.NewStatEventDto{
+		statEvent, err = event.NewStatEvent(event.NewStatEventDto{
 			PlayerId: input.PlayerId,
 			Stat:     stat,
 			Value:    input.Value,

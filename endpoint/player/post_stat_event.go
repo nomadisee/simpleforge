@@ -3,7 +3,7 @@ package player
 import (
 	"context"
 	"fmt"
-	"simpleforge/app/player/cmd"
+	"simpleforge/app/event/cmd"
 	"simpleforge/locallib/localendpoint"
 
 	"github.com/google/uuid"

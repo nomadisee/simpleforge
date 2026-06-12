@@ -3,11 +3,12 @@ package cmd
 import (
 	"context"
 	"errors"
+	"simpleforge/app/player/cmd"
+	"simpleforge/domain/event"
 	"testing"
 
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
-	"simpleforge/domain/player"
 	"simpleforge/locallib/localctx"
 
 	"github.com/google/uuid"
@@ -28,14 +29,14 @@ func (r *fakeCmdStatByNameRepo) GetStatByName(_ context.Context, name generic.Na
 }
 
 type fakeStatEventInsertRepo struct {
-	inserted []player.StatEvent
+	inserted []event.StatEvent
 	err      error
 }
 
-func (r *fakeStatEventInsertRepo) InsertStatEvent(_ context.Context, statEvent player.StatEvent) (player.StatEvent, error) {
+func (r *fakeStatEventInsertRepo) InsertStatEvent(_ context.Context, statEvent event.StatEvent) (event.StatEvent, error) {
 	r.inserted = append(r.inserted, statEvent)
 	if r.err != nil {
-		return player.StatEvent{}, r.err
+		return event.StatEvent{}, r.err
 	}
 	return statEvent, nil
 }
@@ -75,7 +76,7 @@ func TestCreateStatEventCmdExecute(t *testing.T) {
 			eventRepo := &fakeStatEventInsertRepo{err: tt.eventErr}
 			command := NewCreateStatEventCmd(statRepo, eventRepo)
 
-			output, err := command.Execute(txContext(), tt.input)
+			output, err := command.Execute(cmd.txContext(), tt.input)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("Execute() error = %v, wantErr %v", err, tt.wantErr)
 			}

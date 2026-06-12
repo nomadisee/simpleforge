@@ -60,7 +60,11 @@ func NewDb(ctx context.Context, cfg config.DatabaseConfig) (*DB, error) {
 		panic(err)
 	}
 
-	fmt.Printf("search_path=%q\n", searchPath)
+	if searchPath == "" {
+		fmt.Println("schema-by-tenant search-path is correct")
+	} else {
+		panic(fmt.Errorf("schema-by-tenant search-path was set up incorrectly"))
+	}
 
 	return &DB{pool: pool}, nil
 }

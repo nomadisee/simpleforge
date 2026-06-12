@@ -2,56 +2,67 @@ package cmd
 
 import (
 	"context"
+	"simpleforge/domain/event"
 	"simpleforge/domain/metric"
 
 	"github.com/google/uuid"
 )
 
 type StatRepo interface {
-	InsertStat(ctx context.Context, stat metric.Stat) (metric.Stat, error)
+	UpsertStat(
+		ctx context.Context,
+		stat metric.Stat,
+		invalidEventBehavior event.InvalidEventBehavior,
+	) (metric.Stat, error)
 }
 
-type CreateStatInput struct {
-	Name string
-	Min  *float64
-	Max  *float64
+type UpsertStatInput struct {
+	Name                 string
+	Min                  *float64
+	Max                  *float64
+	InvalidEventBehavior string
 }
 
-type CreateStatOutput struct {
+type UpsertStatOutput struct {
 	Id   uuid.UUID
 	Name string
 	Min  float64
 	Max  float64
 }
 
-type CreateStatCmd struct {
+type UpsertStatCmd struct {
 	statRepo StatRepo
 }
 
-func NewCreateStatCmd(statRepo StatRepo) CreateStatCmd {
-	return CreateStatCmd{
+func NewUpsertStatCmd(statRepo StatRepo) UpsertStatCmd {
+	return UpsertStatCmd{
 		statRepo: statRepo,
 	}
 }
 
-func (c CreateStatCmd) Execute(ctx context.Context, input CreateStatInput) (CreateStatOutput, error) {
+func (c UpsertStatCmd) Execute(ctx context.Context, input UpsertStatInput) (UpsertStatOutput, error) {
+	invalidEventBehavior, err := event.NewInvalidEventBehavior(input.InvalidEventBehavior)
+	if err != nil {
+		return UpsertStatOutput{}, err
+	}
+
 	stat, err := metric.NewStat(metric.NewStatDto{
 		Name:     input.Name,
 		MinValue: input.Min,
 		MaxValue: input.Max,
 	})
 	if err != nil {
-		return CreateStatOutput{}, err
+		return UpsertStatOutput{}, err
 	}
 
-	stat, err = c.statRepo.InsertStat(ctx, stat)
+	stat, err = c.statRepo.UpsertStat(ctx, stat, invalidEventBehavior)
 	if err != nil {
-		return CreateStatOutput{}, err
+		return UpsertStatOutput{}, err
 	}
 
 	valueRange := stat.ValueRange()
 
-	return CreateStatOutput{
+	return UpsertStatOutput{
 		Id:   stat.Id().UUID(),
 		Name: stat.Name().String(),
 		Min:  valueRange.Min(),

@@ -9,14 +9,15 @@ import (
 	"github.com/google/uuid"
 )
 
-type CreateStatCommand interface {
-	Execute(ctx context.Context, input cmd.CreateStatInput) (cmd.CreateStatOutput, error)
+type UpsertStatCommand interface {
+	Execute(ctx context.Context, input cmd.UpsertStatInput) (cmd.UpsertStatOutput, error)
 }
 
 type PostStatRequest struct {
-	Name string   `json:"name"`
-	Min  *float64 `json:"min"`
-	Max  *float64 `json:"max"`
+	Name                 string   `json:"name"`
+	Min                  *float64 `json:"min"`
+	Max                  *float64 `json:"max"`
+	InvalidEventBehavior string   `json:"invalid_event_behavior"`
 }
 
 type PostStatResponse struct {
@@ -26,14 +27,15 @@ type PostStatResponse struct {
 	Max  float64   `json:"max"`
 }
 
-func NewPostStat(createStatCommand CreateStatCommand) localendpoint.Config {
+func NewPostStat(upsertStatCommand UpsertStatCommand) localendpoint.Config {
 	handler := func(ctx context.Context, r localendpoint.Request[PostStatRequest]) (PostStatResponse, error) {
-		response, err := createStatCommand.Execute(
+		response, err := upsertStatCommand.Execute(
 			ctx,
-			cmd.CreateStatInput{
-				Name: r.Body.Name,
-				Min:  r.Body.Min,
-				Max:  r.Body.Max,
+			cmd.UpsertStatInput{
+				Name:                 r.Body.Name,
+				Min:                  r.Body.Min,
+				Max:                  r.Body.Max,
+				InvalidEventBehavior: r.Body.InvalidEventBehavior,
 			},
 		)
 		if err != nil {

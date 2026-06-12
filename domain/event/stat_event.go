@@ -1,8 +1,9 @@
-package player
+package event
 
 import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
+	"simpleforge/domain/player"
 	"simpleforge/locallib/localerr"
 
 	"github.com/google/uuid"
@@ -22,7 +23,7 @@ type NewStatEventDto struct {
 
 type StatEvent struct {
 	id       StatEventId
-	playerId PlayerId
+	playerId player.PlayerId
 	stat     metric.Stat
 	value    generic.Number
 }
@@ -34,7 +35,7 @@ func NewStatEvent(dto NewStatEventDto) (StatEvent, error) {
 
 	return StatEvent{
 		id:       StatEventId(uuid.New()),
-		playerId: PlayerId(dto.PlayerId),
+		playerId: player.PlayerId(dto.PlayerId),
 		stat:     dto.Stat,
 		value:    generic.Number(dto.Value),
 	}, nil
@@ -44,7 +45,7 @@ func (e StatEvent) Id() StatEventId {
 	return e.id
 }
 
-func (e StatEvent) PlayerId() PlayerId {
+func (e StatEvent) PlayerId() player.PlayerId {
 	return e.playerId
 }
 
@@ -68,7 +69,7 @@ func (e StatEvent) Dto() StatEventDto {
 func ReconstituteStatEvent(dto StatEventDto) StatEvent {
 	return StatEvent{
 		id:       StatEventId(dto.Id),
-		playerId: PlayerId(dto.PlayerId),
+		playerId: player.PlayerId(dto.PlayerId),
 		stat:     metric.ReconstituteStat(dto.Stat),
 		value:    generic.Number(dto.Value),
 	}

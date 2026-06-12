@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"simpleforge/app/event/cmd"
+	"simpleforge/app/event/repo"
 	health_query "simpleforge/app/health/query"
 	health_repo "simpleforge/app/health/repo"
 	leaderboard_cmd "simpleforge/app/leaderboard/cmd"
@@ -66,7 +68,7 @@ func main() {
 	statCmdRepo := metric_repo.NewStatRepo(statDb)
 	statQueryRepo := metric_repo.NewStatRepo(statDb)
 
-	statEventRepo := player_repo.NewStatEventRepo(db.NewStatEventDb(database))
+	statEventRepo := repo.NewStatEventRepo(db.NewStatEventDb(database))
 	statValueRepo := player_repo.NewStatValueRepo(db.NewStatValueDb(database))
 	playerRepo := player_repo.NewPlayerRepo(db.NewPlayerDb(database))
 	attributeValueQueryRepo := player_repo.NewAttributeValueRepo(db.NewAttributeValueDb(database))
@@ -79,8 +81,8 @@ func main() {
 
 	// COMMAND
 	createAttributeCmd := metric_cmd.NewCreateAttributeCmd(attributeCmdRepo)
-	createStatCmd := metric_cmd.NewCreateStatCmd(statCmdRepo)
-	createStatEventCommand := player_cmd.NewCreateStatEventCmd(statQueryRepo, statEventRepo)
+	createStatCmd := metric_cmd.NewUpsertStatCmd(statCmdRepo)
+	createStatEventCommand := cmd.NewCreateStatEventCmd(statQueryRepo, statEventRepo)
 	createPlayerCommand := player_cmd.NewCreatePlayerCmd(playerRepo)
 	createAttributeValueCommand := player_cmd.NewCreateAttributeValueCmd(attributeQueryRepo, attributeValueCommandRepo)
 	createBoardCommand := leaderboard_cmd.NewUpsertBoardCmd(statQueryRepo, attributeQueryRepo, boardCommandRepo)

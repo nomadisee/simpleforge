@@ -2,7 +2,7 @@ package db
 
 import (
 	"context"
-	"simpleforge/domain/player"
+	"simpleforge/domain/event"
 	"simpleforge/locallib/localdb"
 
 	"github.com/google/uuid"
@@ -25,7 +25,7 @@ func NewStatEventDb(db *localdb.DB) StatEventDb {
 
 func (d StatEventDb) InsertStatEvent(
 	ctx context.Context,
-	statEvent player.StatEventDto,
+	statEvent event.StatEventDto,
 ) error {
 	query := `
         INSERT INTO {{player_stat_event}} (id, player_id, stat_id, value)
@@ -39,7 +39,7 @@ func (d StatEventDb) InsertStatEvent(
 	return err
 }
 
-func (db *StatEventDb) statEventDtoToModel(dto player.StatEventDto) StatEventModel {
+func (db *StatEventDb) statEventDtoToModel(dto event.StatEventDto) StatEventModel {
 	return StatEventModel{
 		Id:       dto.Id,
 		PlayerId: dto.PlayerId,

@@ -1,6 +1,7 @@
 package player
 
 import (
+	"simpleforge/domain/event"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localerr"
@@ -183,18 +184,18 @@ func TestNewStatEvent(t *testing.T) {
 
 	tests := []struct {
 		name    string
-		dto     NewStatEventDto
+		dto     event.NewStatEventDto
 		wantErr bool
 	}{
-		{name: "valid min value", dto: NewStatEventDto{PlayerId: playerId, Stat: stat, Value: 0}},
-		{name: "valid max value", dto: NewStatEventDto{PlayerId: playerId, Stat: stat, Value: 100}},
-		{name: "rejects value below min", dto: NewStatEventDto{PlayerId: playerId, Stat: stat, Value: -1}, wantErr: true},
-		{name: "rejects value above max", dto: NewStatEventDto{PlayerId: playerId, Stat: stat, Value: 101}, wantErr: true},
+		{name: "valid min value", dto: event.NewStatEventDto{PlayerId: playerId, Stat: stat, Value: 0}},
+		{name: "valid max value", dto: event.NewStatEventDto{PlayerId: playerId, Stat: stat, Value: 100}},
+		{name: "rejects value below min", dto: event.NewStatEventDto{PlayerId: playerId, Stat: stat, Value: -1}, wantErr: true},
+		{name: "rejects value above max", dto: event.NewStatEventDto{PlayerId: playerId, Stat: stat, Value: 101}, wantErr: true},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			statEvent, err := NewStatEvent(tt.dto)
+			statEvent, err := event.NewStatEvent(tt.dto)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("NewStatEvent() error = %v, wantErr %v", err, tt.wantErr)
 			}
@@ -231,7 +232,7 @@ func TestReconstituteStatEvent(t *testing.T) {
 	playerId := uuid.New()
 	stat := mustPlayerStat(t)
 
-	statEvent := ReconstituteStatEvent(StatEventDto{Id: id, PlayerId: playerId, Stat: stat.Dto(), Value: 42})
+	statEvent := event.ReconstituteStatEvent(event.StatEventDto{Id: id, PlayerId: playerId, Stat: stat.Dto(), Value: 42})
 
 	if statEvent.Id().UUID() != id {
 		t.Fatalf("Id() = %v, want %v", statEvent.Id().UUID(), id)
