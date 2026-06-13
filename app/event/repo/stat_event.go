@@ -3,6 +3,7 @@ package repo
 import (
 	"context"
 	"simpleforge/domain/event"
+	"simpleforge/domain/metric"
 	"simpleforge/locallib/localerr"
 
 	"github.com/google/uuid"
@@ -11,6 +12,7 @@ import (
 type StatEventDb interface {
 	InsertStatEvent(ctx context.Context, statEvent event.StatEventDto) error
 	DeleteStatEvent(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
+	GetStatEventsByPlayer(ctx context.Context, playerId uuid.UUID, stats map[string]metric.StatDto, statName *string, limit int, offset int) ([]event.StatEventSearchDto, error)
 }
 
 type StatEventRepo struct {

@@ -3,7 +3,9 @@ package db
 import (
 	"context"
 	"simpleforge/domain/event"
+	"simpleforge/domain/metric"
 	"simpleforge/locallib/localdb"
+	"simpleforge/locallib/localerr"
 	"time"
 
 	"github.com/google/uuid"
@@ -35,10 +37,11 @@ func NewStatEventDb(db *localdb.DB) StatEventDb {
 func (d StatEventDb) GetStatEventsByPlayer(
 	ctx context.Context,
 	playerId uuid.UUID,
+	stats map[string]metric.StatDto,
 	statName *string,
 	limit int,
 	offset int,
-) ([]StatEventSearchModel, error) {
+) ([]event.StatEventSearchDto, error) {
 	query := `
 	SELECT
 		pse.id,
@@ -58,7 +61,7 @@ func (d StatEventDb) GetStatEventsByPlayer(
 	OFFSET $4
 	`
 
-	return localdb.Query(
+	models, err := localdb.Query(
 		ctx,
 		d.Db,
 		query,
@@ -68,6 +71,20 @@ func (d StatEventDb) GetStatEventsByPlayer(
 		limit,
 		offset,
 	)
+	if err != nil {
+		return nil, err
+	}
+
+	dtos := make([]event.StatEventSearchDto, 0, len(models))
+	for _, model := range models {
+		if dto, ok := stats[model.StatName]; ok {
+			dtos = append(dtos, d.statEventModelToDto(dto, model))
+		} else {
+			return nil, localerr.Validationf("stat %q does not exist", model.StatName)
+		}
+	}
+
+	return dtos, nil
 }
 
 func (d StatEventDb) InsertStatEvent(
@@ -80,7 +97,6 @@ func (d StatEventDb) InsertStatEvent(
     `
 
 	model := d.statEventDtoToModel(statEvent)
-
 	_, err := d.Db.Exec(ctx, query, model.Id, model.PlayerId, model.StatId, model.Value)
 
 	return err
@@ -111,5 +127,15 @@ func (db *StatEventDb) statEventDtoToModel(dto event.StatEventDto) StatEventMode
 		PlayerId: dto.PlayerId,
 		StatId:   dto.Stat.Id,
 		Value:    dto.Value,
+	}
+}
+
+func (db *StatEventDb) statEventModelToDto(dto metric.StatDto, model StatEventSearchModel) event.StatEventSearchDto {
+	return event.StatEventSearchDto{
+		Id:        model.Id,
+		PlayerId:  model.PlayerId,
+		StatName:  model.StatName,
+		Value:     model.Value,
+		CreatedAt: model.CreatedAt,
 	}
 }
