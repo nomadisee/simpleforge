@@ -2,6 +2,7 @@ package repo
 
 import (
 	"context"
+	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
 	"simpleforge/locallib/localerr"
@@ -14,6 +15,7 @@ type attributeValueDb interface {
 	GetAttributeValue(ctx context.Context, playerId uuid.UUID, attributeId uuid.UUID) (player.AttributeValueDto, error)
 	GetAttributeValues(ctx context.Context, playerId uuid.UUID) ([]player.AttributeValueDto, error)
 	UpsertAttributeValue(ctx context.Context, attributeValue player.AttributeValueDto) error
+	DeleteAttributeValue(ctx context.Context, playerId uuid.UUID, attributeName string) (uuid.UUID, string, error)
 }
 
 type AttributeValueRepo struct {
@@ -61,4 +63,25 @@ func (r AttributeValueRepo) UpsertAttributeValue(ctx context.Context, attributeV
 	}
 
 	return attributeValue, nil
+}
+
+func (r AttributeValueRepo) InsertAttributeValue(ctx context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error) {
+	return r.UpsertAttributeValue(ctx, attributeValue)
+}
+
+func (r AttributeValueRepo) DeleteAttributeValue(
+	ctx context.Context,
+	playerId player.PlayerId,
+	attributeName generic.Name,
+) (player.PlayerId, generic.Name, error) {
+	deletedPlayerId, deletedAttributeName, err := r.attributeValueDb.DeleteAttributeValue(
+		ctx,
+		playerId.UUID(),
+		attributeName.String(),
+	)
+	if err != nil {
+		return player.PlayerId{}, "", err
+	}
+
+	return player.PlayerId(deletedPlayerId), generic.Name(deletedAttributeName), nil
 }

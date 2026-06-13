@@ -15,6 +15,7 @@ func Endpoints(
 	getStatValuesQuery GetStatValuesQuery,
 	updatePlayerCommand UpdatePlayerCommand,
 	deletePlayerCommand DeletePlayerCommand,
+	deleteAttributeValueCommand DeleteAttributeValueCommand,
 ) []localendpoint.Config {
 	return localendpoint.Endpoints(
 		NewPostStatEvent(createStatEventCommand),
@@ -27,5 +28,6 @@ func Endpoints(
 		NewGetStatValues(getStatValuesQuery),
 		NewPutPlayer(updatePlayerCommand),
 		NewDeletePlayer(deletePlayerCommand),
+		NewDeleteAttributeValue(deleteAttributeValueCommand),
 	)
 }

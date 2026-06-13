@@ -112,3 +112,41 @@ func (d AttributeValueDb) modelToAttributeValueDto(model AttributeValueModel) pl
 		},
 	}
 }
+
+type DeletedAttributeValueModel struct {
+	PlayerId      uuid.UUID `db:"player_id"`
+	AttributeName string    `db:"attribute_name"`
+}
+
+func (d AttributeValueDb) DeleteAttributeValue(ctx context.Context, playerId uuid.UUID, attributeName string) (uuid.UUID, string, error) {
+	query := `
+WITH deleted_player_attribute_value AS (
+	UPDATE {{player_attribute_value}} pav
+	SET deleted = true,
+		deleted_at = NOW()
+	FROM {{attribute}} a
+	WHERE pav.attribute_id = a.id
+	AND pav.player_id = $1
+	AND a.name = $2
+	AND pav.deleted = false
+	AND a.deleted = false
+	RETURNING pav.player_id, $2 as attribute_name
+)
+SELECT player_id, attribute_name
+FROM deleted_player_attribute_value
+	`
+
+	model, err := localdb.QueryOne(
+		ctx,
+		d.Db,
+		query,
+		localdb.StructScanner[DeletedAttributeValueModel],
+		playerId,
+		attributeName,
+	)
+	if err != nil {
+		return uuid.UUID{}, "", err
+	}
+
+	return model.PlayerId, model.AttributeName, nil
+}

@@ -93,6 +93,7 @@ func main() {
 	deletePlayerCommand := player_cmd.NewDeletePlayerCmd(playerRepo)
 	deleteBoardCommand := leaderboard_cmd.NewDeleteBoardCmd(boardCommandRepo)
 	deleteStatEventCommand := cmd.NewDeleteStatEventCommand(statEventRepo)
+	deleteAttributeValueCommand := player_cmd.NewDeleteAttributeValueCmd(attributeValueCommandRepo)
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
@@ -147,6 +148,7 @@ func main() {
 			getStatValuesQuery,
 			updatePlayerCommand,
 			deletePlayerCommand,
+			deleteAttributeValueCommand,
 		)...,
 	)
 
