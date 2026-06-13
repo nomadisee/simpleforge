@@ -39,6 +39,25 @@ func (d StatEventDb) InsertStatEvent(
 	return err
 }
 
+func (d StatEventDb) DeleteStatEvent(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
+	query := `
+		UPDATE {{player_stat_event}} pse
+		SET deleted = true,
+			deleted_at = NOW()
+		WHERE pse.id = $1
+		AND pse.deleted = false
+		RETURNING id
+	`
+
+	return localdb.QueryOne(
+		ctx,
+		d.Db,
+		query,
+		localdb.OneScanner[uuid.UUID],
+		id,
+	)
+}
+
 func (db *StatEventDb) statEventDtoToModel(dto event.StatEventDto) StatEventModel {
 	return StatEventModel{
 		Id:       dto.Id,

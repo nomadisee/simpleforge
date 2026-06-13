@@ -103,6 +103,47 @@ func (d PlayerDb) GetPlayers(ctx context.Context) ([]player.PlayerDto, error) {
 	return localslice.Map(models, d.modelToPlayer), nil
 }
 
+func (d PlayerDb) DeletePlayer(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
+	query := `
+		WITH deleted_player AS (
+			UPDATE {{player}} p
+			SET deleted = true,
+				deleted_at = NOW()
+			WHERE p.id = $1
+			AND p.deleted = false
+			RETURNING id
+		),
+		deleted_player_stat_events AS (
+			UPDATE {{player_stat_event}} pse
+			SET deleted = true,
+				deleted_at = NOW()
+			FROM deleted_player dp
+			WHERE pse.player_id = dp.id
+			AND pse.deleted = false
+			RETURNING 1
+		),
+		deleted_player_attribute_values AS (
+			UPDATE {{player_attribute_value}} pav
+			SET deleted = true,
+				deleted_at = NOW()
+			FROM deleted_player dp
+			WHERE pav.player_id = dp.id
+			AND pav.deleted = false
+			RETURNING 1
+		)
+		SELECT id
+		FROM deleted_player
+	`
+
+	return localdb.QueryOne(
+		ctx,
+		d.Db,
+		query,
+		localdb.OneScanner[uuid.UUID],
+		id,
+	)
+}
+
 func (d *PlayerDb) modelToPlayer(model PlayerModel) player.PlayerDto {
 	return player.PlayerDto{
 		Id:   model.Id,

@@ -105,6 +105,25 @@ func (db LeaderboardDb) GetBoard(ctx context.Context, name string) (leaderboard.
 	return db.boardModelToDto(model)
 }
 
+func (db LeaderboardDb) DeleteLeaderboard(ctx context.Context, name string) (uuid.UUID, error) {
+	query := `
+		UPDATE {{leaderboard}} lb
+		SET deleted = true,
+			deleted_at = NOW()
+		WHERE lb.name = $1
+		AND lb.deleted = false
+		RETURNING id
+	`
+
+	return localdb.QueryOne(
+		ctx,
+		db.Db,
+		query,
+		localdb.OneScanner[uuid.UUID],
+		name,
+	)
+}
+
 func (db LeaderboardDb) boardModelToDto(model BoardModel) (leaderboard.BoardDto, error) {
 	var columns []leaderboard.ColumnDto
 	if err := json.Unmarshal(model.Columns, &columns); err != nil {
