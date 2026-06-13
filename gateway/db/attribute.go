@@ -292,6 +292,47 @@ func (d AttributeDb) GetAttributeOptions(ctx context.Context) (map[uuid.UUID][]m
 	return optionDtos, nil
 }
 
+func (d AttributeDb) DeleteAttribute(ctx context.Context, name string) (uuid.UUID, error) {
+	query := `
+		WITH deleted_attribute AS (
+			UPDATE {{attribute}} a
+			SET deleted = true,
+				deleted_at = NOW()
+			WHERE a.name = $1
+			AND a.deleted = false
+			RETURNING id
+		),
+		deleted_options AS (
+			UPDATE {{attribute_option}} ao
+			SET deleted = true,
+				deleted_at = NOW()
+			FROM deleted_attribute da
+			WHERE ao.attribute_id = da.id
+			AND ao.deleted = false
+			RETURNING 1
+		),
+		deleted_player_attribute_values AS (
+			UPDATE {{player_attribute_value}} pav
+			SET deleted = true,
+				deleted_at = NOW()
+			FROM deleted_attribute da
+			WHERE pav.attribute_id = da.id
+			AND pav.deleted = false
+			RETURNING 1
+		)
+		SELECT id
+		FROM deleted_attribute
+	`
+
+	return localdb.QueryOne(
+		ctx,
+		d.Db,
+		query,
+		localdb.OneScanner[uuid.UUID],
+		name,
+	)
+}
+
 func (d *AttributeDb) modelToAttribute(model AttributeModel) metric.AttributeDto {
 	return metric.AttributeDto{
 		Id:   model.Id,

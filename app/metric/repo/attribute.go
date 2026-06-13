@@ -16,6 +16,7 @@ type attributeDb interface {
 	GetAttributeOptionsByAttributeId(ctx context.Context, id uuid.UUID) ([]metric.AttributeOptionDto, error)
 	GetAttributeOptions(ctx context.Context) (map[uuid.UUID][]metric.AttributeOptionDto, error)
 	UpsertAttributeWithOptions(ctx context.Context, attribute metric.AttributeDto) (metric.AttributeDto, error)
+	DeleteAttribute(ctx context.Context, name string) (uuid.UUID, error)
 }
 
 type AttributeRepo struct {
@@ -108,4 +109,13 @@ func (r AttributeRepo) UpsertAttribute(ctx context.Context, attribute metric.Att
 	}
 
 	return upserted, nil
+}
+
+func (d AttributeRepo) DeleteAttribute(ctx context.Context, name generic.Name) (metric.AttributeId, error) {
+	id, err := d.attributeDb.DeleteAttribute(ctx, name.String())
+	if err != nil {
+		return metric.AttributeId{}, err
+	}
+
+	return metric.AttributeId(id), nil
 }

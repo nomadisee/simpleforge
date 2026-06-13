@@ -87,6 +87,7 @@ func main() {
 	createAttributeValueCommand := player_cmd.NewUpsertAttributeValueCmd(attributeQueryRepo, attributeValueCommandRepo)
 	createBoardCommand := leaderboard_cmd.NewUpsertBoardCmd(statQueryRepo, attributeQueryRepo, boardCommandRepo)
 	updatePlayerCommand := player_cmd.NewUpdatePlayerCmd(playerRepo)
+	deleteAttributeCommand := metric_cmd.NewDeleteAttributeCmd(attributeCmdRepo)
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
@@ -123,6 +124,7 @@ func main() {
 			createStatCmd,
 			getStatByNameQuery,
 			getStatsQuery,
+			deleteAttributeCommand,
 		)...,
 	)
 
