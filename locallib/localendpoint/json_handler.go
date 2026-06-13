@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localerr"
@@ -24,15 +25,12 @@ func JSONHandler[TRequest any, TResponse any](
 			return config.Handler(ctx, req)
 		},
 		func(_ context.Context, r *http.Request) (any, error) {
-			var body TRequest
-
-			if r.Body != nil && r.Method != http.MethodGet {
-				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-					return nil, localerr.BadRequest("invalid JSON request body")
-				}
+			body, err := decodeJSONBody[TRequest](r)
+			if err != nil {
+				return nil, err
 			}
 
-			return NewRequest(r, body, config.queryParams), nil
+			return NewRequest(r, body, config.getQueryParams()), nil
 		},
 
 		func(_ context.Context, w http.ResponseWriter, response any) error {
@@ -52,4 +50,35 @@ func JSONHandler[TRequest any, TResponse any](
 			WriteError(w, err)
 		}),
 	)
+}
+
+func decodeJSONBody[TRequest any](r *http.Request) (TRequest, error) {
+	var body TRequest
+
+	if !shouldDecodeBody(r.Method) {
+		return body, nil
+	}
+
+	if r.Body == nil || r.Body == http.NoBody {
+		return body, nil
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		if errors.Is(err, io.EOF) {
+			return body, nil
+		}
+
+		return body, localerr.BadRequest("invalid JSON request body")
+	}
+
+	return body, nil
+}
+
+func shouldDecodeBody(method string) bool {
+	switch method {
+	case http.MethodPost, http.MethodPut:
+		return true
+	default:
+		return false
+	}
 }

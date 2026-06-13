@@ -9,13 +9,14 @@ import (
 type Method string
 
 const (
-	POST = http.MethodPost
-	GET  = http.MethodGet
-	PUT  = http.MethodPut
+	POST   = http.MethodPost
+	GET    = http.MethodGet
+	PUT    = http.MethodPut
+	DELETE = http.MethodDelete
 )
 
 var (
-	methods = []Method{POST, GET, PUT}
+	methods = []Method{POST, GET, PUT, DELETE}
 )
 
 func (m Method) Validate() error {

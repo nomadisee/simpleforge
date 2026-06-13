@@ -106,3 +106,62 @@ func TestJSONHandlerGet(t *testing.T) {
 		}
 	})
 }
+
+func TestJSONHandlerDeleteDoesNotDecodeBodyAndKeepsQueryParams(t *testing.T) {
+	type response struct {
+		Name string `json:"name"`
+	}
+
+	handler := JSONHandler(
+		HandlerConfig[any, response]{
+			Handler: func(_ context.Context, r Request[any]) (response, error) {
+				return response{
+					Name: MustQueryParam[string](r.Params(), AttributeName),
+				}, nil
+			},
+		}.WithQueryParams(AttributeName),
+	)
+
+	req := httptest.NewRequest(http.MethodDelete, "/attribute?attribute_name=region", nil)
+	rec := httptest.NewRecorder()
+
+	handler.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusOK, rec.Body.String())
+	}
+
+	var got response
+	if err := json.NewDecoder(rec.Body).Decode(&got); err != nil {
+		t.Fatalf("decode response: %v", err)
+	}
+
+	if got.Name != "region" {
+		t.Fatalf("response.Name = %q, want region", got.Name)
+	}
+}
+
+func TestJSONHandlerDeleteIgnoresInvalidBody(t *testing.T) {
+	type response struct {
+		Name string `json:"name"`
+	}
+
+	handler := JSONHandler(
+		HandlerConfig[any, response]{
+			Handler: func(_ context.Context, r Request[any]) (response, error) {
+				return response{
+					Name: MustQueryParam[string](r.Params(), AttributeName),
+				}, nil
+			},
+		}.WithQueryParams(AttributeName),
+	)
+
+	req := httptest.NewRequest(http.MethodDelete, "/attribute?attribute_name=region", strings.NewReader(`{`))
+	rec := httptest.NewRecorder()
+
+	handler.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusOK, rec.Body.String())
+	}
+}
