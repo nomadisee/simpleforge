@@ -4,9 +4,18 @@ import (
 	"context"
 	"simpleforge/domain/event"
 	"simpleforge/locallib/localdb"
+	"time"
 
 	"github.com/google/uuid"
 )
+
+type StatEventSearchModel struct {
+	Id        uuid.UUID `db:"id"`
+	PlayerId  uuid.UUID `db:"player_id"`
+	StatName  string    `db:"stat_name"`
+	Value     float64   `db:"value"`
+	CreatedAt time.Time `db:"created_at"`
+}
 
 type StatEventModel struct {
 	Id       uuid.UUID `db:"id"`
@@ -21,6 +30,44 @@ type StatEventDb struct {
 
 func NewStatEventDb(db *localdb.DB) StatEventDb {
 	return StatEventDb{Db: db}
+}
+
+func (d StatEventDb) GetStatEventsByPlayer(
+	ctx context.Context,
+	playerId uuid.UUID,
+	statName *string,
+	limit int,
+	offset int,
+) ([]StatEventSearchModel, error) {
+	query := `
+	SELECT
+		pse.id,
+		pse.player_id,
+		s.name AS stat_name,
+		pse.value,
+		pse.created_at
+	FROM {{player_stat_event}} pse
+	JOIN {{stat}} s
+		ON s.id = pse.stat_id
+		AND s.deleted = false
+	WHERE pse.player_id = $1
+	AND pse.deleted = false
+	AND ($2::TEXT IS NULL OR s.name = $2)
+	ORDER BY pse.created_at DESC, pse.id DESC
+	LIMIT $3
+	OFFSET $4
+	`
+
+	return localdb.Query(
+		ctx,
+		d.Db,
+		query,
+		localdb.StructScanner[StatEventSearchModel],
+		playerId,
+		statName,
+		limit,
+		offset,
+	)
 }
 
 func (d StatEventDb) InsertStatEvent(
