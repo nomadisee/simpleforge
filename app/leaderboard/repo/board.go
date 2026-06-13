@@ -11,6 +11,7 @@ import (
 type BoardDb interface {
 	UpsertBoard(ctx context.Context, dto leaderboard.BoardDto) (uuid.UUID, error)
 	GetBoard(ctx context.Context, name string) (leaderboard.BoardDto, error)
+	DeleteBoard(ctx context.Context, name string) (uuid.UUID, error)
 }
 
 type BoardRepo struct {
@@ -41,4 +42,13 @@ func (c BoardRepo) GetBoard(ctx context.Context, name generic.Name) (leaderboard
 	}
 
 	return leaderboard.ReconstituteBoard(boardDto), nil
+}
+
+func (r BoardRepo) DeleteBoard(ctx context.Context, name generic.Name) (leaderboard.BoardID, error) {
+	id, err := r.boardDb.DeleteBoard(ctx, name.String())
+	if err != nil {
+		return leaderboard.BoardID{}, err
+	}
+
+	return leaderboard.BoardID(id), nil
 }

@@ -192,25 +192,25 @@ func (d StatDb) RetireInvalidStatEvents(
 
 func (d StatDb) DeleteStat(ctx context.Context, name string) (uuid.UUID, error) {
 	query := `
-		WITH deleted_stat AS (
-			UPDATE {{stat}} s
-			SET deleted = true,
-				deleted_at = NOW()
-			WHERE s.name = $1
-			AND s.deleted = false
-			RETURNING id
-		),
-		deleted_player_stat_events AS (
-			UPDATE {{player_stat_event}} pse
-			SET deleted = true,
-				deleted_at = NOW()
-			FROM deleted_stat ds
-			WHERE pse.stat_id = ds.id
-			AND pse.deleted = false
-			RETURNING 1
-		)
-		SELECT id
-		FROM deleted_stat
+WITH deleted_stat AS (
+	UPDATE {{stat}} s
+	SET deleted = true,
+		deleted_at = NOW()
+	WHERE s.name = $1
+	AND s.deleted = false
+	RETURNING s.id
+),
+deleted_player_stat_events AS (
+	UPDATE {{player_stat_event}} pse
+	SET deleted = true,
+		deleted_at = NOW()
+	FROM deleted_stat ds
+	WHERE pse.stat_id = ds.id
+	AND pse.deleted = false
+	RETURNING 0
+)
+SELECT ds.id
+FROM deleted_stat ds
 	`
 
 	return localdb.QueryOne(

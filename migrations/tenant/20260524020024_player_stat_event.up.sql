@@ -39,7 +39,7 @@ DROP TRIGGER IF EXISTS trg_validate_player_stat_event
 
 DROP FUNCTION IF EXISTS validate_player_stat_event();
 
-CREATE FUNCTION validate_player_stat_event()
+CREATE OR REPLACE FUNCTION validate_player_stat_event()
     RETURNS TRIGGER
     SET search_path FROM CURRENT
 AS
@@ -48,6 +48,10 @@ DECLARE
     stat_min_value NUMERIC;
     stat_max_value NUMERIC;
 BEGIN
+    IF NEW.deleted = TRUE THEN
+        RETURN NEW;
+    END IF;
+
     SELECT s.min_value, s.max_value
     INTO stat_min_value, stat_max_value
     FROM stat s
@@ -67,18 +71,12 @@ BEGIN
     IF NEW.value > stat_max_value THEN
         RAISE EXCEPTION 'player_stat_event value % is above stat max_value %',
             NEW.value,
-            stat_max_value;
+            stat_min_value;
     END IF;
 
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_validate_player_stat_event
-    BEFORE INSERT OR UPDATE
-    ON player_stat_event
-    FOR EACH ROW
-EXECUTE FUNCTION validate_player_stat_event();
 
 CREATE TRIGGER trg_player_stat_event_last_edited
     BEFORE UPDATE

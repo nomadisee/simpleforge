@@ -12,6 +12,7 @@ type playerDb interface {
 	GetPlayerById(ctx context.Context, playerId uuid.UUID) (player.PlayerDto, error)
 	InsertPlayer(ctx context.Context, dto player.PlayerDto) error
 	UpdatePlayer(ctx context.Context, dto player.PlayerDto) error
+	DeletePlayer(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
 }
 
 type PlayerRepo struct {
@@ -52,4 +53,13 @@ func (r PlayerRepo) UpdatePlayer(ctx context.Context, p player.Player) (player.P
 	}
 
 	return p, nil
+}
+
+func (r PlayerRepo) DeletePlayer(ctx context.Context, id player.PlayerId) (player.PlayerId, error) {
+	deletedId, err := r.playerDb.DeletePlayer(ctx, id.UUID())
+	if err != nil {
+		return player.PlayerId{}, err
+	}
+
+	return player.PlayerId(deletedId), nil
 }

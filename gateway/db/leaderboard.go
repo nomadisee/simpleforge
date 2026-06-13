@@ -105,7 +105,7 @@ func (db LeaderboardDb) GetBoard(ctx context.Context, name string) (leaderboard.
 	return db.boardModelToDto(model)
 }
 
-func (db LeaderboardDb) DeleteLeaderboard(ctx context.Context, name string) (uuid.UUID, error) {
+func (db LeaderboardDb) DeleteBoard(ctx context.Context, name string) (uuid.UUID, error) {
 	query := `
 		UPDATE {{leaderboard}} lb
 		SET deleted = true,

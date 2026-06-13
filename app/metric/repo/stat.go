@@ -21,6 +21,7 @@ type statDb interface {
 	UpdateStatRange(ctx context.Context, id uuid.UUID, min float64, max float64) (metric.StatDto, error)
 	ClampInvalidStatEvents(ctx context.Context, statId uuid.UUID, min float64, max float64) error
 	RetireInvalidStatEvents(ctx context.Context, statId uuid.UUID, min float64, max float64) error
+	DeleteStat(ctx context.Context, name string) (uuid.UUID, error)
 }
 type StatRepo struct {
 	statDb statDb
@@ -133,4 +134,13 @@ func (r StatRepo) UpsertStat(
 	}
 
 	return metric.ReconstituteStat(statDto), nil
+}
+
+func (r StatRepo) DeleteStat(ctx context.Context, name generic.Name) (metric.StatId, error) {
+	id, err := r.statDb.DeleteStat(ctx, name.String())
+	if err != nil {
+		return metric.StatId{}, err
+	}
+
+	return metric.StatId(id), nil
 }

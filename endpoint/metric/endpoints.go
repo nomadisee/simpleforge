@@ -12,6 +12,7 @@ func Endpoints(
 	getStatByNameQuery GetStatByNameQuery,
 	getStatsQuery GetStatsQuery,
 	deleteAttributeCommand DeleteAttributeCommand,
+	deleteStatCommand DeleteStatCommand,
 ) []localendpoint.Config {
 	return localendpoint.Endpoints(
 		NewPostAttribute(createAttributeCommand),
@@ -21,5 +22,6 @@ func Endpoints(
 		NewGetStatByName(getStatByNameQuery),
 		NewGetStats(getStatsQuery),
 		NewDeleteAttribute(deleteAttributeCommand),
+		NewDeleteStat(deleteStatCommand),
 	)
 }

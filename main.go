@@ -20,6 +20,7 @@ import (
 	ranking_query "simpleforge/app/ranking/query"
 	ranking_repo "simpleforge/app/ranking/repo"
 	"simpleforge/config"
+	"simpleforge/endpoint/event"
 	"simpleforge/endpoint/health"
 	"simpleforge/endpoint/leaderboard"
 	"simpleforge/endpoint/metric"
@@ -88,6 +89,10 @@ func main() {
 	createBoardCommand := leaderboard_cmd.NewUpsertBoardCmd(statQueryRepo, attributeQueryRepo, boardCommandRepo)
 	updatePlayerCommand := player_cmd.NewUpdatePlayerCmd(playerRepo)
 	deleteAttributeCommand := metric_cmd.NewDeleteAttributeCmd(attributeCmdRepo)
+	deleteStatCommand := metric_cmd.NewDeleteStatCmd(statCmdRepo)
+	deletePlayerCommand := player_cmd.NewDeletePlayerCmd(playerRepo)
+	deleteBoardCommand := leaderboard_cmd.NewDeleteBoardCmd(boardCommandRepo)
+	deleteStatEventCommand := cmd.NewDeleteStatEventCommand(statEventRepo)
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
@@ -125,6 +130,7 @@ func main() {
 			getStatByNameQuery,
 			getStatsQuery,
 			deleteAttributeCommand,
+			deleteStatCommand,
 		)...,
 	)
 
@@ -140,6 +146,7 @@ func main() {
 			getAttributeValuesQuery,
 			getStatValuesQuery,
 			updatePlayerCommand,
+			deletePlayerCommand,
 		)...,
 	)
 
@@ -148,6 +155,14 @@ func main() {
 		leaderboard.Endpoints(
 			createBoardCommand,
 			getBoardByNameQuery,
+			deleteBoardCommand,
+		)...,
+	)
+
+	endpointsConfigs = append(
+		endpointsConfigs,
+		event.Endpoints(
+			deleteStatEventCommand,
 		)...,
 	)
 
