@@ -88,7 +88,7 @@ func (q GetBoardQuery) columnsToGetBoardColumnOutputs(columns []leaderboard.Colu
 
 func (q GetBoardQuery) columnToGetBoardColumnOutput(column leaderboard.Column) GetBoardColumnOutput {
 	return GetBoardColumnOutput{
-		ColumnType: column.ColumnType().String(),
+		ColumnType: column.MetricType().String(),
 		Name:       column.Name().String(),
 	}
 }

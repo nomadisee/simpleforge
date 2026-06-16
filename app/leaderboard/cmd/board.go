@@ -115,7 +115,7 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 				Name: input.Name,
 				Columns: localslice.Map(input.Columns, func(c CreateBoardColumnInput) leaderboard.ColumnDto {
 					return leaderboard.ColumnDto{
-						ColumnType: c.Type,
+						MetricType: c.Type,
 						Name:       c.Name,
 					}
 				}),
@@ -150,7 +150,7 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 		Columns: localslice.Map(
 			board.Columns(), func(column leaderboard.Column) CreateBoardColumnOutput {
 				return CreateBoardColumnOutput{
-					Type: column.ColumnType().String(),
+					Type: column.MetricType().String(),
 					Name: column.Name().String(),
 				}
 			},

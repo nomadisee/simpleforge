@@ -102,7 +102,7 @@ func validateColumnReferences(
 			continue
 		}
 
-		return localerr.Validationf("unknown column type for %q", column.ColumnType().String())
+		return localerr.Validationf("unknown column type for %q", column.MetricType().String())
 	}
 
 	return nil
