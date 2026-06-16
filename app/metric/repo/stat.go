@@ -23,6 +23,7 @@ type statDb interface {
 	RetireInvalidStatEvents(ctx context.Context, statId uuid.UUID, min float64, max float64) error
 	DeleteStat(ctx context.Context, name string) (uuid.UUID, error)
 }
+
 type StatRepo struct {
 	statDb statDb
 }

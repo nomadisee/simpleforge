@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"simpleforge/app/event/cmd"
+	event_query "simpleforge/app/event/query"
 	"simpleforge/app/event/repo"
 	health_query "simpleforge/app/health/query"
 	health_repo "simpleforge/app/health/repo"
@@ -69,7 +70,7 @@ func main() {
 	statCmdRepo := metric_repo.NewStatRepo(statDb)
 	statQueryRepo := metric_repo.NewStatRepo(statDb)
 
-	statEventRepo := repo.NewStatEventRepo(db.NewStatEventDb(database))
+	statEventRepo := repo.NewStatEventRepo(statDb, db.NewStatEventDb(database))
 	statValueRepo := player_repo.NewStatValueRepo(db.NewStatValueDb(database))
 	playerRepo := player_repo.NewPlayerRepo(db.NewPlayerDb(database))
 	attributeValueQueryRepo := player_repo.NewAttributeValueRepo(db.NewAttributeValueDb(database))
@@ -114,6 +115,8 @@ func main() {
 	getBoardByNameQuery := leaderboard_query.NewGetBoardQuery(boardQueryRepo)
 
 	getRankingsQuery := ranking_query.NewGetRankingsQuery(boardQueryRepo, rankingQueryRepo)
+
+	getStatEventsQuery := event_query.NewStatEventsQuery(statEventRepo)
 
 	// ENDPOINT
 	endpointsConfigs := health.Endpoints(
@@ -165,6 +168,7 @@ func main() {
 		endpointsConfigs,
 		event.Endpoints(
 			deleteStatEventCommand,
+			getStatEventsQuery,
 		)...,
 	)
 

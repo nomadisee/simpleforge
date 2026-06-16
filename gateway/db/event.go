@@ -3,9 +3,8 @@ package db
 import (
 	"context"
 	"simpleforge/domain/event"
-	"simpleforge/domain/metric"
 	"simpleforge/locallib/localdb"
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/localslice"
 	"time"
 
 	"github.com/google/uuid"
@@ -37,7 +36,6 @@ func NewStatEventDb(db *localdb.DB) StatEventDb {
 func (d StatEventDb) GetStatEventsByPlayer(
 	ctx context.Context,
 	playerId uuid.UUID,
-	stats map[string]metric.StatDto,
 	statName *string,
 	limit int,
 	offset int,
@@ -75,16 +73,7 @@ func (d StatEventDb) GetStatEventsByPlayer(
 		return nil, err
 	}
 
-	dtos := make([]event.StatEventSearchDto, 0, len(models))
-	for _, model := range models {
-		if dto, ok := stats[model.StatName]; ok {
-			dtos = append(dtos, d.statEventModelToDto(dto, model))
-		} else {
-			return nil, localerr.Validationf("stat %q does not exist", model.StatName)
-		}
-	}
-
-	return dtos, nil
+	return localslice.Map(models, d.statEventModelToDto), nil
 }
 
 func (d StatEventDb) InsertStatEvent(
@@ -130,7 +119,7 @@ func (db *StatEventDb) statEventDtoToModel(dto event.StatEventDto) StatEventMode
 	}
 }
 
-func (db *StatEventDb) statEventModelToDto(dto metric.StatDto, model StatEventSearchModel) event.StatEventSearchDto {
+func (db *StatEventDb) statEventModelToDto(model StatEventSearchModel) event.StatEventSearchDto {
 	return event.StatEventSearchDto{
 		Id:        model.Id,
 		PlayerId:  model.PlayerId,

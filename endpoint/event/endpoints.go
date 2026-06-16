@@ -4,8 +4,12 @@ import (
 	"simpleforge/locallib/localendpoint"
 )
 
-func Endpoints(deleteStatEventCommand DeleteStatEventCommand) []localendpoint.Config {
+func Endpoints(
+	deleteStatEventCommand DeleteStatEventCommand,
+	getStatEventsQuery GetStatEventsQuery,
+) []localendpoint.Config {
 	return localendpoint.Endpoints(
 		NewDeleteStatEvent(deleteStatEventCommand),
+		NewGetStatEvents(getStatEventsQuery),
 	)
 }

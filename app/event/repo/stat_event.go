@@ -9,18 +9,25 @@ import (
 	"github.com/google/uuid"
 )
 
+type statDb interface {
+	GetStats(ctx context.Context) ([]metric.StatDto, error)
+	GetStatByName(ctx context.Context, name string) (metric.StatDto, error)
+}
+
 type StatEventDb interface {
 	InsertStatEvent(ctx context.Context, statEvent event.StatEventDto) error
 	DeleteStatEvent(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
-	GetStatEventsByPlayer(ctx context.Context, playerId uuid.UUID, stats map[string]metric.StatDto, statName *string, limit int, offset int) ([]event.StatEventSearchDto, error)
+	GetStatEventsByPlayer(ctx context.Context, playerId uuid.UUID, statName *string, limit int, offset int) ([]event.StatEventSearchDto, error)
 }
 
 type StatEventRepo struct {
+	statDb      statDb
 	statEventDb StatEventDb
 }
 
-func NewStatEventRepo(statEventDb StatEventDb) StatEventRepo {
+func NewStatEventRepo(statDb statDb, statEventDb StatEventDb) StatEventRepo {
 	return StatEventRepo{
+		statDb:      statDb,
 		statEventDb: statEventDb,
 	}
 }
@@ -44,4 +51,13 @@ func (r StatEventRepo) DeleteStatEvent(ctx context.Context, id event.StatEventId
 	}
 
 	return event.StatEventId(deletedId), nil
+}
+
+func (r StatEventRepo) GetStatEventsByPlayer(ctx context.Context, playerId uuid.UUID, statName *string, limit int, offset int) ([]event.StatEventSearchDto, error) {
+	statEvents, err := r.statEventDb.GetStatEventsByPlayer(ctx, playerId, statName, limit, offset)
+	if err != nil {
+		return nil, err
+	}
+
+	return statEvents, nil
 }
