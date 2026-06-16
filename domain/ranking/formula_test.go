@@ -303,7 +303,7 @@ func TestFormulaStatsStatNamesAndDto(t *testing.T) {
 
 	wantStats := []string{"damage", "kills", "assists"}
 	if !reflect.DeepEqual(formula.StatNames(), wantStats) {
-		t.Fatalf("StatNames() = %+v, want %+v", formula.StatNames(), wantStats)
+		t.Fatalf("FormulaStatNames() = %+v, want %+v", formula.StatNames(), wantStats)
 	}
 
 	dto := formula.Dto()
@@ -317,7 +317,7 @@ func TestFormulaStatsStatNamesAndDto(t *testing.T) {
 	}
 
 	if !reflect.DeepEqual(reconstituted.StatNames(), wantStats) {
-		t.Fatalf("ReconstituteFormula().StatNames() = %+v, want %+v", reconstituted.StatNames(), wantStats)
+		t.Fatalf("ReconstituteFormula().FormulaStatNames() = %+v, want %+v", reconstituted.StatNames(), wantStats)
 	}
 }
 
@@ -326,13 +326,13 @@ func TestNewFormulaDtoStatNames(t *testing.T) {
 	want := []string{"damage", "kills"}
 
 	if !reflect.DeepEqual(dto.StatNames(), want) {
-		t.Fatalf("NewFormulaDto.StatNames() = %+v, want %+v", dto.StatNames(), want)
+		t.Fatalf("NewFormulaDto.FormulaStatNames() = %+v, want %+v", dto.StatNames(), want)
 	}
 }
 
 func TestNewFormulaDtoStatNamesReturnsNilForInvalidDto(t *testing.T) {
 	dto := NewFormulaDto{Root: NewExpressionDto{}}
 	if dto.StatNames() != nil {
-		t.Fatalf("NewFormulaDto.StatNames() = %+v, want nil", dto.StatNames())
+		t.Fatalf("NewFormulaDto.FormulaStatNames() = %+v, want nil", dto.StatNames())
 	}
 }

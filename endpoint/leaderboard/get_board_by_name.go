@@ -16,6 +16,7 @@ type GetBoardQuery interface {
 
 type GetBoardResponse struct {
 	Id         uuid.UUID                `json:"id"`
+	Disabled   bool                     `json:"disabled"`
 	Name       string                   `json:"name"`
 	Columns    []GetBoardColumnResponse `json:"columns"`
 	Formula    GetBoardFormulaResponse  `json:"formula"`

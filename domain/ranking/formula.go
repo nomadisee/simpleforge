@@ -1,6 +1,7 @@
 package ranking
 
 import (
+	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localerr"
 )
@@ -47,6 +48,10 @@ func NewFormula(dto NewFormulaDto, statsByName map[string]metric.Stat) (Formula,
 	}
 
 	return formula, nil
+}
+
+func (f Formula) RenameStat(oldName generic.Name, newName generic.Name) {
+	f.root.ReplaceStat(Stat(oldName), Stat(newName))
 }
 
 func (f Formula) Root() Expression {

@@ -29,6 +29,16 @@ type Expression struct {
 	constant *float64
 }
 
+func (e *Expression) ReplaceStat(oldName Stat, newName Stat) {
+	if e.stat != nil && *e.stat == oldName {
+		*e.stat = newName
+	}
+
+	for _, arg := range e.args {
+		arg.ReplaceStat(oldName, newName)
+	}
+}
+
 func NewStatExpression(name string) (Expression, error) {
 	trimmedName := strings.TrimSpace(name)
 	if trimmedName == "" {
@@ -105,28 +115,6 @@ func newExpression(dto NewExpressionDto) (Expression, error) {
 	return NewOperatorExpression(operator, args)
 }
 
-func ReconstituteExpression(dto ExpressionDto) Expression {
-	if dto.Stat != nil {
-		stat := Stat(*dto.Stat)
-		return Expression{stat: &stat}
-	}
-
-	if dto.Constant != nil {
-		constant := *dto.Constant
-		return Expression{constant: &constant}
-	}
-
-	operator := ReconstituteOperator(*dto.Operator)
-	args := localslice.Map(dto.Args, func(arg ExpressionDto) Expression {
-		return ReconstituteExpression(arg)
-	})
-
-	return Expression{
-		operator: &operator,
-		args:     args,
-	}
-}
-
 func (e Expression) IsStat() bool {
 	return e.stat != nil
 }
@@ -184,6 +172,15 @@ func (e Expression) StatNames() []string {
 	return localslice.Map(e.Stats(), func(stat Stat) string {
 		return stat.String()
 	})
+}
+
+func (e Expression) nodeCount() int {
+	count := 1
+	for _, arg := range e.args {
+		count += arg.nodeCount()
+	}
+
+	return count
 }
 
 func (e Expression) Dto() ExpressionDto {
@@ -302,15 +299,28 @@ func validatePowerExpression(e Expression, statsByName map[string]metric.Stat) e
 	return nil
 }
 
-func isFractional(value float64) bool {
-	return value != math.Trunc(value)
-}
-
-func (e Expression) nodeCount() int {
-	count := 1
-	for _, arg := range e.args {
-		count += arg.nodeCount()
+func ReconstituteExpression(dto ExpressionDto) Expression {
+	if dto.Stat != nil {
+		stat := Stat(*dto.Stat)
+		return Expression{stat: &stat}
 	}
 
-	return count
+	if dto.Constant != nil {
+		constant := *dto.Constant
+		return Expression{constant: &constant}
+	}
+
+	operator := ReconstituteOperator(*dto.Operator)
+	args := localslice.Map(dto.Args, func(arg ExpressionDto) Expression {
+		return ReconstituteExpression(arg)
+	})
+
+	return Expression{
+		operator: &operator,
+		args:     args,
+	}
+}
+
+func isFractional(value float64) bool {
+	return value != math.Trunc(value)
 }

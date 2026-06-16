@@ -87,7 +87,7 @@ func (l MetricChangedEventListener) Execute(ctx context.Context, event event.Met
 				validatedBoard.SetId(board.Id())
 
 				if err != nil {
-					// disable board
+					board.Disable()
 					validatedBoards = append(validatedBoards, board)
 				} else {
 					validatedBoards = append(validatedBoards, validatedBoard)
@@ -136,18 +136,22 @@ func (l MetricChangedEventListener) updateBoardAttribute(board leaderboard.Board
 		return board, false
 	}
 
-	if event.BreakingChange {
-		// disable
-		return board, true
-	}
-
 	if event.Attribute == nil {
-		// delete from columns
+		m, err := metric.NewMetric(metric.MetricDto{
+			MetricType: metric.AttributeMetric.String(),
+			Name:       event.OldMetric.Name().String(),
+		})
+		if err != nil {
+			board.Disable()
+			return board, true
+		}
+
+		board.RemoveColumn(m)
 		return board, true
 	}
 
 	if event.OldMetric.Name().String() != event.Attribute.Name().String() {
-		// rename in columns
+		board.RenameColumn(event.OldMetric.Name(), event.Attribute.Name())
 	}
 
 	return board, true
@@ -158,9 +162,18 @@ func (l MetricChangedEventListener) updateBoardStat(board leaderboard.Board, eve
 	found := false
 
 	for _, column := range columns {
-		if column.IsAttribute() && column.Name().String() == event.OldMetric.Name().String() {
+		if column.IsStat() && column.Name().String() == event.OldMetric.Name().String() {
 			found = true
 			break
+		}
+	}
+
+	if !found {
+		for _, statName := range board.FormulaStatNames() {
+			if statName == event.OldMetric.Name().String() {
+				found = true
+				break
+			}
 		}
 	}
 
@@ -168,13 +181,35 @@ func (l MetricChangedEventListener) updateBoardStat(board leaderboard.Board, eve
 		return board, false
 	}
 
-	if event.Stat == nil || event.BreakingChange {
-		// disable
+	if event.Stat == nil {
+		for _, statName := range board.FormulaStatNames() {
+			if statName == event.OldMetric.Name().String() {
+				board.Disable()
+				return board, true
+			}
+		}
+
+		for _, column := range columns {
+			if column.Name().String() == event.OldMetric.Name().String() {
+				m, err := metric.NewMetric(metric.MetricDto{
+					MetricType: metric.StatMetric.String(),
+					Name:       event.OldMetric.Name().String(),
+				})
+				if err != nil {
+					board.Disable()
+					return board, true
+				}
+
+				board.RemoveColumn(m)
+			}
+		}
+
 		return board, true
 	}
 
 	if event.OldMetric.Name().String() != event.Stat.Name().String() {
-		// rename in columns and formula
+		board.RenameColumn(event.OldMetric.Name(), event.Attribute.Name())
+		board.RenameFormulaStat(event.OldMetric.Name(), event.Attribute.Name())
 	}
 
 	return board, true

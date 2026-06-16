@@ -20,6 +20,7 @@ type GetBoardInput struct {
 
 type GetBoardOutput struct {
 	Id         uuid.UUID
+	Disabled   bool
 	Name       string
 	Columns    []GetBoardColumnOutput
 	Formula    GetBoardFormulaOutput
@@ -73,6 +74,7 @@ func (q GetBoardQuery) boardToGetBoardOutput(board leaderboard.Board) GetBoardOu
 
 	return GetBoardOutput{
 		Id:         board.Id().UUID(),
+		Disabled:   board.Disabled(),
 		Name:       board.Name().String(),
 		Columns:    q.columnsToGetBoardColumnOutputs(board.Columns()),
 		Formula:    q.formulaToGetBoardFormulaOutput(board.Formula()),

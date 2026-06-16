@@ -24,6 +24,10 @@ func NewMetric(dto MetricDto) (Metric, error) {
 	}, nil
 }
 
+func (c Metric) SetName(name generic.Name) {
+	c.name = name
+}
+
 func (c Metric) MetricType() MetricType {
 	return c.metricType
 }

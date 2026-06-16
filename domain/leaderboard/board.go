@@ -24,6 +24,7 @@ type NewBoardDto struct {
 
 type BoardDto struct {
 	Id         uuid.UUID
+	Disabled   bool
 	Name       string
 	Columns    []ColumnDto
 	Formula    ranking.FormulaDto
@@ -34,6 +35,7 @@ type BoardDto struct {
 
 type Board struct {
 	id             BoardID
+	disabled       bool
 	name           generic.Name
 	columns        []Column
 	rankingFormula ranking.Formula
@@ -72,6 +74,7 @@ func NewBoard(
 
 	return Board{
 		id:             BoardID(uuid.New()),
+		disabled:       false,
 		name:           generic.Name(trimmedBoardName),
 		columns:        columns,
 		rankingFormula: formula,
@@ -112,8 +115,29 @@ func (b *Board) SetId(id BoardID) {
 	b.id = id
 }
 
+func (b *Board) Disable() {
+	b.disabled = true
+}
+
+func (b *Board) RenameColumn(oldName generic.Name, newName generic.Name) {
+	for _, column := range b.columns {
+		if column.Name().String() == oldName.String() {
+			column.SetName(newName)
+			break
+		}
+	}
+}
+
+func (b *Board) RenameFormulaStat(oldName generic.Name, newName generic.Name) {
+	b.rankingFormula.RenameStat(oldName, newName)
+}
+
 func (b *Board) Id() BoardID {
 	return b.id
+}
+
+func (b *Board) Disabled() bool {
+	return b.disabled
 }
 
 func (b *Board) Name() generic.Name {
@@ -124,11 +148,20 @@ func (b *Board) Columns() []Column {
 	return b.columns
 }
 
+func (b *Board) RemoveColumn(column Column) {
+	for i, c := range b.columns {
+		if c == column {
+			b.columns = append(b.columns[:i], b.columns[i+1:]...)
+			return
+		}
+	}
+}
+
 func (b *Board) Formula() ranking.Formula {
 	return b.rankingFormula
 }
 
-func (b *Board) StatNames() []string {
+func (b *Board) FormulaStatNames() []string {
 	return b.rankingFormula.StatNames()
 }
 
@@ -155,6 +188,7 @@ func (b *Board) Dto() BoardDto {
 func ReconstituteBoard(dto BoardDto) Board {
 	return Board{
 		id:             BoardID(dto.Id),
+		disabled:       dto.Disabled,
 		name:           generic.Name(dto.Name),
 		columns:        localslice.Map(dto.Columns, func(column ColumnDto) Column { return ReconstituteColumn(column) }),
 		rankingFormula: ranking.ReconstituteFormula(dto.Formula),

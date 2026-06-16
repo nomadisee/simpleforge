@@ -1,16 +1,17 @@
 CREATE TABLE IF NOT EXISTS leaderboard
 (
-    id                UUID PRIMARY KEY     DEFAULT gen_random_uuid(),
-    name              TEXT        NOT NULL,
-    columns           JSONB       NOT NULL,
-    formula           JSONB       NOT NULL,
-    start_date        TIMESTAMPTZ NOT NULL,
-    end_date          TIMESTAMPTZ,
-    lowest_wins       BOOL        NOT NULL DEFAULT FALSE,
-    deleted           BOOLEAN     NOT NULL DEFAULT FALSE,
-    deleted_at        TIMESTAMPTZ NULL,
-    created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    last_edited       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    id          UUID PRIMARY KEY     DEFAULT gen_random_uuid(),
+    disabled    BOOL        NOT NULL DEFAULT FALSE,
+    name        TEXT        NOT NULL,
+    columns     JSONB       NOT NULL,
+    formula     JSONB       NOT NULL,
+    start_date  TIMESTAMPTZ NOT NULL,
+    end_date    TIMESTAMPTZ,
+    lowest_wins BOOL        NOT NULL DEFAULT FALSE,
+    deleted     BOOLEAN     NOT NULL DEFAULT FALSE,
+    deleted_at  TIMESTAMPTZ NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    last_edited TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT chk_leaderboard_date_range
         CHECK (end_date IS NULL OR start_date <= end_date),
