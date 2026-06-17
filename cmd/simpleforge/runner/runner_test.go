@@ -266,7 +266,7 @@ func TestEachSchemaUnknownScope(t *testing.T) {
 	r, _, cleanup := newTestRunnerRollback(t)
 	defer cleanup()
 
-	err := r.EachSchema(context.Background(), Scope("bad"), "", "", func(ctx context.Context, tx *sql.Tx, schema string, migrations []loader.Migration) error {
+	err := r.EachSchema(context.Background(), Scope("bad"), "", func(ctx context.Context, tx *sql.Tx, schema string, migrations []loader.Migration) error {
 		return nil
 	})
 	if err == nil || !strings.Contains(err.Error(), "unknown scope") {

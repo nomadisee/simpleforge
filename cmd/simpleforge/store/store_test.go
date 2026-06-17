@@ -37,7 +37,7 @@ func TestTenants(t *testing.T) {
 		ORDER BY t.schema_name
 	`)).
 		WithArgs("simpleforge").
-		WillReturnRows(sqlmock.NewRows([]string{"schema_name", "name"}).
+		WillReturnRows(sqlmock.NewRows([]string{"schema_name"}).
 			AddRow("simpleforge"))
 
 	tenants, err := s.Tenants(context.Background(), tx, "simpleforge")
