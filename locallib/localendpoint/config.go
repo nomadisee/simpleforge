@@ -2,12 +2,12 @@ package localendpoint
 
 import (
 	"context"
-	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localdata"
+	"simpleforge/locallib/localdb"
 )
 
 type Config interface {
-	Build(runner localctx.TxRunner) Endpoint
+	Build(db *localdb.DB) Endpoint
 }
 
 type HandlerConfig[TRequest, TResponse any] struct {
@@ -17,7 +17,7 @@ type HandlerConfig[TRequest, TResponse any] struct {
 
 	queryParams map[string]struct{}
 
-	txRunner localctx.TxRunner
+	db *localdb.DB
 
 	Handler func(ctx context.Context, request Request[TRequest]) (response TResponse, err error)
 }
@@ -31,8 +31,8 @@ func (c HandlerConfig[TRequest, TResponse]) WithQueryParams(params ...string) Ha
 	return c
 }
 
-func (c HandlerConfig[TRequest, TResponse]) Build(runner localctx.TxRunner) Endpoint {
-	c.txRunner = runner
+func (c HandlerConfig[TRequest, TResponse]) Build(db *localdb.DB) Endpoint {
+	c.db = db
 	return NewEndpoint(c)
 }
 

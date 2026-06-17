@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localerr"
+	"strings"
 
 	kithttp "github.com/go-kit/kit/transport/http"
 )
@@ -24,7 +25,24 @@ func JSONHandler[TRequest any, TResponse any](
 
 			return config.Handler(ctx, req)
 		},
-		func(_ context.Context, r *http.Request) (any, error) {
+		func(ctx context.Context, r *http.Request) (any, error) {
+			if tenant := r.PathValue(Tenant); tenant != "" {
+				ctx = context.WithValue(ctx, localctx.TenantCtxKey{}, tenant)
+				apiKey := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+				if apiKey == "" {
+					return nil, localerr.Unauthorized("unauthorized")
+				}
+
+				matched, err := CheckApiKey(ctx, config.db, tenant, apiKey)
+				if err != nil {
+					return nil, err
+				}
+
+				if !matched {
+					return nil, localerr.Unauthorized("unauthorized")
+				}
+			}
+
 			body, err := decodeJSONBody[TRequest](r)
 			if err != nil {
 				return nil, err

@@ -36,7 +36,7 @@ func NewEndpoint[TRequest, TResponse any](config HandlerConfig[TRequest, TRespon
 	// middleware
 
 	handler = requestErrorMiddleware(handler)
-	handler = txRunnerMiddleware(config.txRunner, handler)
+	handler = txRunnerMiddleware(config.db.RunTx, handler)
 
 	return Endpoint{
 		Path:    config.Path,

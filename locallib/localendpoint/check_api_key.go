@@ -1,23 +1,11 @@
-package db
+package localendpoint
 
 import (
 	"context"
 	"simpleforge/locallib/localdb"
 )
 
-type ApiKeyRetrievalModel struct {
-	Matched bool `db:"matched"`
-}
-
-type ApiKeyDb struct {
-	Db *localdb.DB
-}
-
-func NewApiKeyDb(db *localdb.DB) ApiKeyDb {
-	return ApiKeyDb{Db: db}
-}
-
-func (d ApiKeyDb) CheckApiKey(ctx context.Context, tenantSchema string) (bool, error) {
+func CheckApiKey(ctx context.Context, db *localdb.DB, tenantSchema string, bearerApiKey string) (bool, error) {
 	query := `
 	WITH matched_key AS (
     		SELECT ak.id
@@ -26,7 +14,7 @@ func (d ApiKeyDb) CheckApiKey(ctx context.Context, tenantSchema string) (bool, e
         		ON t.id = ak.tenant_id
     		WHERE t.schema_name = $1
       		AND ak.disabled = FALSE
-      		AND ak.key_hash = encode(digest($2, 'sha256'), 'hex')
+      		AND ak.key_hash = encode(public.digest($2::text, 'sha256'::text), 'hex')
     		LIMIT 1
 		),
 		updated_key AS (
@@ -42,10 +30,10 @@ func (d ApiKeyDb) CheckApiKey(ctx context.Context, tenantSchema string) (bool, e
 		) AS matched;
 	`
 
-	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[ApiKeyRetrievalModel], tenantSchema)
+	matched, err := localdb.QueryOne(ctx, db, query, localdb.OneScanner[bool], tenantSchema, bearerApiKey)
 	if err != nil {
 		return false, err
 	}
 
-	return model.Matched, nil
+	return matched, nil
 }

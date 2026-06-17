@@ -25,6 +25,8 @@ const (
 	KindInternal   Kind = "internal"
 
 	KindValidation Kind = "validation"
+
+	KindUnauthorized Kind = "unauthorized"
 )
 
 var definitions = map[Kind]Definition{
@@ -49,6 +51,11 @@ var definitions = map[Kind]Definition{
 	KindValidation: {
 		Status:         http.StatusBadRequest,
 		DefaultMessage: "invalid request",
+	},
+
+	KindUnauthorized: {
+		Status:         http.StatusUnauthorized,
+		DefaultMessage: "unauthorized",
 	},
 }
 
@@ -88,6 +95,9 @@ func Normalize(err error) Error {
 	}
 
 	switch {
+
+	// POSTGRES
+
 	case IsNoRows(err):
 		return Wrap(KindNotFound, "resource not found", err)
 
@@ -99,6 +109,8 @@ func Normalize(err error) Error {
 
 	case IsCheckViolation(err):
 		return Wrap(KindBadRequest, "invalid request", err)
+
+	// DEFAULT
 
 	default:
 		return Internal(err)

@@ -37,3 +37,7 @@ func Validationf(message string, args ...any) Error {
 func Validation(message string) Error {
 	return New(KindValidation, KindValidation.Message(message))
 }
+
+func Unauthorized(message string) Error {
+	return New(KindUnauthorized, KindUnauthorized.Message(message))
+}

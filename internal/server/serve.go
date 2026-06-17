@@ -8,7 +8,7 @@ import (
 func Serve(server App) error {
 	if len(server.EndpointConfigs) > 0 {
 		for _, cfg := range server.EndpointConfigs {
-			endpoint := cfg.Build(server.Db.RunTx)
+			endpoint := cfg.Build(server.Db)
 			http.Handle(fmt.Sprintf("%s %s", endpoint.Method.String(), endpoint.Path.String()), endpoint.Handler)
 		}
 	}
