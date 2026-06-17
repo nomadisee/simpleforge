@@ -12,7 +12,7 @@ import (
 
 const advisoryLockID = 847231
 
-var validSchema = regexp.MustCompile(`^[a-zA-Z0-9_]+$`)
+var validSchema = regexp.MustCompile(`^[a-z][a-z0-9_]{0,62}$`)
 
 type Store struct {
 	db *sql.DB
@@ -93,6 +93,131 @@ func (s *Store) Tenants(
 	}
 
 	return tenants, rows.Err()
+}
+
+func (s *Store) TenantExists(
+	ctx context.Context,
+	tx *sql.Tx,
+	tenant string,
+) (bool, error) {
+	query := `
+		SELECT EXISTS (
+			SELECT 1
+			FROM public.tenant
+			WHERE schema_name = $1
+		)
+	`
+
+	var exists bool
+	err := tx.QueryRowContext(ctx, query, tenant).Scan(&exists)
+	return exists, err
+}
+
+func (s *Store) InsertTenant(
+	ctx context.Context,
+	tx *sql.Tx,
+	tenant string,
+) error {
+	_, err := tx.ExecContext(ctx, `
+		INSERT INTO public.tenant (
+			schema_name
+		)
+		VALUES ($1)
+	`, tenant)
+
+	return err
+}
+
+func (s *Store) CreateTenantSchema(
+	ctx context.Context,
+	tx *sql.Tx,
+	tenant string,
+) error {
+	if !validSchema.MatchString(tenant) {
+		return fmt.Errorf("invalid schema name: %s", tenant)
+	}
+
+	_, err := tx.ExecContext(
+		ctx,
+		fmt.Sprintf(`CREATE SCHEMA "%s"`, tenant),
+	)
+
+	return err
+}
+
+func (s *Store) DisableTenantApiKeys(
+	ctx context.Context,
+	tx *sql.Tx,
+	tenant string,
+) error {
+	_, err := tx.ExecContext(ctx, `
+		UPDATE public.api_key ak
+		SET
+			disabled = TRUE,
+			disabled_at = NOW()
+		FROM public.tenant t
+		WHERE ak.tenant_id = t.id
+		AND t.schema_name = $1
+		AND ak.disabled = FALSE
+	`, tenant)
+
+	return err
+}
+
+func (s *Store) DeleteTenantApiKeys(
+	ctx context.Context,
+	tx *sql.Tx,
+	tenant string,
+) error {
+	_, err := tx.ExecContext(ctx, `
+		DELETE FROM public.api_key ak
+		USING public.tenant t
+		WHERE ak.tenant_id = t.id
+		AND t.schema_name = $1
+	`, tenant)
+
+	return err
+}
+
+func (s *Store) DropTenantSchema(
+	ctx context.Context,
+	tx *sql.Tx,
+	tenant string,
+) error {
+	if !validSchema.MatchString(tenant) {
+		return fmt.Errorf("invalid schema name: %s", tenant)
+	}
+
+	_, err := tx.ExecContext(
+		ctx,
+		fmt.Sprintf(`DROP SCHEMA "%s" CASCADE`, tenant),
+	)
+
+	return err
+}
+
+func (s *Store) DeleteTenant(
+	ctx context.Context,
+	tx *sql.Tx,
+	tenant string,
+) error {
+	result, err := tx.ExecContext(ctx, `
+		DELETE FROM public.tenant
+		WHERE schema_name = $1
+	`, tenant)
+	if err != nil {
+		return err
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if rowsAffected == 0 {
+		return fmt.Errorf("tenant not found: %s", tenant)
+	}
+
+	return nil
 }
 
 func (s *Store) EnsureMigrationTable(

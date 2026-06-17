@@ -3,6 +3,7 @@ package command
 import (
 	"context"
 	"errors"
+	"fmt"
 	"simpleforge/cmd/simpleforge/runner"
 	"simpleforge/cmd/simpleforge/store"
 	"simpleforge/config"
@@ -20,6 +21,8 @@ func tenantCommand() *cobra.Command {
 	cmd.AddCommand(tenantStatusCommand())
 	cmd.AddCommand(tenantUpCommand())
 	cmd.AddCommand(tenantDownCommand())
+	cmd.AddCommand(tenantCreateCommand())
+	cmd.AddCommand(tenantDeleteCommand())
 
 	return cmd
 }
@@ -145,6 +148,66 @@ func tenantDownCommand() *cobra.Command {
 	cmd.Flags().BoolVar(&allTenants, "all-tenants", false, "not supported")
 	cmd.Flags().StringVar(&version, "version", "", "rollback through version")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "print plan without executing")
+
+	return cmd
+}
+
+func tenantCreateCommand() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "create TENANT",
+		Short: "Create a tenant schema",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			tenant := args[0]
+
+			runr, cleanup, err := newRunner()
+			if err != nil {
+				return err
+			}
+			defer cleanup()
+
+			if err := runr.CreateTenant(context.Background(), tenant); err != nil {
+				return err
+			}
+
+			fmt.Fprintf(cmd.OutOrStdout(), "Created tenant: %s\n", tenant)
+			return nil
+		},
+	}
+
+	return cmd
+}
+
+func tenantDeleteCommand() *cobra.Command {
+	var confirm bool
+
+	cmd := &cobra.Command{
+		Use:   "delete TENANT",
+		Short: "Delete a tenant schema",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if !confirm {
+				return errors.New("--confirm is required to delete a tenant")
+			}
+
+			tenant := args[0]
+
+			runr, cleanup, err := newRunner()
+			if err != nil {
+				return err
+			}
+			defer cleanup()
+
+			if err := runr.DeleteTenant(context.Background(), tenant); err != nil {
+				return err
+			}
+
+			fmt.Fprintf(cmd.OutOrStdout(), "Deleted tenant: %s\n", tenant)
+			return nil
+		},
+	}
+
+	cmd.Flags().BoolVar(&confirm, "confirm", false, "confirm deleting the tenant schema and tenant record")
 
 	return cmd
 }

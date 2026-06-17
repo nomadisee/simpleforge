@@ -50,6 +50,169 @@ func TestTenants(t *testing.T) {
 	rollback(t, mock, tx)
 }
 
+func TestTenantExists(t *testing.T) {
+	s, mock, cleanup := newMockStore(t)
+	defer cleanup()
+
+	tx := begin(t, mock, s)
+	mock.ExpectQuery(regexp.QuoteMeta(`
+		SELECT EXISTS (
+			SELECT 1
+			FROM public.tenant
+			WHERE schema_name = $1
+		)
+	`)).
+		WithArgs("whip").
+		WillReturnRows(sqlmock.NewRows([]string{"exists"}).AddRow(true))
+
+	exists, err := s.TenantExists(context.Background(), tx, "whip")
+	if err != nil {
+		t.Fatalf("TenantExists returned error: %v", err)
+	}
+	if !exists {
+		t.Fatal("expected tenant to exist")
+	}
+	rollback(t, mock, tx)
+}
+
+func TestInsertTenant(t *testing.T) {
+	s, mock, cleanup := newMockStore(t)
+	defer cleanup()
+
+	tx := begin(t, mock, s)
+	mock.ExpectExec(regexp.QuoteMeta(`
+		INSERT INTO public.tenant (
+			schema_name
+		)
+		VALUES ($1)
+	`)).WithArgs("whip").WillReturnResult(sqlmock.NewResult(0, 1))
+
+	if err := s.InsertTenant(context.Background(), tx, "whip"); err != nil {
+		t.Fatalf("InsertTenant returned error: %v", err)
+	}
+	rollback(t, mock, tx)
+}
+
+func TestCreateTenantSchema(t *testing.T) {
+	s, mock, cleanup := newMockStore(t)
+	defer cleanup()
+
+	tx := begin(t, mock, s)
+	mock.ExpectExec(regexp.QuoteMeta(`CREATE SCHEMA "whip"`)).WillReturnResult(sqlmock.NewResult(0, 0))
+
+	if err := s.CreateTenantSchema(context.Background(), tx, "whip"); err != nil {
+		t.Fatalf("CreateTenantSchema returned error: %v", err)
+	}
+	rollback(t, mock, tx)
+}
+
+func TestCreateTenantSchemaRejectsInvalidTenant(t *testing.T) {
+	s, mock, cleanup := newMockStore(t)
+	defer cleanup()
+
+	tx := begin(t, mock, s)
+	if err := s.CreateTenantSchema(context.Background(), tx, `bad"schema`); err == nil {
+		t.Fatal("expected error")
+	}
+	rollback(t, mock, tx)
+}
+
+func TestDisableTenantApiKeys(t *testing.T) {
+	s, mock, cleanup := newMockStore(t)
+	defer cleanup()
+
+	tx := begin(t, mock, s)
+	mock.ExpectExec(regexp.QuoteMeta(`
+		UPDATE public.api_key ak
+		SET
+			disabled = TRUE,
+			disabled_at = NOW()
+		FROM public.tenant t
+		WHERE ak.tenant_id = t.id
+		AND t.schema_name = $1
+		AND ak.disabled = FALSE
+	`)).WithArgs("whip").WillReturnResult(sqlmock.NewResult(0, 1))
+
+	if err := s.DisableTenantApiKeys(context.Background(), tx, "whip"); err != nil {
+		t.Fatalf("DisableTenantApiKeys returned error: %v", err)
+	}
+	rollback(t, mock, tx)
+}
+
+func TestDeleteTenantApiKeys(t *testing.T) {
+	s, mock, cleanup := newMockStore(t)
+	defer cleanup()
+
+	tx := begin(t, mock, s)
+	mock.ExpectExec(regexp.QuoteMeta(`
+		DELETE FROM public.api_key ak
+		USING public.tenant t
+		WHERE ak.tenant_id = t.id
+		AND t.schema_name = $1
+	`)).WithArgs("whip").WillReturnResult(sqlmock.NewResult(0, 1))
+
+	if err := s.DeleteTenantApiKeys(context.Background(), tx, "whip"); err != nil {
+		t.Fatalf("DeleteTenantApiKeys returned error: %v", err)
+	}
+	rollback(t, mock, tx)
+}
+
+func TestDropTenantSchema(t *testing.T) {
+	s, mock, cleanup := newMockStore(t)
+	defer cleanup()
+
+	tx := begin(t, mock, s)
+	mock.ExpectExec(regexp.QuoteMeta(`DROP SCHEMA "whip" CASCADE`)).WillReturnResult(sqlmock.NewResult(0, 0))
+
+	if err := s.DropTenantSchema(context.Background(), tx, "whip"); err != nil {
+		t.Fatalf("DropTenantSchema returned error: %v", err)
+	}
+	rollback(t, mock, tx)
+}
+
+func TestDropTenantSchemaRejectsInvalidTenant(t *testing.T) {
+	s, mock, cleanup := newMockStore(t)
+	defer cleanup()
+
+	tx := begin(t, mock, s)
+	if err := s.DropTenantSchema(context.Background(), tx, `bad"schema`); err == nil {
+		t.Fatal("expected error")
+	}
+	rollback(t, mock, tx)
+}
+
+func TestDeleteTenant(t *testing.T) {
+	s, mock, cleanup := newMockStore(t)
+	defer cleanup()
+
+	tx := begin(t, mock, s)
+	mock.ExpectExec(regexp.QuoteMeta(`
+		DELETE FROM public.tenant
+		WHERE schema_name = $1
+	`)).WithArgs("whip").WillReturnResult(sqlmock.NewResult(0, 1))
+
+	if err := s.DeleteTenant(context.Background(), tx, "whip"); err != nil {
+		t.Fatalf("DeleteTenant returned error: %v", err)
+	}
+	rollback(t, mock, tx)
+}
+
+func TestDeleteTenantReturnsNotFound(t *testing.T) {
+	s, mock, cleanup := newMockStore(t)
+	defer cleanup()
+
+	tx := begin(t, mock, s)
+	mock.ExpectExec(regexp.QuoteMeta(`
+		DELETE FROM public.tenant
+		WHERE schema_name = $1
+	`)).WithArgs("missing").WillReturnResult(sqlmock.NewResult(0, 0))
+
+	if err := s.DeleteTenant(context.Background(), tx, "missing"); err == nil {
+		t.Fatal("expected error")
+	}
+	rollback(t, mock, tx)
+}
+
 func TestEnsureMigrationTable(t *testing.T) {
 	s, mock, cleanup := newMockStore(t)
 	defer cleanup()

@@ -22,16 +22,31 @@ type fakeStore struct {
 	tenants []store.Tenant
 	applied map[string]map[string]bool
 
-	beginErr        error
-	advisoryLockErr error
-	tenantsErr      error
-	ensureErr       error
-	appliedErr      error
-	execErr         error
-	insertErr       error
-	deleteErr       error
+	beginErr          error
+	advisoryLockErr   error
+	tenantsErr        error
+	tenantExistsErr   error
+	insertTenantErr   error
+	createSchemaErr   error
+	disableApiKeysErr error
+	deleteApiKeysErr  error
+	dropSchemaErr     error
+	deleteTenantErr   error
+	ensureErr         error
+	appliedErr        error
+	execErr           error
+	insertErr         error
+	deleteErr         error
 
-	tenantArg string
+	tenantArg          string
+	tenantExistsArg    string
+	insertTenantArg    string
+	createSchemaArg    string
+	disableApiKeysArg  string
+	deleteApiKeysArg   string
+	dropSchemaArg      string
+	deleteTenantArg    string
+	tenantExistsResult bool
 
 	ensured []string
 	execs   []execCall
@@ -67,6 +82,41 @@ func (s *fakeStore) Tenants(ctx context.Context, tx *sql.Tx, tenant string) ([]s
 	return s.tenants, s.tenantsErr
 }
 
+func (s *fakeStore) TenantExists(ctx context.Context, tx *sql.Tx, tenant string) (bool, error) {
+	s.tenantExistsArg = tenant
+	return s.tenantExistsResult, s.tenantExistsErr
+}
+
+func (s *fakeStore) InsertTenant(ctx context.Context, tx *sql.Tx, tenant string) error {
+	s.insertTenantArg = tenant
+	return s.insertTenantErr
+}
+
+func (s *fakeStore) CreateTenantSchema(ctx context.Context, tx *sql.Tx, tenant string) error {
+	s.createSchemaArg = tenant
+	return s.createSchemaErr
+}
+
+func (s *fakeStore) DisableTenantApiKeys(ctx context.Context, tx *sql.Tx, tenant string) error {
+	s.disableApiKeysArg = tenant
+	return s.disableApiKeysErr
+}
+
+func (s *fakeStore) DeleteTenantApiKeys(ctx context.Context, tx *sql.Tx, tenant string) error {
+	s.deleteApiKeysArg = tenant
+	return s.deleteApiKeysErr
+}
+
+func (s *fakeStore) DropTenantSchema(ctx context.Context, tx *sql.Tx, tenant string) error {
+	s.dropSchemaArg = tenant
+	return s.dropSchemaErr
+}
+
+func (s *fakeStore) DeleteTenant(ctx context.Context, tx *sql.Tx, tenant string) error {
+	s.deleteTenantArg = tenant
+	return s.deleteTenantErr
+}
+
 func (s *fakeStore) EnsureMigrationTable(ctx context.Context, tx *sql.Tx, schema string) error {
 	s.ensured = append(s.ensured, schema)
 	return s.ensureErr
@@ -95,6 +145,113 @@ func (s *fakeStore) InsertVersion(ctx context.Context, tx *sql.Tx, schema string
 func (s *fakeStore) DeleteVersion(ctx context.Context, tx *sql.Tx, schema string, version string) error {
 	s.deletes = append(s.deletes, versionCall{schema: schema, version: version})
 	return s.deleteErr
+}
+
+func TestCreateTenantCreatesTenantAndSchema(t *testing.T) {
+	r, fs, cleanup := newTestRunnerCommit(t)
+	defer cleanup()
+
+	err := r.CreateTenant(context.Background(), "whip")
+	if err != nil {
+		t.Fatalf("CreateTenant returned error: %v", err)
+	}
+
+	if fs.locks != 1 {
+		t.Fatalf("expected advisory lock once, got %d", fs.locks)
+	}
+	if fs.tenantExistsArg != "whip" {
+		t.Fatalf("expected tenant exists check for whip, got %q", fs.tenantExistsArg)
+	}
+	if fs.insertTenantArg != "whip" {
+		t.Fatalf("expected insert tenant whip, got %q", fs.insertTenantArg)
+	}
+	if fs.createSchemaArg != "whip" {
+		t.Fatalf("expected create schema whip, got %q", fs.createSchemaArg)
+	}
+}
+
+func TestCreateTenantRejectsInvalidName(t *testing.T) {
+	r, _, cleanup := newTestRunnerNoTx(t)
+	defer cleanup()
+
+	err := r.CreateTenant(context.Background(), `bad"schema`)
+	if err == nil || !strings.Contains(err.Error(), "invalid tenant name") {
+		t.Fatalf("expected invalid tenant name error, got %v", err)
+	}
+}
+
+func TestCreateTenantReturnsConflictWhenTenantExists(t *testing.T) {
+	r, fs, cleanup := newTestRunnerRollback(t)
+	defer cleanup()
+	fs.tenantExistsResult = true
+
+	err := r.CreateTenant(context.Background(), "whip")
+	if err == nil || !strings.Contains(err.Error(), "tenant already exists") {
+		t.Fatalf("expected tenant already exists error, got %v", err)
+	}
+	if fs.insertTenantArg != "" {
+		t.Fatalf("should not insert tenant when it already exists, got %q", fs.insertTenantArg)
+	}
+	if fs.createSchemaArg != "" {
+		t.Fatalf("should not create schema when tenant already exists, got %q", fs.createSchemaArg)
+	}
+}
+
+func TestDeleteTenantDisablesKeysDropsSchemaAndDeletesTenant(t *testing.T) {
+	r, fs, cleanup := newTestRunnerCommit(t)
+	defer cleanup()
+	fs.tenantExistsResult = true
+
+	err := r.DeleteTenant(context.Background(), "whip")
+	if err != nil {
+		t.Fatalf("DeleteTenant returned error: %v", err)
+	}
+
+	if fs.locks != 1 {
+		t.Fatalf("expected advisory lock once, got %d", fs.locks)
+	}
+	if fs.tenantExistsArg != "whip" {
+		t.Fatalf("expected tenant exists check for whip, got %q", fs.tenantExistsArg)
+	}
+	if fs.disableApiKeysArg != "whip" {
+		t.Fatalf("expected disable api keys for whip, got %q", fs.disableApiKeysArg)
+	}
+	if fs.deleteApiKeysArg != "whip" {
+		t.Fatalf("expected delete api keys for whip, got %q", fs.deleteApiKeysArg)
+	}
+	if fs.dropSchemaArg != "whip" {
+		t.Fatalf("expected drop schema whip, got %q", fs.dropSchemaArg)
+	}
+	if fs.deleteTenantArg != "whip" {
+		t.Fatalf("expected delete tenant whip, got %q", fs.deleteTenantArg)
+	}
+}
+
+func TestDeleteTenantRequiresExistingTenant(t *testing.T) {
+	r, fs, cleanup := newTestRunnerRollback(t)
+	defer cleanup()
+	fs.tenantExistsResult = false
+
+	err := r.DeleteTenant(context.Background(), "whip")
+	if err == nil || !strings.Contains(err.Error(), "tenant not found") {
+		t.Fatalf("expected tenant not found error, got %v", err)
+	}
+	if fs.dropSchemaArg != "" {
+		t.Fatalf("should not drop schema when tenant is missing, got %q", fs.dropSchemaArg)
+	}
+	if fs.deleteTenantArg != "" {
+		t.Fatalf("should not delete tenant when tenant is missing, got %q", fs.deleteTenantArg)
+	}
+}
+
+func TestDeleteTenantRejectsInvalidName(t *testing.T) {
+	r, _, cleanup := newTestRunnerNoTx(t)
+	defer cleanup()
+
+	err := r.DeleteTenant(context.Background(), `bad"schema`)
+	if err == nil || !strings.Contains(err.Error(), "invalid tenant name") {
+		t.Fatalf("expected invalid tenant name error, got %v", err)
+	}
 }
 
 func TestRunStatusPublic(t *testing.T) {

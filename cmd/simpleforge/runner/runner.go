@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"io/fs"
+	"regexp"
 	"simpleforge/cmd/simpleforge/loader"
 	"simpleforge/cmd/simpleforge/planner"
 	"simpleforge/cmd/simpleforge/store"
@@ -14,6 +15,13 @@ type Store interface {
 	Begin(ctx context.Context) (*sql.Tx, error)
 	AdvisoryLock(ctx context.Context, tx *sql.Tx) error
 	Tenants(ctx context.Context, tx *sql.Tx, tenant string) ([]store.Tenant, error)
+	TenantExists(ctx context.Context, tx *sql.Tx, tenant string) (bool, error)
+	InsertTenant(ctx context.Context, tx *sql.Tx, tenant string) error
+	CreateTenantSchema(ctx context.Context, tx *sql.Tx, tenant string) error
+	DisableTenantApiKeys(ctx context.Context, tx *sql.Tx, tenant string) error
+	DeleteTenantApiKeys(ctx context.Context, tx *sql.Tx, tenant string) error
+	DropTenantSchema(ctx context.Context, tx *sql.Tx, tenant string) error
+	DeleteTenant(ctx context.Context, tx *sql.Tx, tenant string) error
 	EnsureMigrationTable(ctx context.Context, tx *sql.Tx, schema string) error
 	AppliedVersions(ctx context.Context, tx *sql.Tx, schema string) (map[string]bool, error)
 	Exec(ctx context.Context, tx *sql.Tx, schema string, sql string) error
@@ -38,6 +46,92 @@ func New(fsys fs.FS, store Store) Runner {
 		fsys:  fsys,
 		store: store,
 	}
+}
+
+var validTenantName = regexp.MustCompile(`^[a-z][a-z0-9_]{0,62}$`)
+
+func (r Runner) CreateTenant(ctx context.Context, tenant string) error {
+	if err := ValidateTenantName(tenant); err != nil {
+		return err
+	}
+
+	tx, err := r.store.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	if err := r.store.AdvisoryLock(ctx, tx); err != nil {
+		return err
+	}
+
+	exists, err := r.store.TenantExists(ctx, tx, tenant)
+	if err != nil {
+		return err
+	}
+	if exists {
+		return fmt.Errorf("tenant already exists: %s", tenant)
+	}
+
+	if err := r.store.InsertTenant(ctx, tx, tenant); err != nil {
+		return err
+	}
+
+	if err := r.store.CreateTenantSchema(ctx, tx, tenant); err != nil {
+		return err
+	}
+
+	return tx.Commit()
+}
+
+func (r Runner) DeleteTenant(ctx context.Context, tenant string) error {
+	if err := ValidateTenantName(tenant); err != nil {
+		return err
+	}
+
+	tx, err := r.store.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	if err := r.store.AdvisoryLock(ctx, tx); err != nil {
+		return err
+	}
+
+	exists, err := r.store.TenantExists(ctx, tx, tenant)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return fmt.Errorf("tenant not found: %s", tenant)
+	}
+
+	if err := r.store.DisableTenantApiKeys(ctx, tx, tenant); err != nil {
+		return err
+	}
+
+	if err := r.store.DeleteTenantApiKeys(ctx, tx, tenant); err != nil {
+		return err
+	}
+
+	if err := r.store.DropTenantSchema(ctx, tx, tenant); err != nil {
+		return err
+	}
+
+	if err := r.store.DeleteTenant(ctx, tx, tenant); err != nil {
+		return err
+	}
+
+	return tx.Commit()
+}
+
+func ValidateTenantName(tenant string) error {
+	if !validTenantName.MatchString(tenant) {
+		return fmt.Errorf("invalid tenant name %q: use lowercase letters, numbers, and underscores; start with a letter", tenant)
+	}
+
+	return nil
 }
 
 func (r Runner) RunUp(ctx context.Context, req UpRequest) error {
