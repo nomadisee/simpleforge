@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"fmt"
 	"simpleforge/app/event/cmd"
 	event_query "simpleforge/app/event/query"
 	"simpleforge/app/event/repo"
@@ -27,12 +26,9 @@ import (
 	"simpleforge/endpoint/metric"
 	"simpleforge/endpoint/player"
 	"simpleforge/endpoint/ranking"
-	"simpleforge/gateway/cache"
 	"simpleforge/gateway/db"
 	"simpleforge/locallib/localdb"
 	"simpleforge/locallib/localdispatch"
-
-	"github.com/redis/go-redis/v9"
 )
 
 func Build() (App, error) {
@@ -48,12 +44,6 @@ func Build() (App, error) {
 		return App{}, err
 	}
 
-	redisClient := redis.NewClient(
-		&redis.Options{
-			Addr: fmt.Sprintf("%s:%d", cfg.Cache.Host, cfg.Cache.Port),
-		},
-	)
-
 	// DISPATCHER
 
 	dispatcher := localdispatch.NewDispatcher()
@@ -63,12 +53,8 @@ func Build() (App, error) {
 	attributeDb := db.NewAttributeDb(database)
 	statDb := db.NewStatDb(database)
 
-	// CACHE
-	cacheHealthCache := cache.NewHealthCache(redisClient)
-
 	// REPO
 	dbHealthRepo := health_repo.NewDbHealthRepo(&dbHealthDb)
-	cacheHealthRepo := health_repo.NewCacheHealthRepo(cacheHealthCache)
 
 	attributeCmdRepo := metric_repo.NewAttributeRepo(attributeDb)
 	attributeQueryRepo := metric_repo.NewAttributeRepo(attributeDb)
@@ -103,7 +89,6 @@ func Build() (App, error) {
 
 	// QUERY
 	dbHealthQuery := health_query.NewDbHealthQuery(dbHealthRepo)
-	cacheHealthQuery := health_query.NewCacheHealthQuery(cacheHealthRepo)
 
 	getAttributeQuery := metric_query.NewAttributeQuery(attributeQueryRepo)
 	getAttributesQuery := metric_query.NewAttributesQuery(attributeQueryRepo)
@@ -130,7 +115,6 @@ func Build() (App, error) {
 	// ENDPOINT
 	endpointConfigs := health.Endpoints(
 		dbHealthQuery,
-		cacheHealthQuery,
 	)
 
 	endpointConfigs = append(

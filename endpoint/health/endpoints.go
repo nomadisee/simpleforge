@@ -4,10 +4,9 @@ import (
 	"simpleforge/locallib/localendpoint"
 )
 
-func Endpoints(dbHealthRepo DbHealthQuery, cacheHealthQuery CacheHealthQuery) []localendpoint.Config {
+func Endpoints(dbHealthRepo DbHealthQuery) []localendpoint.Config {
 	return localendpoint.Endpoints(
 		NewGetServiceHealth(),
 		NewGetDbHealth(dbHealthRepo),
-		NewGetCacheHealth(cacheHealthQuery),
 	)
 }
