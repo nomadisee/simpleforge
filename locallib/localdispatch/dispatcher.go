@@ -1,22 +1,22 @@
-package localevent
+package localdispatch
 
 import (
 	"context"
 	"fmt"
 )
 
-type Registry struct {
+type Dispatcher struct {
 	listeners map[string][]func(context.Context, Event) error
 }
 
-func NewBus() *Registry {
-	return &Registry{
+func NewDispatcher() Dispatcher {
+	return Dispatcher{
 		listeners: make(map[string][]func(context.Context, Event) error),
 	}
 }
 
-func Register[E Event](registry Registry, eventName string, handler Handler[E]) {
-	registry.listeners[eventName] = append(registry.listeners[eventName],
+func Register[E Event](dispatcher Dispatcher, eventName string, handler Handler[E]) {
+	dispatcher.listeners[eventName] = append(dispatcher.listeners[eventName],
 		func(ctx context.Context, event Event) error {
 			typedEvent, ok := event.(E)
 			if !ok {
@@ -28,8 +28,8 @@ func Register[E Event](registry Registry, eventName string, handler Handler[E]) 
 	)
 }
 
-func Dispatch(ctx context.Context, registry *Registry, event Event) error {
-	for _, handler := range registry.listeners[event.EventName()] {
+func Dispatch(ctx context.Context, dispatcher Dispatcher, event Event) error {
+	for _, handler := range dispatcher.listeners[event.EventName()] {
 		if err := handler(ctx, event); err != nil {
 			return err
 		}

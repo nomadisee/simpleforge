@@ -74,6 +74,46 @@ func (db LeaderboardDb) UpsertBoard(ctx context.Context, dto leaderboard.BoardDt
 	return id, err
 }
 
+func (db LeaderboardDb) UpsertBoards(ctx context.Context, dtos []leaderboard.BoardDto) error {
+	query := `
+	INSERT INTO {{leaderboard}}
+		(id, disabled, name, columns, formula, start_date, end_date, lowest_wins)
+	VALUES
+		($1, $2, $3, $4, $5, $6, $7, $8)
+	ON CONFLICT (name) WHERE deleted = false
+	DO UPDATE SET
+	    disabled = EXCLUDED.disabled,
+		columns = EXCLUDED.columns,
+		formula = EXCLUDED.formula,
+		start_date = EXCLUDED.start_date,
+		end_date = EXCLUDED.end_date,
+		lowest_wins = EXCLUDED.lowest_wins
+	`
+
+	return db.Db.Batch(ctx, func(batch *localdb.Batch) error {
+		for _, dto := range dtos {
+			model, err := db.boardDtoToModel(dto)
+			if err != nil {
+				return err
+			}
+
+			batch.Exec(
+				query,
+				model.Id,
+				model.Disabeled,
+				model.Name,
+				model.Columns,
+				model.Formula,
+				model.StartDate,
+				model.EndDate,
+				model.LowestWins,
+			)
+		}
+
+		return nil
+	})
+}
+
 func (db LeaderboardDb) GetBoard(ctx context.Context, name string) (leaderboard.BoardDto, error) {
 	query := `
 	SELECT lb.id, lb.disabled, lb.name, lb.columns, lb.formula, lb.start_date, lb.end_date, lb.lowest_wins
@@ -107,6 +147,50 @@ func (db LeaderboardDb) GetBoard(ctx context.Context, name string) (leaderboard.
 	}
 
 	return db.boardModelToDto(model)
+}
+
+func (db LeaderboardDb) GetBoards(ctx context.Context) ([]leaderboard.BoardDto, error) {
+	query := `
+	SELECT lb.id, lb.disabled, lb.name, lb.columns, lb.formula, lb.start_date, lb.end_date, lb.lowest_wins
+	FROM {{leaderboard}} lb
+	WHERE lb.deleted = false
+	ORDER BY lb.name
+	`
+
+	models, err := localdb.Query(
+		ctx,
+		db.Db,
+		query,
+		func(row pgx.CollectableRow) (BoardModel, error) {
+			var model BoardModel
+			err := row.Scan(
+				&model.Id,
+				&model.Disabeled,
+				&model.Name,
+				&model.Columns,
+				&model.Formula,
+				&model.StartDate,
+				&model.EndDate,
+				&model.LowestWins,
+			)
+			return model, err
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	dtos := make([]leaderboard.BoardDto, 0, len(models))
+	for _, model := range models {
+		dto, err := db.boardModelToDto(model)
+		if err != nil {
+			return nil, err
+		}
+
+		dtos = append(dtos, dto)
+	}
+
+	return dtos, nil
 }
 
 func (db LeaderboardDb) DeleteBoard(ctx context.Context, name string) (uuid.UUID, error) {
@@ -146,6 +230,7 @@ func (db LeaderboardDb) boardModelToDto(model BoardModel) (leaderboard.BoardDto,
 
 	return leaderboard.BoardDto{
 		Id:         model.Id,
+		Disabled:   model.Disabeled,
 		Name:       model.Name,
 		Columns:    columns,
 		Formula:    formula,
@@ -178,6 +263,7 @@ func (db LeaderboardDb) boardDtoToModel(dto leaderboard.BoardDto) (BoardModel, e
 
 	return BoardModel{
 		Id:         dto.Id,
+		Disabeled:  dto.Disabled,
 		Name:       dto.Name,
 		Columns:    columnsJson,
 		Formula:    formula,

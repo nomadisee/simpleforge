@@ -72,6 +72,7 @@ func NewGetBoard(getBoardQuery GetBoardQuery) localendpoint.Config {
 func getBoardOutputToResponse(output query.GetBoardOutput) GetBoardResponse {
 	return GetBoardResponse{
 		Id:         output.Id,
+		Disabled:   output.Disabled,
 		Name:       output.Name,
 		Columns:    getBoardColumnOutputsToResponses(output.Columns),
 		Formula:    getBoardFormulaOutputToResponse(output.Formula),

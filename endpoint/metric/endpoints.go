@@ -1,10 +1,12 @@
 package metric
 
 import (
+	"simpleforge/locallib/localdispatch"
 	"simpleforge/locallib/localendpoint"
 )
 
 func Endpoints(
+	dispatcher localdispatch.Dispatcher,
 	createAttributeCommand UpsertAttributeCommand,
 	getAttributeQuery GetAttributeByNameQuery,
 	getAttributesQuery GetAttributesQuery,

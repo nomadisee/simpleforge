@@ -2,8 +2,11 @@ package cmd
 
 import (
 	"context"
+	"simpleforge/dispatch"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/localctx"
+	"simpleforge/locallib/localdispatch"
 
 	"github.com/google/uuid"
 )
@@ -22,20 +25,41 @@ type DeleteAttributeOutput struct {
 }
 
 type DeleteAttributeCmd struct {
+	dispatcher          localdispatch.Dispatcher
 	deleteAttributeRepo DeleteAttributeRepo
 }
 
-func NewDeleteAttributeCmd(deleteAttributeRepo DeleteAttributeRepo) DeleteAttributeCmd {
+func NewDeleteAttributeCmd(dispatcher localdispatch.Dispatcher, deleteAttributeRepo DeleteAttributeRepo) DeleteAttributeCmd {
 	return DeleteAttributeCmd{
+		dispatcher:          dispatcher,
 		deleteAttributeRepo: deleteAttributeRepo,
 	}
 }
 
 func (c DeleteAttributeCmd) Execute(ctx context.Context, input DeleteAttributeInput) (DeleteAttributeOutput, error) {
-	id, err := c.deleteAttributeRepo.DeleteAttribute(ctx, generic.Name(input.Name))
-	if err != nil {
-		return DeleteAttributeOutput{}, err
-	}
+	var id metric.AttributeId
+	var err error
+
+	localctx.WithinTx(ctx, func(ctx context.Context) error {
+		id, err = c.deleteAttributeRepo.DeleteAttribute(ctx, generic.Name(input.Name))
+		if err != nil {
+			return err
+		}
+
+		metric, err := metric.NewMetric(metric.MetricDto{
+			MetricType: metric.AttributeMetric.String(),
+			Name:       input.Name,
+		})
+		if err != nil {
+			return err
+		}
+
+		localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
+			OldMetric: metric,
+		})
+
+		return nil
+	})
 
 	return DeleteAttributeOutput{
 		Id:   id.UUID(),

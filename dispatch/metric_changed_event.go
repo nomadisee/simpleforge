@@ -1,4 +1,4 @@
-package event
+package dispatch
 
 import (
 	"simpleforge/domain/metric"

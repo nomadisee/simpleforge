@@ -1,13 +1,12 @@
-package event
+package dispatch
 
 import (
 	"context"
-	"simpleforge/app/metric/event"
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
 	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/localevent"
+	"simpleforge/locallib/localdispatch"
 	"simpleforge/locallib/localslice"
 )
 
@@ -24,27 +23,27 @@ type BoardRepo interface {
 	UpsertBoards(ctx context.Context, boards []leaderboard.Board) error
 }
 
-type MetricChangedEventListener struct {
+type MetricChangedLeaderboardListener struct {
 	statsRepo      StatsRepo
 	attributesRepo AttributesRepo
 	boardRepo      BoardRepo
 }
 
-func RegisterMetricChangedListener(
-	registry localevent.Registry,
+func RegisterMetricChangedLeaderboardListener(
+	registry localdispatch.Dispatcher,
 	statsRepo StatsRepo,
 	attributesRepo AttributesRepo,
 	boardRepo BoardRepo) {
-	listener := MetricChangedEventListener{
+	listener := MetricChangedLeaderboardListener{
 		statsRepo:      statsRepo,
 		attributesRepo: attributesRepo,
 		boardRepo:      boardRepo,
 	}
 
-	localevent.Register(registry, event.MetricChangedEvent{}.EventName(), listener.Execute)
+	localdispatch.Register(registry, MetricChangedEvent{}.EventName(), listener.Execute)
 }
 
-func (l MetricChangedEventListener) Execute(ctx context.Context, event event.MetricChangedEvent) error {
+func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event MetricChangedEvent) error {
 	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
 		boards, err := l.boardRepo.GetBoards(ctx)
 		if err != nil {
@@ -107,7 +106,7 @@ func (l MetricChangedEventListener) Execute(ctx context.Context, event event.Met
 	return nil
 }
 
-func (l MetricChangedEventListener) tryUpdateBoard(board leaderboard.Board, event event.MetricChangedEvent) (leaderboard.Board, bool) {
+func (l MetricChangedLeaderboardListener) tryUpdateBoard(board leaderboard.Board, event MetricChangedEvent) (leaderboard.Board, bool) {
 	if event.OldMetric.MetricType().IsAttribute() {
 		if board, shouldUpdate := l.updateBoardAttribute(board, event); shouldUpdate {
 			return board, true
@@ -121,7 +120,7 @@ func (l MetricChangedEventListener) tryUpdateBoard(board leaderboard.Board, even
 	return board, false
 }
 
-func (l MetricChangedEventListener) updateBoardAttribute(board leaderboard.Board, event event.MetricChangedEvent) (leaderboard.Board, bool) {
+func (l MetricChangedLeaderboardListener) updateBoardAttribute(board leaderboard.Board, event MetricChangedEvent) (leaderboard.Board, bool) {
 	columns := board.Columns()
 	found := false
 
@@ -157,7 +156,7 @@ func (l MetricChangedEventListener) updateBoardAttribute(board leaderboard.Board
 	return board, true
 }
 
-func (l MetricChangedEventListener) updateBoardStat(board leaderboard.Board, event event.MetricChangedEvent) (leaderboard.Board, bool) {
+func (l MetricChangedLeaderboardListener) updateBoardStat(board leaderboard.Board, event MetricChangedEvent) (leaderboard.Board, bool) {
 	columns := board.Columns()
 	found := false
 
@@ -215,7 +214,7 @@ func (l MetricChangedEventListener) updateBoardStat(board leaderboard.Board, eve
 	return board, true
 }
 
-func (l MetricChangedEventListener) boardDtoToNewBoardDto(dto leaderboard.BoardDto) leaderboard.NewBoardDto {
+func (l MetricChangedLeaderboardListener) boardDtoToNewBoardDto(dto leaderboard.BoardDto) leaderboard.NewBoardDto {
 	return leaderboard.NewBoardDto{
 		Name:    dto.Name,
 		Columns: dto.Columns,
@@ -228,7 +227,7 @@ func (l MetricChangedEventListener) boardDtoToNewBoardDto(dto leaderboard.BoardD
 	}
 }
 
-func (l MetricChangedEventListener) toRankingDto(dto ranking.ExpressionDto) ranking.NewExpressionDto {
+func (l MetricChangedLeaderboardListener) toRankingDto(dto ranking.ExpressionDto) ranking.NewExpressionDto {
 	var operator *ranking.OperatorDto
 	if dto.Operator != nil {
 		operatorDto := *dto.Operator
@@ -245,7 +244,7 @@ func (l MetricChangedEventListener) toRankingDto(dto ranking.ExpressionDto) rank
 	}
 }
 
-func (l MetricChangedEventListener) mapStatsByName(stats []metric.Stat) map[string]metric.Stat {
+func (l MetricChangedLeaderboardListener) mapStatsByName(stats []metric.Stat) map[string]metric.Stat {
 	statsByName := make(map[string]metric.Stat, len(stats))
 	for _, stat := range stats {
 		statsByName[stat.Name().String()] = stat
@@ -254,7 +253,7 @@ func (l MetricChangedEventListener) mapStatsByName(stats []metric.Stat) map[stri
 	return statsByName
 }
 
-func (l MetricChangedEventListener) mapAttributesByName(attributes []metric.Attribute) map[string]metric.Attribute {
+func (l MetricChangedLeaderboardListener) mapAttributesByName(attributes []metric.Attribute) map[string]metric.Attribute {
 	attributesByName := make(map[string]metric.Attribute, len(attributes))
 	for _, attribute := range attributes {
 		attributesByName[attribute.Name().String()] = attribute

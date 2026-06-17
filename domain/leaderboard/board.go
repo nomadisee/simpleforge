@@ -176,6 +176,7 @@ func (b *Board) LowestWins() bool {
 func (b *Board) Dto() BoardDto {
 	return BoardDto{
 		Id:         b.id.UUID(),
+		Disabled:   b.disabled,
 		Name:       b.name.String(),
 		Columns:    localslice.Map(b.columns, func(column Column) ColumnDto { return column.Dto() }),
 		Formula:    b.rankingFormula.Dto(),

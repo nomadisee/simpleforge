@@ -2,8 +2,11 @@ package cmd
 
 import (
 	"context"
+	"simpleforge/dispatch"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/localctx"
+	"simpleforge/locallib/localdispatch"
 
 	"github.com/google/uuid"
 )
@@ -22,17 +25,41 @@ type DeleteStatOutput struct {
 }
 
 type DeleteStatCmd struct {
+	dispatcher     localdispatch.Dispatcher
 	deleteStatRepo DeleteStatRepo
 }
 
-func NewDeleteStatCmd(deleteStatRepo DeleteStatRepo) DeleteStatCmd {
+func NewDeleteStatCmd(dispatcher localdispatch.Dispatcher, deleteStatRepo DeleteStatRepo) DeleteStatCmd {
 	return DeleteStatCmd{
+		dispatcher:     dispatcher,
 		deleteStatRepo: deleteStatRepo,
 	}
 }
 
 func (c DeleteStatCmd) Execute(ctx context.Context, input DeleteStatInput) (DeleteStatOutput, error) {
-	id, err := c.deleteStatRepo.DeleteStat(ctx, generic.Name(input.Name))
+	var id metric.StatId
+	var err error
+
+	localctx.WithinTx(ctx, func(ctx context.Context) error {
+		id, err = c.deleteStatRepo.DeleteStat(ctx, generic.Name(input.Name))
+		if err != nil {
+			return err
+		}
+
+		metric, err := metric.NewMetric(metric.MetricDto{
+			MetricType: metric.StatMetric.String(),
+			Name:       input.Name,
+		})
+		if err != nil {
+			return err
+		}
+
+		localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
+			OldMetric: metric,
+		})
+
+		return nil
+	})
 	if err != nil {
 		return DeleteStatOutput{}, err
 	}

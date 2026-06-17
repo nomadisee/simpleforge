@@ -2,8 +2,11 @@ package cmd
 
 import (
 	"context"
+	"simpleforge/dispatch"
 	"simpleforge/domain/event"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/localctx"
+	"simpleforge/locallib/localdispatch"
 
 	"github.com/google/uuid"
 )
@@ -31,31 +34,56 @@ type UpsertStatOutput struct {
 }
 
 type UpsertStatCmd struct {
-	statRepo StatRepo
+	dispatcher localdispatch.Dispatcher
+	statRepo   StatRepo
 }
 
-func NewUpsertStatCmd(statRepo StatRepo) UpsertStatCmd {
+func NewUpsertStatCmd(dispatcher localdispatch.Dispatcher, statRepo StatRepo) UpsertStatCmd {
 	return UpsertStatCmd{
-		statRepo: statRepo,
+		dispatcher: dispatcher,
+		statRepo:   statRepo,
 	}
 }
 
 func (c UpsertStatCmd) Execute(ctx context.Context, input UpsertStatInput) (UpsertStatOutput, error) {
-	invalidEventBehavior, err := event.NewInvalidEventBehavior(input.InvalidEventBehavior)
-	if err != nil {
-		return UpsertStatOutput{}, err
-	}
+	var stat metric.Stat
+	var err error
 
-	stat, err := metric.NewStat(metric.NewStatDto{
-		Name:     input.Name,
-		MinValue: input.Min,
-		MaxValue: input.Max,
+	localctx.WithinTx(ctx, func(ctx context.Context) error {
+		invalidEventBehavior, err := event.NewInvalidEventBehavior(input.InvalidEventBehavior)
+		if err != nil {
+			return err
+		}
+
+		stat, err = metric.NewStat(metric.NewStatDto{
+			Name:     input.Name,
+			MinValue: input.Min,
+			MaxValue: input.Max,
+		})
+		if err != nil {
+			return err
+		}
+
+		stat, err = c.statRepo.UpsertStat(ctx, stat, invalidEventBehavior)
+		if err != nil {
+			return err
+		}
+
+		metric, err := metric.NewMetric(metric.MetricDto{
+			MetricType: metric.StatMetric.String(),
+			Name:       stat.Name().String(),
+		})
+		if err != nil {
+			return err
+		}
+
+		localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
+			OldMetric: metric,
+			Stat:      &stat,
+		})
+
+		return nil
 	})
-	if err != nil {
-		return UpsertStatOutput{}, err
-	}
-
-	stat, err = c.statRepo.UpsertStat(ctx, stat, invalidEventBehavior)
 	if err != nil {
 		return UpsertStatOutput{}, err
 	}

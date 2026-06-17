@@ -10,7 +10,9 @@ import (
 
 type BoardDb interface {
 	UpsertBoard(ctx context.Context, dto leaderboard.BoardDto) (uuid.UUID, error)
+	UpsertBoards(ctx context.Context, dtos []leaderboard.BoardDto) error
 	GetBoard(ctx context.Context, name string) (leaderboard.BoardDto, error)
+	GetBoards(ctx context.Context) ([]leaderboard.BoardDto, error)
 	DeleteBoard(ctx context.Context, name string) (uuid.UUID, error)
 }
 
@@ -35,6 +37,15 @@ func (r BoardRepo) UpsertBoard(ctx context.Context, board leaderboard.Board) (le
 	return board, nil
 }
 
+func (r BoardRepo) UpsertBoards(ctx context.Context, boards []leaderboard.Board) error {
+	dtos := make([]leaderboard.BoardDto, 0, len(boards))
+	for _, board := range boards {
+		dtos = append(dtos, board.Dto())
+	}
+
+	return r.boardDb.UpsertBoards(ctx, dtos)
+}
+
 func (c BoardRepo) GetBoard(ctx context.Context, name generic.Name) (leaderboard.Board, error) {
 	boardDto, err := c.boardDb.GetBoard(ctx, name.String())
 	if err != nil {
@@ -42,6 +53,20 @@ func (c BoardRepo) GetBoard(ctx context.Context, name generic.Name) (leaderboard
 	}
 
 	return leaderboard.ReconstituteBoard(boardDto), nil
+}
+
+func (r BoardRepo) GetBoards(ctx context.Context) ([]leaderboard.Board, error) {
+	dtos, err := r.boardDb.GetBoards(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	boards := make([]leaderboard.Board, 0, len(dtos))
+	for _, dto := range dtos {
+		boards = append(boards, leaderboard.ReconstituteBoard(dto))
+	}
+
+	return boards, nil
 }
 
 func (r BoardRepo) DeleteBoard(ctx context.Context, name generic.Name) (leaderboard.BoardID, error) {

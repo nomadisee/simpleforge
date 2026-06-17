@@ -21,6 +21,7 @@ import (
 	ranking_query "simpleforge/app/ranking/query"
 	ranking_repo "simpleforge/app/ranking/repo"
 	"simpleforge/config"
+	"simpleforge/dispatch"
 	"simpleforge/endpoint/event"
 	"simpleforge/endpoint/health"
 	"simpleforge/endpoint/leaderboard"
@@ -30,6 +31,7 @@ import (
 	"simpleforge/gateway/cache"
 	"simpleforge/gateway/db"
 	"simpleforge/locallib/localdb"
+	"simpleforge/locallib/localdispatch"
 
 	"github.com/redis/go-redis/v9"
 )
@@ -52,6 +54,10 @@ func main() {
 			Addr: fmt.Sprintf("%s:%d", cfg.Cache.Host, cfg.Cache.Port),
 		},
 	)
+
+	// DISPATCHER
+
+	dispatcher := localdispatch.NewDispatcher()
 
 	// DB
 	dbHealthDb := db.NewHealthDb(database)
@@ -83,14 +89,14 @@ func main() {
 
 	// COMMAND
 	createAttributeCmd := metric_cmd.NewUpsertAttributeCmd(attributeCmdRepo)
-	createStatCmd := metric_cmd.NewUpsertStatCmd(statCmdRepo)
+	createStatCmd := metric_cmd.NewUpsertStatCmd(dispatcher, statCmdRepo)
 	createStatEventCommand := cmd.NewCreateStatEventCmd(statQueryRepo, statEventRepo)
 	createPlayerCommand := player_cmd.NewCreatePlayerCmd(playerRepo)
 	createAttributeValueCommand := player_cmd.NewUpsertAttributeValueCmd(attributeQueryRepo, attributeValueCommandRepo)
 	createBoardCommand := leaderboard_cmd.NewUpsertBoardCmd(statQueryRepo, attributeQueryRepo, boardCommandRepo)
 	updatePlayerCommand := player_cmd.NewUpdatePlayerCmd(playerRepo)
-	deleteAttributeCommand := metric_cmd.NewDeleteAttributeCmd(attributeCmdRepo)
-	deleteStatCommand := metric_cmd.NewDeleteStatCmd(statCmdRepo)
+	deleteAttributeCommand := metric_cmd.NewDeleteAttributeCmd(dispatcher, attributeCmdRepo)
+	deleteStatCommand := metric_cmd.NewDeleteStatCmd(dispatcher, statCmdRepo)
 	deletePlayerCommand := player_cmd.NewDeletePlayerCmd(playerRepo)
 	deleteBoardCommand := leaderboard_cmd.NewDeleteBoardCmd(boardCommandRepo)
 	deleteStatEventCommand := cmd.NewDeleteStatEventCommand(statEventRepo)
@@ -118,6 +124,10 @@ func main() {
 
 	getStatEventsQuery := event_query.NewStatEventsQuery(statEventRepo)
 
+	// LISTENERS
+
+	dispatch.RegisterMetricChangedLeaderboardListener(dispatcher, statQueryRepo, attributeQueryRepo, boardQueryRepo)
+
 	// ENDPOINT
 	endpointsConfigs := health.Endpoints(
 		dbHealthQuery,
@@ -127,6 +137,7 @@ func main() {
 	endpointsConfigs = append(
 		endpointsConfigs,
 		metric.Endpoints(
+			dispatcher,
 			createAttributeCmd,
 			getAttributeQuery,
 			getAttributesQuery,

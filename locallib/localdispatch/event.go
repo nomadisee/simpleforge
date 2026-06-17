@@ -1,4 +1,4 @@
-package localevent
+package localdispatch
 
 type Event interface {
 	EventName() string

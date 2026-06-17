@@ -2,7 +2,10 @@ package cmd
 
 import (
 	"context"
+	"simpleforge/dispatch"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/localctx"
+	"simpleforge/locallib/localdispatch"
 	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
@@ -35,6 +38,7 @@ type UpsertAttributeOutput struct {
 }
 
 type UpsertAttributeCmd struct {
+	dispatcher    localdispatch.Dispatcher
 	attributeRepo AttributeRepo
 }
 
@@ -45,20 +49,43 @@ func NewUpsertAttributeCmd(attributeRepo AttributeRepo) UpsertAttributeCmd {
 }
 
 func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeInput) (UpsertAttributeOutput, error) {
-	attribute, err := metric.NewAttribute(metric.AttributeDto{
-		Name: input.Name,
-		Options: localslice.Map(input.Options, func(a UpsertAttributeOptionInput) metric.AttributeOptionDto {
-			return metric.AttributeOptionDto{
-				Name:     a.Name,
-				Ordering: a.Ordering,
-			}
-		}),
-	})
-	if err != nil {
-		return UpsertAttributeOutput{}, err
-	}
+	var attribute metric.Attribute
+	var err error
 
-	attribute, err = c.attributeRepo.UpsertAttribute(ctx, attribute)
+	localctx.WithinTx(ctx, func(ctx context.Context) error {
+		attribute, err = metric.NewAttribute(metric.AttributeDto{
+			Name: input.Name,
+			Options: localslice.Map(input.Options, func(a UpsertAttributeOptionInput) metric.AttributeOptionDto {
+				return metric.AttributeOptionDto{
+					Name:     a.Name,
+					Ordering: a.Ordering,
+				}
+			}),
+		})
+		if err != nil {
+			return err
+		}
+
+		attribute, err = c.attributeRepo.UpsertAttribute(ctx, attribute)
+		if err != nil {
+			return err
+		}
+
+		metric, err := metric.NewMetric(metric.MetricDto{
+			MetricType: metric.AttributeMetric.String(),
+			Name:       attribute.Name().String(),
+		})
+		if err != nil {
+			return err
+		}
+
+		localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
+			OldMetric: metric,
+			Attribute: &attribute,
+		})
+
+		return nil
+	})
 	if err != nil {
 		return UpsertAttributeOutput{}, err
 	}
