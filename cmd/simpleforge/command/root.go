@@ -1,0 +1,17 @@
+package command
+
+import "github.com/spf13/cobra"
+
+func Execute() error {
+	root := &cobra.Command{
+		Use:   "migrate",
+		Short: "Simpleforge server and administration CLI",
+	}
+
+	root.AddCommand(tenantCommand())
+	root.AddCommand(publicCommand())
+	root.AddCommand(createCommand())
+	root.AddCommand(serveCommand())
+
+	return root.Execute()
+}

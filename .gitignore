@@ -1,4 +1,4 @@
 .idea/*
-config/local.yaml
+config/config.yaml
 cli/migrate/schema_config.yaml
 *.zip

@@ -24,6 +24,7 @@ type DatabaseConfig struct {
 	User     string `yaml:"user"`
 	Password string `yaml:"password"`
 	Name     string `yaml:"name"`
+	SslMode  string `yaml:"sslmode"`
 }
 
 func Load(path string) (Config, error) {

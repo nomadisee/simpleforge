@@ -34,11 +34,15 @@ type DB struct {
 }
 
 func NewDb(ctx context.Context, cfg config.DatabaseConfig) (*DB, error) {
+	params := url.Values{}
+	params.Set("sslmode", cfg.SslMode)
+
 	dbURL := url.URL{
-		Scheme: "postgres",
-		User:   url.UserPassword(cfg.User, cfg.Password),
-		Host:   fmt.Sprintf("%s:%d", cfg.Host, cfg.Port),
-		Path:   cfg.Name,
+		Scheme:   "postgres",
+		User:     url.UserPassword(cfg.User, cfg.Password),
+		Host:     fmt.Sprintf("%s:%d", cfg.Host, cfg.Port),
+		Path:     cfg.Name,
+		RawQuery: params.Encode(),
 	}
 
 	poolConfig, err := pgxpool.ParseConfig(dbURL.String())
