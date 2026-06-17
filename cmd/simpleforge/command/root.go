@@ -10,6 +10,7 @@ func Execute() error {
 
 	root.AddCommand(tenantCommand())
 	root.AddCommand(publicCommand())
+	root.AddCommand(apiKeyCommand())
 	root.AddCommand(createCommand())
 	root.AddCommand(serveCommand())
 
