@@ -8,14 +8,12 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"simpleforge/cmd/simpleforge/loader"
+	"simpleforge/cmd/simpleforge/store"
 	"strings"
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
-
-	"migrate/config"
-	"migrate/loader"
-	"migrate/store"
 )
 
 type fakeStore struct {
@@ -362,7 +360,7 @@ func newTestRunner(t *testing.T, commit bool) (Runner, *fakeStore, func()) {
 	writeMigration(t, tenantDir, "002_two.down.sql", "down 2")
 
 	fs := &fakeStore{db: db}
-	r := New(config.Config{Migrations: config.Migrations{Public: publicDir, Tenant: tenantDir}}, fs)
+	r := New(os.DirFS(dir), fs)
 
 	cleanup := func() {
 		if err := mock.ExpectationsWereMet(); err != nil {
@@ -393,7 +391,7 @@ func newTestRunnerWithoutTx(t *testing.T) (Runner, *fakeStore, func()) {
 	}
 
 	fs := &fakeStore{db: db}
-	r := New(config.Config{Migrations: config.Migrations{Public: publicDir, Tenant: tenantDir}}, fs)
+	r := New(os.DirFS(dir), fs)
 
 	cleanup := func() {
 		if err := mock.ExpectationsWereMet(); err != nil {

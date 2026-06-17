@@ -14,7 +14,7 @@ func TestLoadPairsUpAndDownAndSortsByVersion(t *testing.T) {
 	writeFile(t, dir, "202605240001_first.down.sql", "DROP TABLE first;")
 	writeFile(t, dir, "README.md", "ignore me")
 
-	migrations, err := Load(dir)
+	migrations, err := Load(os.DirFS(dir), ".")
 	if err != nil {
 		t.Fatalf("Load returned error: %v", err)
 	}
@@ -31,7 +31,7 @@ func TestLoadAllowsMissingDown(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, "202605240001_irreversible.up.sql", "CREATE TABLE irreversible(id INT);")
 
-	migrations, err := Load(dir)
+	migrations, err := Load(os.DirFS(dir), ".")
 	if err != nil {
 		t.Fatalf("Load returned error: %v", err)
 	}
@@ -45,7 +45,7 @@ func TestLoadAllowsMissingDown(t *testing.T) {
 }
 
 func TestLoadFailsWhenDirectoryDoesNotExist(t *testing.T) {
-	_, err := Load(filepath.Join(t.TempDir(), "missing"))
+	_, err := Load(os.DirFS(t.TempDir()), "missing")
 	if err == nil {
 		t.Fatal("expected error")
 	}
@@ -55,7 +55,7 @@ func TestLoadFailsMissingUp(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, "202605240001_only_down.down.sql", "DROP TABLE only_down;")
 
-	_, err := Load(dir)
+	_, err := Load(os.DirFS(dir), ".")
 	if err == nil {
 		t.Fatal("expected error")
 	}
@@ -65,7 +65,7 @@ func TestLoadFailsInvalidSQLFilenameWithoutDirection(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, "202605240001_bad.sql", "SELECT 1;")
 
-	_, err := Load(dir)
+	_, err := Load(os.DirFS(dir), ".")
 	if err == nil {
 		t.Fatal("expected error")
 	}
@@ -75,7 +75,7 @@ func TestLoadFailsInvalidFilenameWithoutSeparator(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, "202605240001.up.sql", "SELECT 1;")
 
-	_, err := Load(dir)
+	_, err := Load(os.DirFS(dir), ".")
 	if err == nil {
 		t.Fatal("expected error")
 	}
@@ -85,7 +85,7 @@ func TestLoadFailsInvalidFilenameWithEmptyVersion(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, "_name.up.sql", "SELECT 1;")
 
-	_, err := Load(dir)
+	_, err := Load(os.DirFS(dir), ".")
 	if err == nil {
 		t.Fatal("expected error")
 	}
@@ -95,7 +95,7 @@ func TestLoadFailsInvalidFilenameWithEmptyName(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, "202605240001_.up.sql", "SELECT 1;")
 
-	_, err := Load(dir)
+	_, err := Load(os.DirFS(dir), ".")
 	if err == nil {
 		t.Fatal("expected error")
 	}
@@ -106,7 +106,7 @@ func TestLoadFailsDuplicateVersionDifferentName(t *testing.T) {
 	writeFile(t, dir, "202605240001_one.up.sql", "SELECT 1;")
 	writeFile(t, dir, "202605240001_two.down.sql", "SELECT 2;")
 
-	_, err := Load(dir)
+	_, err := Load(os.DirFS(dir), ".")
 	if err == nil {
 		t.Fatal("expected error")
 	}
@@ -117,9 +117,7 @@ func TestLoadFailsDuplicateUpMigration(t *testing.T) {
 	writeFile(t, dir, "202605240001_test.up.sql", "SELECT 1;")
 	writeFile(t, dir, "202605240001_test.up.sql", "SELECT 2;")
 
-	// Same path overwrites, so use a different name but same version/name via extra underscore is impossible.
-	// This branch is guarded by the filesystem shape. It is covered by duplicate version/name inputs if they exist.
-	migrations, err := Load(dir)
+	migrations, err := Load(os.DirFS(dir), ".")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

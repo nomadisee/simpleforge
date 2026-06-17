@@ -1,9 +1,8 @@
 package planner
 
 import (
+	"simpleforge/cmd/simpleforge/loader"
 	"testing"
-
-	"migrate/loader"
 )
 
 func TestUpDefaultPlansNextPendingOnly(t *testing.T) {
