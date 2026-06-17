@@ -41,6 +41,10 @@ func New(fsys fs.FS, store Store) Runner {
 }
 
 func (r Runner) RunUp(ctx context.Context, req UpRequest) error {
+	if req.Scope == ScopeTenant && req.Tenant == "" && !req.AllTenants {
+		return fmt.Errorf("tenant is required unless all tenants is requested")
+	}
+
 	return r.EachSchema(
 		ctx,
 		req.Scope,
@@ -116,6 +120,10 @@ func (r Runner) RunUp(ctx context.Context, req UpRequest) error {
 }
 
 func (r Runner) RunDown(ctx context.Context, req DownRequest) error {
+	if req.Scope == ScopeTenant && req.Tenant == "" {
+		return fmt.Errorf("tenant is required")
+	}
+
 	return r.EachSchema(
 		ctx,
 		req.Scope,

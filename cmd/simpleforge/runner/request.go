@@ -8,11 +8,12 @@ const (
 )
 
 type UpRequest struct {
-	Scope   Scope
-	All     bool
-	Version string
-	Tenant  string
-	DryRun  bool
+	Scope      Scope
+	All        bool
+	AllTenants bool
+	Version    string
+	Tenant     string
+	DryRun     bool
 }
 
 type DownRequest struct {

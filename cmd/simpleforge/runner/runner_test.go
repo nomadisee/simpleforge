@@ -155,7 +155,7 @@ func TestRunUpDryRunDoesNotExecuteOrRecord(t *testing.T) {
 	defer cleanup()
 	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 
-	err := r.RunUp(context.Background(), UpRequest{Scope: ScopeTenant, DryRun: true, All: true})
+	err := r.RunUp(context.Background(), UpRequest{Scope: ScopeTenant, DryRun: true, All: true, AllTenants: true})
 	if err != nil {
 		t.Fatalf("RunUp returned error: %v", err)
 	}
@@ -173,7 +173,7 @@ func TestRunUpReturnsExecutionError(t *testing.T) {
 	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 	fs.execErr = errors.New("boom")
 
-	err := r.RunUp(context.Background(), UpRequest{Scope: ScopeTenant})
+	err := r.RunUp(context.Background(), UpRequest{Scope: ScopeTenant, Tenant: "simpleforge"})
 	if err == nil || !strings.Contains(err.Error(), "run up migration") {
 		t.Fatalf("expected run up error, got %v", err)
 	}
@@ -185,7 +185,7 @@ func TestRunUpReturnsInsertError(t *testing.T) {
 	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 	fs.insertErr = errors.New("boom")
 
-	err := r.RunUp(context.Background(), UpRequest{Scope: ScopeTenant})
+	err := r.RunUp(context.Background(), UpRequest{Scope: ScopeTenant, Tenant: "simpleforge"})
 	if err == nil || !strings.Contains(err.Error(), "record up migration") {
 		t.Fatalf("expected insert error, got %v", err)
 	}
@@ -212,7 +212,7 @@ func TestRunDownDryRunDoesNotExecuteOrDelete(t *testing.T) {
 	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 	fs.applied = map[string]map[string]bool{"simpleforge": {"001": true, "002": true}}
 
-	err := r.RunDown(context.Background(), DownRequest{Scope: ScopeTenant, DryRun: true})
+	err := r.RunDown(context.Background(), DownRequest{Scope: ScopeTenant, Tenant: "simpleforge", DryRun: true})
 	if err != nil {
 		t.Fatalf("RunDown returned error: %v", err)
 	}
@@ -231,7 +231,7 @@ func TestRunDownReturnsDeleteError(t *testing.T) {
 	fs.applied = map[string]map[string]bool{"simpleforge": {"001": true, "002": true}}
 	fs.deleteErr = errors.New("boom")
 
-	err := r.RunDown(context.Background(), DownRequest{Scope: ScopeTenant})
+	err := r.RunDown(context.Background(), DownRequest{Scope: ScopeTenant, Tenant: "simpleforge"})
 	if err == nil || !strings.Contains(err.Error(), "delete migration version") {
 		t.Fatalf("expected delete error, got %v", err)
 	}
@@ -244,7 +244,7 @@ func TestRunDownReturnsExecutionError(t *testing.T) {
 	fs.applied = map[string]map[string]bool{"simpleforge": {"001": true, "002": true}}
 	fs.execErr = errors.New("boom")
 
-	err := r.RunDown(context.Background(), DownRequest{Scope: ScopeTenant})
+	err := r.RunDown(context.Background(), DownRequest{Scope: ScopeTenant, Tenant: "simpleforge"})
 	if err == nil || !strings.Contains(err.Error(), "run down migration") {
 		t.Fatalf("expected run down error, got %v", err)
 	}
