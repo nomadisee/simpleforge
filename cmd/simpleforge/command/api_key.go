@@ -59,6 +59,7 @@ func apiKeyCommand() *cobra.Command {
 
 	cmd.AddCommand(apiKeyCreateCommand())
 	cmd.AddCommand(apiKeyRotateCommand())
+	cmd.AddCommand(apiKeyDisableCommand())
 
 	return cmd
 }
@@ -128,6 +129,41 @@ func apiKeyRotateCommand() *cobra.Command {
 	}
 
 	cmd.Flags().BoolVar(&allTenants, "all-tenants", false, "rotate API keys for every tenant with an active key")
+	cmd.Flags().BoolVar(&confirm, "confirm", false, "confirm an all-tenant API key operation")
+
+	return cmd
+}
+
+func apiKeyDisableCommand() *cobra.Command {
+	var allTenants bool
+	var confirm bool
+
+	cmd := &cobra.Command{
+		Use:   "disable [TENANT]",
+		Short: "Disable tenant API keys",
+		Args:  cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := validateApiKeyBulkArgs(args, allTenants, confirm); err != nil {
+				return err
+			}
+
+			str, cleanup, err := newStore()
+			if err != nil {
+				return err
+			}
+			defer cleanup()
+
+			return withinLockedTx(context.Background(), str, func(ctx context.Context, tx *sql.Tx) error {
+				if allTenants {
+					return disableApiKeysForAllTenants(ctx, tx, str)
+				}
+
+				return disableApiKeyForTenant(ctx, tx, str, args[0])
+			})
+		},
+	}
+
+	cmd.Flags().BoolVar(&allTenants, "all-tenants", false, "disable API keys for every tenant with an active key")
 	cmd.Flags().BoolVar(&confirm, "confirm", false, "confirm an all-tenant API key operation")
 
 	return cmd
@@ -217,6 +253,31 @@ func rotateApiKeyForTenant(
 	return nil
 }
 
+func disableApiKeyForTenant(
+	ctx context.Context,
+	tx *sql.Tx,
+	str *store.Store,
+	tenant string,
+) error {
+	statuses, err := str.ApiKeyStatuses(ctx, tx, tenant)
+	if err != nil {
+		return err
+	}
+	if len(statuses) == 0 {
+		return fmt.Errorf("tenant not found: %s", tenant)
+	}
+	if !statuses[0].HasActive {
+		return fmt.Errorf("api key does not exist for tenant: %s", tenant)
+	}
+
+	if err := str.DisableApiKey(ctx, tx, statuses[0].TenantId); err != nil {
+		return err
+	}
+
+	fmt.Printf("Disabled API key for tenant: %s\n", tenant)
+	return nil
+}
+
 func createApiKeysForAllTenants(
 	ctx context.Context,
 	tx *sql.Tx,
@@ -290,6 +351,39 @@ func rotateApiKeysForAllTenants(
 	}
 
 	printApiKeyBulkResult("Rotated", rotated, "Skipped", skipped)
+	return nil
+}
+
+func disableApiKeysForAllTenants(
+	ctx context.Context,
+	tx *sql.Tx,
+	str *store.Store,
+) error {
+	statuses, err := str.ApiKeyStatuses(ctx, tx, "")
+	if err != nil {
+		return err
+	}
+	if len(statuses) == 0 {
+		return errors.New("no tenants found")
+	}
+
+	disabled := make([]string, 0)
+	skipped := make([]string, 0)
+
+	for _, status := range statuses {
+		if !status.HasActive {
+			skipped = append(skipped, fmt.Sprintf("%s: no active API key", status.Tenant))
+			continue
+		}
+
+		if err := str.DisableApiKey(ctx, tx, status.TenantId); err != nil {
+			return err
+		}
+
+		disabled = append(disabled, status.Tenant)
+	}
+
+	printApiKeyBulkResult("Disabled", disabled, "Skipped", skipped)
 	return nil
 }
 

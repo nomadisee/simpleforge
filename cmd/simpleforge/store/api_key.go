@@ -130,3 +130,31 @@ func (s *Store) RotateApiKey(
 
 	return s.CreateApiKey(ctx, tx, tenantId, keyPrefix, keyHash)
 }
+
+func (s *Store) DisableApiKey(
+	ctx context.Context,
+	tx *sql.Tx,
+	tenantId string,
+) error {
+	result, err := tx.ExecContext(ctx, `
+		UPDATE public.api_key
+		SET
+			disabled = TRUE,
+			disabled_at = NOW()
+		WHERE tenant_id = $1
+		AND disabled = FALSE
+	`, tenantId)
+	if err != nil {
+		return err
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if rowsAffected == 0 {
+		return fmt.Errorf("api key does not exist for tenant id: %s", tenantId)
+	}
+
+	return nil
+}
