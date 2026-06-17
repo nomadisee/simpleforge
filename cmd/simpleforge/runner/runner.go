@@ -13,7 +13,7 @@ import (
 type Store interface {
 	Begin(ctx context.Context) (*sql.Tx, error)
 	AdvisoryLock(ctx context.Context, tx *sql.Tx) error
-	Tenants(ctx context.Context, tx *sql.Tx, tenant string, client string) ([]store.Tenant, error)
+	Tenants(ctx context.Context, tx *sql.Tx, tenant string) ([]store.Tenant, error)
 	EnsureMigrationTable(ctx context.Context, tx *sql.Tx, schema string) error
 	AppliedVersions(ctx context.Context, tx *sql.Tx, schema string) (map[string]bool, error)
 	Exec(ctx context.Context, tx *sql.Tx, schema string, sql string) error
@@ -45,7 +45,6 @@ func (r Runner) RunUp(ctx context.Context, req UpRequest) error {
 		ctx,
 		req.Scope,
 		req.Tenant,
-		req.Client,
 		func(
 			ctx context.Context,
 			tx *sql.Tx,
@@ -121,7 +120,6 @@ func (r Runner) RunDown(ctx context.Context, req DownRequest) error {
 		ctx,
 		req.Scope,
 		req.Tenant,
-		req.Client,
 		func(
 			ctx context.Context,
 			tx *sql.Tx,
@@ -214,7 +212,6 @@ func (r Runner) RunStatus(ctx context.Context, req StatusRequest) error {
 		ctx,
 		req.Scope,
 		req.Tenant,
-		req.Client,
 		func(
 			ctx context.Context,
 			tx *sql.Tx,
@@ -246,7 +243,6 @@ func (r Runner) EachSchema(
 	ctx context.Context,
 	scope Scope,
 	tenant string,
-	client string,
 	fn SchemaFunc,
 ) error {
 	tx, err := r.store.Begin(ctx)
@@ -271,7 +267,7 @@ func (r Runner) EachSchema(
 		}
 
 	case ScopeTenant:
-		tenants, err := r.store.Tenants(ctx, tx, tenant, client)
+		tenants, err := r.store.Tenants(ctx, tx, tenant)
 		if err != nil {
 			return err
 		}
@@ -280,8 +276,6 @@ func (r Runner) EachSchema(
 			switch {
 			case tenant != "":
 				return fmt.Errorf("tenant not found: %s", tenant)
-			case client != "":
-				return fmt.Errorf("client not found: %s", client)
 			default:
 				return fmt.Errorf("no tenants found")
 			}

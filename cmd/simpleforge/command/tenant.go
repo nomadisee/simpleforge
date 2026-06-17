@@ -26,16 +26,11 @@ func tenantCommand() *cobra.Command {
 
 func tenantStatusCommand() *cobra.Command {
 	var tenant string
-	var client string
 
 	cmd := &cobra.Command{
 		Use:   "status",
 		Short: "Show tenant migration status",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if tenant != "" && client != "" {
-				return errors.New("--tenant and --client cannot be used together")
-			}
-
 			runr, cleanup, err := newRunner()
 			if err != nil {
 				return err
@@ -47,14 +42,12 @@ func tenantStatusCommand() *cobra.Command {
 				runner.StatusRequest{
 					Scope:  runner.ScopeTenant,
 					Tenant: tenant,
-					Client: client,
 				},
 			)
 		},
 	}
 
 	cmd.Flags().StringVar(&tenant, "tenant", "", "target tenant schema")
-	cmd.Flags().StringVar(&client, "client", "", "target client name")
 
 	return cmd
 }
@@ -63,16 +56,12 @@ func tenantUpCommand() *cobra.Command {
 	var all bool
 	var version string
 	var tenant string
-	var client string
 	var dryRun bool
 
 	cmd := &cobra.Command{
 		Use:   "up",
 		Short: "Run tenant migrations forward",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if tenant != "" && client != "" {
-				return errors.New("--tenant and --client cannot be used together")
-			}
 			if all && version != "" {
 				return errors.New("--all and --version cannot be used together")
 			}
@@ -90,7 +79,6 @@ func tenantUpCommand() *cobra.Command {
 					All:     all,
 					Version: version,
 					Tenant:  tenant,
-					Client:  client,
 					DryRun:  dryRun,
 				},
 			)
@@ -100,7 +88,6 @@ func tenantUpCommand() *cobra.Command {
 	cmd.Flags().BoolVar(&all, "all", false, "run all pending migrations")
 	cmd.Flags().StringVar(&version, "version", "", "run through version")
 	cmd.Flags().StringVar(&tenant, "tenant", "", "target tenant schema")
-	cmd.Flags().StringVar(&client, "client", "", "target client name")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "print plan without executing")
 
 	return cmd
@@ -110,7 +97,6 @@ func tenantDownCommand() *cobra.Command {
 	var all bool
 	var version string
 	var tenant string
-	var client string
 	var dryRun bool
 
 	cmd := &cobra.Command{
@@ -119,9 +105,6 @@ func tenantDownCommand() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if all {
 				return errors.New("down --all is not supported")
-			}
-			if tenant != "" && client != "" {
-				return errors.New("--tenant and --client cannot be used together")
 			}
 
 			runr, cleanup, err := newRunner()
@@ -136,7 +119,6 @@ func tenantDownCommand() *cobra.Command {
 					Scope:   runner.ScopeTenant,
 					Version: version,
 					Tenant:  tenant,
-					Client:  client,
 					DryRun:  dryRun,
 				},
 			)
@@ -146,7 +128,6 @@ func tenantDownCommand() *cobra.Command {
 	cmd.Flags().BoolVar(&all, "all", false, "not supported")
 	cmd.Flags().StringVar(&version, "version", "", "rollback through version")
 	cmd.Flags().StringVar(&tenant, "tenant", "", "target tenant schema")
-	cmd.Flags().StringVar(&client, "client", "", "target client name")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "print plan without executing")
 
 	return cmd

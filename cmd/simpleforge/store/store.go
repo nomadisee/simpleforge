@@ -20,7 +20,6 @@ type Store struct {
 
 type Tenant struct {
 	SchemaName string
-	ClientName string
 }
 
 func New(cfg config.Config) (*Store, error) {
@@ -60,19 +59,12 @@ func (s *Store) Tenants(
 	ctx context.Context,
 	tx *sql.Tx,
 	tenant string,
-	client string,
 ) ([]Tenant, error) {
 	query := `
 		SELECT
-			t.schema_name,
-			c.name
+			t.schema_name
 		FROM public.tenant t
-		JOIN public.client c
-			ON c.id = t.client_id
-		WHERE
-			($1 = '' OR t.schema_name = $1)
-		AND
-			($2 = '' OR c.name = $2)
+		WHERE ($1 = '' OR t.schema_name = $1)
 		ORDER BY t.schema_name
 	`
 
@@ -80,7 +72,6 @@ func (s *Store) Tenants(
 		ctx,
 		query,
 		tenant,
-		client,
 	)
 	if err != nil {
 		return nil, err
@@ -94,7 +85,6 @@ func (s *Store) Tenants(
 
 		if err := rows.Scan(
 			&tenant.SchemaName,
-			&tenant.ClientName,
 		); err != nil {
 			return nil, err
 		}

@@ -32,7 +32,6 @@ type fakeStore struct {
 	deleteErr       error
 
 	tenantArg string
-	clientArg string
 
 	ensured []string
 	execs   []execCall
@@ -63,9 +62,8 @@ func (s *fakeStore) AdvisoryLock(ctx context.Context, tx *sql.Tx) error {
 	return s.advisoryLockErr
 }
 
-func (s *fakeStore) Tenants(ctx context.Context, tx *sql.Tx, tenant string, client string) ([]store.Tenant, error) {
+func (s *fakeStore) Tenants(ctx context.Context, tx *sql.Tx, tenant string) ([]store.Tenant, error) {
 	s.tenantArg = tenant
-	s.clientArg = client
 	return s.tenants, s.tenantsErr
 }
 
@@ -139,7 +137,7 @@ func TestRunStatusTenantPassesSelectorsAndErrorsWhenNoTenantMatches(t *testing.T
 func TestRunUpTenantExecutesPlanAndRecordsVersions(t *testing.T) {
 	r, fs, cleanup := newTestRunnerCommit(t)
 	defer cleanup()
-	fs.tenants = []store.Tenant{{SchemaName: "simpleforge", ClientName: "client"}}
+	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 	fs.applied = map[string]map[string]bool{"simpleforge": {"001": true}}
 
 	err := r.RunUp(context.Background(), UpRequest{Scope: ScopeTenant, Tenant: "simpleforge", All: true})
@@ -155,7 +153,7 @@ func TestRunUpTenantExecutesPlanAndRecordsVersions(t *testing.T) {
 func TestRunUpDryRunDoesNotExecuteOrRecord(t *testing.T) {
 	r, fs, cleanup := newTestRunnerCommit(t)
 	defer cleanup()
-	fs.tenants = []store.Tenant{{SchemaName: "simpleforge", ClientName: "client"}}
+	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 
 	err := r.RunUp(context.Background(), UpRequest{Scope: ScopeTenant, DryRun: true, All: true})
 	if err != nil {
@@ -172,7 +170,7 @@ func TestRunUpDryRunDoesNotExecuteOrRecord(t *testing.T) {
 func TestRunUpReturnsExecutionError(t *testing.T) {
 	r, fs, cleanup := newTestRunnerRollback(t)
 	defer cleanup()
-	fs.tenants = []store.Tenant{{SchemaName: "simpleforge", ClientName: "client"}}
+	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 	fs.execErr = errors.New("boom")
 
 	err := r.RunUp(context.Background(), UpRequest{Scope: ScopeTenant})
@@ -184,7 +182,7 @@ func TestRunUpReturnsExecutionError(t *testing.T) {
 func TestRunUpReturnsInsertError(t *testing.T) {
 	r, fs, cleanup := newTestRunnerRollback(t)
 	defer cleanup()
-	fs.tenants = []store.Tenant{{SchemaName: "simpleforge", ClientName: "client"}}
+	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 	fs.insertErr = errors.New("boom")
 
 	err := r.RunUp(context.Background(), UpRequest{Scope: ScopeTenant})
@@ -196,7 +194,7 @@ func TestRunUpReturnsInsertError(t *testing.T) {
 func TestRunDownExecutesPlanAndDeletesVersions(t *testing.T) {
 	r, fs, cleanup := newTestRunnerCommit(t)
 	defer cleanup()
-	fs.tenants = []store.Tenant{{SchemaName: "simpleforge", ClientName: "client"}}
+	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 	fs.applied = map[string]map[string]bool{"simpleforge": {"001": true, "002": true}}
 
 	err := r.RunDown(context.Background(), DownRequest{Scope: ScopeTenant, Tenant: "simpleforge"})
@@ -211,7 +209,7 @@ func TestRunDownExecutesPlanAndDeletesVersions(t *testing.T) {
 func TestRunDownDryRunDoesNotExecuteOrDelete(t *testing.T) {
 	r, fs, cleanup := newTestRunnerCommit(t)
 	defer cleanup()
-	fs.tenants = []store.Tenant{{SchemaName: "simpleforge", ClientName: "client"}}
+	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 	fs.applied = map[string]map[string]bool{"simpleforge": {"001": true, "002": true}}
 
 	err := r.RunDown(context.Background(), DownRequest{Scope: ScopeTenant, DryRun: true})
@@ -229,7 +227,7 @@ func TestRunDownDryRunDoesNotExecuteOrDelete(t *testing.T) {
 func TestRunDownReturnsDeleteError(t *testing.T) {
 	r, fs, cleanup := newTestRunnerRollback(t)
 	defer cleanup()
-	fs.tenants = []store.Tenant{{SchemaName: "simpleforge", ClientName: "client"}}
+	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 	fs.applied = map[string]map[string]bool{"simpleforge": {"001": true, "002": true}}
 	fs.deleteErr = errors.New("boom")
 
@@ -242,7 +240,7 @@ func TestRunDownReturnsDeleteError(t *testing.T) {
 func TestRunDownReturnsExecutionError(t *testing.T) {
 	r, fs, cleanup := newTestRunnerRollback(t)
 	defer cleanup()
-	fs.tenants = []store.Tenant{{SchemaName: "simpleforge", ClientName: "client"}}
+	fs.tenants = []store.Tenant{{SchemaName: "simpleforge"}}
 	fs.applied = map[string]map[string]bool{"simpleforge": {"001": true, "002": true}}
 	fs.execErr = errors.New("boom")
 
@@ -252,23 +250,11 @@ func TestRunDownReturnsExecutionError(t *testing.T) {
 	}
 }
 
-func TestEachSchemaReturnsClientNotFound(t *testing.T) {
-	r, _, cleanup := newTestRunnerRollback(t)
-	defer cleanup()
-
-	err := r.EachSchema(context.Background(), ScopeTenant, "", "missing", func(ctx context.Context, tx *sql.Tx, schema string, migrations []loader.Migration) error {
-		return nil
-	})
-	if err == nil || !strings.Contains(err.Error(), "client not found") {
-		t.Fatalf("expected client not found, got %v", err)
-	}
-}
-
 func TestEachSchemaReturnsNoTenantsFound(t *testing.T) {
 	r, _, cleanup := newTestRunnerRollback(t)
 	defer cleanup()
 
-	err := r.EachSchema(context.Background(), ScopeTenant, "", "", func(ctx context.Context, tx *sql.Tx, schema string, migrations []loader.Migration) error {
+	err := r.EachSchema(context.Background(), ScopeTenant, "", func(ctx context.Context, tx *sql.Tx, schema string, migrations []loader.Migration) error {
 		return nil
 	})
 	if err == nil || !strings.Contains(err.Error(), "no tenants found") {

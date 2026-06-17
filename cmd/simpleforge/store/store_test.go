@@ -31,26 +31,20 @@ func TestTenants(t *testing.T) {
 	tx := begin(t, mock, s)
 	mock.ExpectQuery(regexp.QuoteMeta(`
 		SELECT
-			t.schema_name,
-			c.name
+			t.schema_name
 		FROM public.tenant t
-		JOIN public.client c
-			ON c.id = t.client_id
-		WHERE
-			($1 = '' OR t.schema_name = $1)
-		AND
-			($2 = '' OR c.name = $2)
+		WHERE ($1 = '' OR t.schema_name = $1)
 		ORDER BY t.schema_name
 	`)).
-		WithArgs("simpleforge", "client").
+		WithArgs("simpleforge").
 		WillReturnRows(sqlmock.NewRows([]string{"schema_name", "name"}).
-			AddRow("simpleforge", "client"))
+			AddRow("simpleforge"))
 
-	tenants, err := s.Tenants(context.Background(), tx, "simpleforge", "client")
+	tenants, err := s.Tenants(context.Background(), tx, "simpleforge")
 	if err != nil {
 		t.Fatalf("Tenants returned error: %v", err)
 	}
-	if len(tenants) != 1 || tenants[0].SchemaName != "simpleforge" || tenants[0].ClientName != "client" {
+	if len(tenants) != 1 || tenants[0].SchemaName != "simpleforge" {
 		t.Fatalf("unexpected tenants: %v", tenants)
 	}
 	rollback(t, mock, tx)

@@ -1,4 +1,3 @@
-DROP FUNCTION IF EXISTS public.set_last_edited();
 CREATE FUNCTION public.set_last_edited()
     RETURNS trigger AS $$
 BEGIN
