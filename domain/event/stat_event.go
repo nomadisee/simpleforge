@@ -33,11 +33,12 @@ func NewStatEvent(dto NewStatEventDto) (StatEvent, error) {
 	if !dto.Stat.IsValidValue(generic.Number(dto.Value)) {
 		return StatEvent{}, localerr.Validationf(
 			"invalid value for stat %q",
-			fmt.Sprintf("verify that value is between %d and %d",
+			fmt.Sprintf("verify that value is between %f and %f",
 				dto.Stat.ValueRange().Min(),
 				dto.Stat.ValueRange().Max(),
-				dto.Stat.Name(),
-			))
+			),
+			dto.Stat.Name(),
+		)
 	}
 
 	return StatEvent{
