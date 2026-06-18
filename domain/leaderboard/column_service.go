@@ -26,11 +26,11 @@ func NewColumns(dtos []ColumnDto) ([]Column, error) {
 	}
 
 	if len(localslice.Deduplicate(attributeColumns)) != len(attributeColumns) {
-		return nil, localerr.Validation("leaderboard must have unique attribute columns")
+		return nil, localerr.Validation("leaderboard must have unique attribute columns", "inspect your columns for duplicate attribute names")
 	}
 
 	if len(localslice.Deduplicate(statColumns)) != len(statColumns) {
-		return nil, localerr.Validation("leaderboard must have unique stat columns")
+		return nil, localerr.Validation("leaderboard must have unique stat columns", "inspect your columns for duplicate stat names")
 	}
 
 	return columns, nil

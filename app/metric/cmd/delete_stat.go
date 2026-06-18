@@ -38,15 +38,16 @@ func NewDeleteStatCmd(dispatcher localdispatch.Dispatcher, deleteStatRepo Delete
 
 func (c DeleteStatCmd) Execute(ctx context.Context, input DeleteStatInput) (DeleteStatOutput, error) {
 	var id metric.StatId
+	var m metric.Metric
 	var err error
 
-	localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
 		id, err = c.deleteStatRepo.DeleteStat(ctx, generic.Name(input.Name))
 		if err != nil {
 			return err
 		}
 
-		metric, err := metric.NewMetric(metric.MetricDto{
+		m, err = metric.NewMetric(metric.MetricDto{
 			MetricType: metric.StatMetric.String(),
 			Name:       input.Name,
 		})
@@ -54,9 +55,12 @@ func (c DeleteStatCmd) Execute(ctx context.Context, input DeleteStatInput) (Dele
 			return err
 		}
 
-		localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
-			OldMetric: metric,
+		err = localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
+			OldMetric: m,
 		})
+		if err != nil {
+			return err
+		}
 
 		return nil
 	})

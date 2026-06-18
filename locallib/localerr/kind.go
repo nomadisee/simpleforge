@@ -27,3 +27,16 @@ func (k Kind) Message(message string) string {
 
 	return definition.DefaultMessage
 }
+
+func (k Kind) Suggestion(suggestion string) string {
+	if suggestion != "" {
+		return suggestion
+	}
+
+	definition, ok := definitions[k]
+	if !ok && definition.DefaultMessage == "" {
+		return "no suggestion available"
+	}
+
+	return definition.DefaultMessage
+}

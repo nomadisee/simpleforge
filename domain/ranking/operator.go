@@ -32,7 +32,7 @@ var operators = []Operator{
 func NewOperator(s string) (Operator, error) {
 	operator := Operator(s)
 	if !localslice.Has(operators, operator) {
-		return "", localerr.Validationf("ranking formula operator %q is not supported", s)
+		return "", localerr.Validationf("ranking formula operator %q is not supported", "use one of add, subtract, multiply, divide, power, min, or max", s)
 	}
 
 	return operator, nil

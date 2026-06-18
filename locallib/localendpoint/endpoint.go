@@ -51,7 +51,7 @@ func methodHandler(method Method, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != methodString {
 			w.Header().Set("Allow", methodString)
-			WriteError(w, localerr.MethodNotAllowed("method not allowed"))
+			WriteError(w, localerr.MethodNotAllowed("method not allowed", ""))
 			return
 		}
 

@@ -20,7 +20,7 @@ type Player struct {
 
 func NewPlayer(dto PlayerDto) (Player, error) {
 	if len(strings.TrimSpace(dto.Name)) == 0 {
-		return Player{}, localerr.Validation("player name cannot be empty")
+		return Player{}, localerr.Validation("player name cannot be empty", "use a name that is neither spaces nor \"\"")
 	}
 
 	return Player{

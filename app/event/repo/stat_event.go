@@ -35,7 +35,7 @@ func NewStatEventRepo(statDb statDb, statEventDb StatEventDb) StatEventRepo {
 func (r StatEventRepo) InsertStatEvent(ctx context.Context, statEvent event.StatEvent) (event.StatEvent, error) {
 	err := r.statEventDb.InsertStatEvent(ctx, statEvent.Dto())
 	if localerr.IsUniqueViolation(err) {
-		return event.StatEvent{}, localerr.Conflict("event id has already been used")
+		return event.StatEvent{}, localerr.Conflict("event id has already been used", "try again later")
 	}
 	if err != nil {
 		return event.StatEvent{}, err

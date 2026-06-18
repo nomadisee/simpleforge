@@ -73,7 +73,7 @@ func Build() (App, error) {
 	rankingQueryRepo := ranking_repo.NewRankingQueryRepo(db.NewRankingDb(database))
 
 	// COMMAND
-	createAttributeCmd := metric_cmd.NewUpsertAttributeCmd(attributeCmdRepo)
+	createAttributeCmd := metric_cmd.NewUpsertAttributeCmd(dispatcher, attributeCmdRepo)
 	createStatCmd := metric_cmd.NewUpsertStatCmd(dispatcher, statCmdRepo)
 	createStatEventCommand := cmd.NewCreateStatEventCmd(statQueryRepo, statEventRepo)
 	createPlayerCommand := player_cmd.NewCreatePlayerCmd(playerRepo)

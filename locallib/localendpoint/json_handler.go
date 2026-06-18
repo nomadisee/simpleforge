@@ -30,7 +30,7 @@ func JSONHandler[TRequest any, TResponse any](
 				ctx = context.WithValue(ctx, localctx.TenantCtxKey{}, tenant)
 				apiKey := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
 				if apiKey == "" {
-					return nil, localerr.Unauthorized("unauthorized")
+					return nil, localerr.Unauthorized("unauthorized", "ensure your authorization header is valid for the tenant")
 				}
 
 				matched, err := CheckApiKey(ctx, config.db, tenant, apiKey)
@@ -39,7 +39,7 @@ func JSONHandler[TRequest any, TResponse any](
 				}
 
 				if !matched {
-					return nil, localerr.Unauthorized("unauthorized")
+					return nil, localerr.Unauthorized("unauthorized", "ensure your authorization header is valid for the tenant")
 				}
 			}
 
@@ -86,7 +86,7 @@ func decodeJSONBody[TRequest any](r *http.Request) (TRequest, error) {
 			return body, nil
 		}
 
-		return body, localerr.BadRequest("invalid JSON request body")
+		return body, localerr.BadRequest("invalid JSON request body", "inspect request for syntax errors")
 	}
 
 	return body, nil

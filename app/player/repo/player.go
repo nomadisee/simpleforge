@@ -37,7 +37,7 @@ func (r PlayerRepo) GetPlayerById(ctx context.Context, playerId player.PlayerId)
 func (r PlayerRepo) CreatePlayer(ctx context.Context, p player.Player) (player.Player, error) {
 	err := r.playerDb.InsertPlayer(ctx, p.Dto())
 	if localerr.IsUniqueViolation(err) {
-		return player.Player{}, localerr.Conflictf("player with id %q already exists", p.Id().UUID())
+		return player.Player{}, localerr.Conflictf("player with id %q already exists", "try again later", p.Id().UUID())
 	}
 	if err != nil {
 		return player.Player{}, err

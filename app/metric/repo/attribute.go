@@ -93,7 +93,7 @@ func (r AttributeRepo) UpsertAttribute(ctx context.Context, attribute metric.Att
 		func(ctx context.Context) error {
 			dto, err := r.attributeDb.UpsertAttributeWithOptions(ctx, attribute.Dto())
 			if localerr.IsUniqueViolation(err) {
-				return localerr.Conflictf("attribute %q could not be upserted due to a uniqueness conflict", attribute.Name())
+				return localerr.Conflictf("attribute %q could not be upserted due to a uniqueness conflict", "inspect attribute name", attribute.Name())
 			}
 			if err != nil {
 				return err

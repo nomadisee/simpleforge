@@ -83,6 +83,7 @@ func (r StatRepo) UpsertStat(
 			if invalidCount > 0 {
 				return localerr.Conflictf(
 					"%d existing stat events would fall outside the new range",
+					"consider new range or, if you wish to keep the existing events, use the clamp or retire invalid_event_behavior",
 					invalidCount,
 				)
 			}
@@ -127,7 +128,7 @@ func (r StatRepo) UpsertStat(
 			return nil
 
 		default:
-			return localerr.Validation("invalid invalid_event_behavior; expected reject, clamp, or retire")
+			return localerr.Validation("invalid invalid_event_behavior", "use expected reject, clamp, or retire")
 		}
 	})
 	if err != nil {

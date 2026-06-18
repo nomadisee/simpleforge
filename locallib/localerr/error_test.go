@@ -9,7 +9,7 @@ import (
 )
 
 func TestNormalizePreservesLocalError(t *testing.T) {
-	err := NotFound("attribute not found")
+	err := NotFound("attribute not found", "")
 
 	got := Normalize(err)
 

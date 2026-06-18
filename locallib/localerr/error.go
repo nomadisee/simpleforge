@@ -5,9 +5,10 @@ import (
 )
 
 type Error struct {
-	Kind    Kind
-	Message string
-	Err     error
+	Kind       Kind
+	Message    string
+	Suggestion string
+	Err        error
 }
 
 func (e Error) Error() string {
@@ -18,18 +19,20 @@ func (e Error) Unwrap() error {
 	return e.Err
 }
 
-func New(kind Kind, message string) Error {
+func New(kind Kind, message string, suggestion string) Error {
 	return Error{
-		Kind:    kind,
-		Message: message,
+		Kind:       kind,
+		Message:    message,
+		Suggestion: suggestion,
 	}
 }
 
-func Wrap(kind Kind, message string, err error) Error {
+func Wrap(kind Kind, message string, suggestion string, err error) Error {
 	return Error{
-		Kind:    kind,
-		Message: message,
-		Err:     err,
+		Kind:       kind,
+		Message:    message,
+		Suggestion: suggestion,
+		Err:        err,
 	}
 }
 

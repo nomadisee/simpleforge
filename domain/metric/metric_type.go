@@ -19,7 +19,7 @@ var (
 func NewMetricType(s string) (MetricType, error) {
 	metricType := MetricType(s)
 	if !localslice.Has(metricTypes, metricType) {
-		return "", localerr.Validationf("metric type %q is not supported", s)
+		return "", localerr.Validationf("metric type %q is not supported", "use type attribute or stat", s)
 	}
 
 	return metricType, nil

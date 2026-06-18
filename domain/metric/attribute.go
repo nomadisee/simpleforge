@@ -24,19 +24,19 @@ type Attribute struct {
 
 func NewAttribute(dto AttributeDto) (Attribute, error) {
 	if strings.TrimSpace(dto.Name) == "" {
-		return Attribute{}, localerr.Validation("attribute name cannot be empty")
+		return Attribute{}, localerr.Validation("attribute name cannot be empty", "use a name that is neither spaces nor \"\"")
 	}
 
 	if len(dto.Options) == 0 {
-		return Attribute{}, localerr.Validation("attribute must have at least one option")
+		return Attribute{}, localerr.Validation("attribute must have at least one option", "ensure your attribute has at least one option")
 	}
 
 	if localslice.HasDuplicate(localslice.Map(dto.Options, func(a AttributeOptionDto) string { return a.Name })) {
-		return Attribute{}, localerr.Validation("attribute cannot contain duplicate options")
+		return Attribute{}, localerr.Validation("attribute cannot contain duplicate options", "inspect your options for duplicate names")
 	}
 
 	if localslice.HasDuplicate(localslice.Map(dto.Options, func(a AttributeOptionDto) int { return a.Ordering })) {
-		return Attribute{}, localerr.Validation("attribute cannot contain duplicate orderings")
+		return Attribute{}, localerr.Validation("attribute cannot contain duplicate orderings", "use an ordering like 1, 2, 3, etc. that is unique for each option")
 	}
 
 	options := make([]AttributeOption, 0, len(dto.Options))

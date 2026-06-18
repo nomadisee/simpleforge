@@ -30,7 +30,7 @@ type Stat struct {
 
 func NewStat(dto NewStatDto) (Stat, error) {
 	if strings.TrimSpace(dto.Name) == "" {
-		return Stat{}, localerr.Validation("stat name cannot be empty")
+		return Stat{}, localerr.Validation("stat name cannot be empty", "use a name that is neither spaces nor \"\"")
 	}
 
 	if dto.MinValue == nil {

@@ -47,10 +47,12 @@ func NewUpsertStatCmd(dispatcher localdispatch.Dispatcher, statRepo StatRepo) Up
 
 func (c UpsertStatCmd) Execute(ctx context.Context, input UpsertStatInput) (UpsertStatOutput, error) {
 	var stat metric.Stat
+	var m metric.Metric
+	var invalidEventBehavior event.InvalidEventBehavior
 	var err error
 
-	localctx.WithinTx(ctx, func(ctx context.Context) error {
-		invalidEventBehavior, err := event.NewInvalidEventBehavior(input.InvalidEventBehavior)
+	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
+		invalidEventBehavior, err = event.NewInvalidEventBehavior(input.InvalidEventBehavior)
 		if err != nil {
 			return err
 		}
@@ -69,7 +71,7 @@ func (c UpsertStatCmd) Execute(ctx context.Context, input UpsertStatInput) (Upse
 			return err
 		}
 
-		metric, err := metric.NewMetric(metric.MetricDto{
+		m, err = metric.NewMetric(metric.MetricDto{
 			MetricType: metric.StatMetric.String(),
 			Name:       stat.Name().String(),
 		})
@@ -77,10 +79,13 @@ func (c UpsertStatCmd) Execute(ctx context.Context, input UpsertStatInput) (Upse
 			return err
 		}
 
-		localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
-			OldMetric: metric,
+		err = localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
+			OldMetric: m,
 			Stat:      &stat,
 		})
+		if err != nil {
+			return err
+		}
 
 		return nil
 	})

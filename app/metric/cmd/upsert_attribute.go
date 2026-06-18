@@ -42,17 +42,19 @@ type UpsertAttributeCmd struct {
 	attributeRepo AttributeRepo
 }
 
-func NewUpsertAttributeCmd(attributeRepo AttributeRepo) UpsertAttributeCmd {
+func NewUpsertAttributeCmd(dispatcher localdispatch.Dispatcher, attributeRepo AttributeRepo) UpsertAttributeCmd {
 	return UpsertAttributeCmd{
+		dispatcher:    dispatcher,
 		attributeRepo: attributeRepo,
 	}
 }
 
 func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeInput) (UpsertAttributeOutput, error) {
 	var attribute metric.Attribute
+	var m metric.Metric
 	var err error
 
-	localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
 		attribute, err = metric.NewAttribute(metric.AttributeDto{
 			Name: input.Name,
 			Options: localslice.Map(input.Options, func(a UpsertAttributeOptionInput) metric.AttributeOptionDto {
@@ -71,7 +73,7 @@ func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeIn
 			return err
 		}
 
-		metric, err := metric.NewMetric(metric.MetricDto{
+		m, err = metric.NewMetric(metric.MetricDto{
 			MetricType: metric.AttributeMetric.String(),
 			Name:       attribute.Name().String(),
 		})
@@ -79,10 +81,13 @@ func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeIn
 			return err
 		}
 
-		localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
-			OldMetric: metric,
+		err = localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
+			OldMetric: m,
 			Attribute: &attribute,
 		})
+		if err != nil {
+			return err
+		}
 
 		return nil
 	})

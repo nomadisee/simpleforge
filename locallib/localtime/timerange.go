@@ -12,7 +12,7 @@ type TimeRange struct {
 
 func NewTimeRange(startTime time.Time, endTime *time.Time) (TimeRange, error) {
 	if endTime != nil && endTime.Before(startTime) {
-		return TimeRange{}, localerr.Validation("end time must be after start time")
+		return TimeRange{}, localerr.Validation("end time must be after start time", "ensure your end time is after your start time")
 	}
 
 	return TimeRange{

@@ -30,6 +30,6 @@ func NewInvalidEventBehavior(str string) (InvalidEventBehavior, error) {
 		InvalidEventBehaviorRetire:
 		return behavior, nil
 	default:
-		return "", localerr.Validation("invalid invalid_event_behavior; expected reject, clamp, or retire")
+		return "", localerr.Validation("invalid invalid_event_behavior", "use expected reject, clamp, or retire")
 	}
 }

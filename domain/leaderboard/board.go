@@ -50,7 +50,7 @@ func NewBoard(
 ) (Board, error) {
 	trimmedBoardName := strings.TrimSpace(dto.Name)
 	if trimmedBoardName == "" {
-		return Board{}, localerr.Validation("leaderboard name cannot be empty")
+		return Board{}, localerr.Validation("leaderboard name cannot be empty", "use a name that is neither spaces nor \"\"")
 	}
 
 	columns, err := NewColumns(dto.Columns)
@@ -93,19 +93,19 @@ func validateColumnReferences(
 
 		if column.IsStat() {
 			if _, ok := statsByName[name]; !ok {
-				return localerr.Validationf("stat column %q does not exist", name)
+				return localerr.Validationf("stat column %q does not exist", "verify stat has been created", name)
 			}
 			continue
 		}
 
 		if column.IsAttribute() {
 			if _, ok := attributesByName[name]; !ok {
-				return localerr.Validationf("attribute column %q does not exist", name)
+				return localerr.Validationf("attribute column %q does not exist", "verify attribute has been created", name)
 			}
 			continue
 		}
 
-		return localerr.Validationf("unknown column type for %q", column.MetricType().String())
+		return localerr.Validationf("unknown column type for %q", "use type attribute or stat", column.MetricType().String())
 	}
 
 	return nil

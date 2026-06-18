@@ -22,11 +22,15 @@ func CheckApiKey(ctx context.Context, db *localdb.DB, tenantSchema string, beare
     		SET last_used_at = NOW()
     		FROM matched_key mk
     		WHERE ak.id = mk.id
+			AND (
+    			ak.last_used_at IS NULL
+    			OR ak.last_used_at < NOW() - INTERVAL '5 minutes'
+			)
     		RETURNING ak.id
 		)
 		SELECT EXISTS (
     		SELECT 1
-    		FROM updated_key
+    		FROM matched_key
 		) AS matched;
 	`
 

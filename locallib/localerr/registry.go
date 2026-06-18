@@ -99,16 +99,16 @@ func Normalize(err error) Error {
 	// POSTGRES
 
 	case IsNoRows(err):
-		return Wrap(KindNotFound, "resource not found", err)
+		return Wrap(KindNotFound, "resource not found", "", err)
 
 	case IsUniqueViolation(err):
-		return Wrap(KindConflict, "duplicate resource", err)
+		return Wrap(KindConflict, "duplicate resource", "", err)
 
 	case IsForeignKeyViolation(err):
-		return Wrap(KindBadRequest, "invalid reference", err)
+		return Wrap(KindBadRequest, "invalid reference", "", err)
 
 	case IsCheckViolation(err):
-		return Wrap(KindBadRequest, "invalid request", err)
+		return Wrap(KindBadRequest, "invalid request", "", err)
 
 	// DEFAULT
 

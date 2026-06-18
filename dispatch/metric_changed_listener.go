@@ -207,8 +207,8 @@ func (l MetricChangedLeaderboardListener) updateBoardStat(board leaderboard.Boar
 	}
 
 	if event.OldMetric.Name().String() != event.Stat.Name().String() {
-		board.RenameColumn(event.OldMetric.Name(), event.Attribute.Name())
-		board.RenameFormulaStat(event.OldMetric.Name(), event.Attribute.Name())
+		board.RenameColumn(event.OldMetric.Name(), event.Stat.Name())
+		board.RenameFormulaStat(event.OldMetric.Name(), event.Stat.Name())
 	}
 
 	return board, true

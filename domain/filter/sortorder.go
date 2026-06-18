@@ -19,7 +19,7 @@ var (
 func NewSortOrder(s string) (SortOrder, error) {
 	sortOrder := SortOrder(s)
 	if !localslice.Has(sortOrders, sortOrder) {
-		return sortOrder, localerr.Validation("sort order is not supported")
+		return sortOrder, localerr.Validation("sort order is not supported", "use ASC or DESC")
 	}
 
 	return sortOrder, nil

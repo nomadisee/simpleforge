@@ -48,5 +48,5 @@ func requestErrorMiddleware(next http.Handler) http.Handler {
 }
 
 func panicBadRequest(err error) {
-	panic(localerr.Wrap(localerr.KindBadRequest, err.Error(), err))
+	panic(localerr.Wrap(localerr.KindBadRequest, err.Error(), "inspect your request", err))
 }

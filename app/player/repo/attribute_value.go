@@ -56,7 +56,7 @@ func (c AttributeValueRepo) GetAttributeValues(
 func (r AttributeValueRepo) UpsertAttributeValue(ctx context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error) {
 	err := r.attributeValueDb.UpsertAttributeValue(ctx, attributeValue.Dto())
 	if localerr.IsUniqueViolation(err) {
-		return player.AttributeValue{}, localerr.Conflict("player already has a value for this attribute")
+		return player.AttributeValue{}, localerr.Conflict("player already has a value for this attribute", "delete the existing value and try again")
 	}
 	if err != nil {
 		return player.AttributeValue{}, err

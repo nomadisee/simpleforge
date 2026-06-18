@@ -2,7 +2,6 @@ package db
 
 import (
 	"context"
-	"fmt"
 	"simpleforge/domain/player"
 	"simpleforge/locallib/localdb"
 	"simpleforge/locallib/localerr"
@@ -64,8 +63,10 @@ func (d PlayerDb) UpdatePlayer(
 	}
 
 	if result.RowsAffected() == 0 {
-		return localerr.NotFound(
-			fmt.Sprintf("player %s not found", model.Id),
+		return localerr.NotFoundf(
+			"player %s not found",
+			"inspect player name",
+			model.Id,
 		)
 	}
 

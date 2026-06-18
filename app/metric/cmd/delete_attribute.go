@@ -38,15 +38,16 @@ func NewDeleteAttributeCmd(dispatcher localdispatch.Dispatcher, deleteAttributeR
 
 func (c DeleteAttributeCmd) Execute(ctx context.Context, input DeleteAttributeInput) (DeleteAttributeOutput, error) {
 	var id metric.AttributeId
+	var m metric.Metric
 	var err error
 
-	localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
 		id, err = c.deleteAttributeRepo.DeleteAttribute(ctx, generic.Name(input.Name))
 		if err != nil {
 			return err
 		}
 
-		metric, err := metric.NewMetric(metric.MetricDto{
+		m, err = metric.NewMetric(metric.MetricDto{
 			MetricType: metric.AttributeMetric.String(),
 			Name:       input.Name,
 		})
@@ -54,12 +55,18 @@ func (c DeleteAttributeCmd) Execute(ctx context.Context, input DeleteAttributeIn
 			return err
 		}
 
-		localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
-			OldMetric: metric,
+		err = localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
+			OldMetric: m,
 		})
+		if err != nil {
+			return err
+		}
 
 		return nil
 	})
+	if err != nil {
+		return DeleteAttributeOutput{}, err
+	}
 
 	return DeleteAttributeOutput{
 		Id:   id.UUID(),
