@@ -51,10 +51,18 @@ func (c UpdatePlayerCmd) Execute(ctx context.Context, input UpdatePlayerInput) (
 		return UpdatePlayerOutput{}, err
 	}
 
-	logger.Info("update player completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return UpdatePlayerOutput{
+	output := UpdatePlayerOutput{
 		Id:   player.Id().UUID(),
 		Name: player.Name().String(),
-	}, nil
+	}
+
+	logger.Info(
+		"update player completed",
+		"player_id", output.Id,
+		"player_name", output.Name,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

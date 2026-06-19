@@ -42,10 +42,18 @@ func (c DeleteBoardCmd) Execute(ctx context.Context, input DeleteBoardInput) (De
 		return DeleteBoardOutput{}, err
 	}
 
-	logger.Info("delete board completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return DeleteBoardOutput{
+	output := DeleteBoardOutput{
 		Id:   id.UUID(),
 		Name: input.Name,
-	}, nil
+	}
+
+	logger.Info(
+		"delete board completed",
+		"board_id", output.Id,
+		"board_name", output.Name,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

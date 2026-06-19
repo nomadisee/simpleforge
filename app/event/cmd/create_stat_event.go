@@ -79,12 +79,21 @@ func (c CreateStatEventCmd) Execute(ctx context.Context, input CreateStatEventIn
 		return CreateStatEventOutput{}, err
 	}
 
-	logger.Info("create stat event completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return CreateStatEventOutput{
+	output := CreateStatEventOutput{
 		Id:       statEvent.Id().UUID(),
 		PlayerId: statEvent.PlayerId().UUID(),
 		StatName: statEvent.Stat().Name().String(),
 		Value:    statEvent.Value().Ordinal(),
-	}, nil
+	}
+
+	logger.Info(
+		"create stat event completed",
+		"stat_event_id", output.Id,
+		"player_id", output.PlayerId,
+		"stat_name", output.StatName,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

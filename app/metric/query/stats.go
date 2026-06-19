@@ -34,11 +34,18 @@ func (q StatsQuery) Execute(ctx context.Context) (GetStatsOutput, error) {
 		return GetStatsOutput{}, err
 	}
 
-	logger.Info("get stats completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return GetStatsOutput{
+	output := GetStatsOutput{
 		Stats: localslice.Map(stats, q.statToGetStatByNameOutput),
-	}, nil
+	}
+
+	logger.Info(
+		"get stats completed",
+		"result_count", len(output.Stats),
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }
 
 func (q StatsQuery) statToGetStatByNameOutput(stat metric.Stat) GetStatByNameOutput {

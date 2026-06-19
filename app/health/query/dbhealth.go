@@ -32,7 +32,16 @@ func (q DbHealthQuery) Execute(ctx context.Context) (DbHealthResponse, error) {
 		return DbHealthResponse{}, err
 	}
 
-	return DbHealthResponse{
+	output := DbHealthResponse{
 		Status: "ok",
-	}, nil
+	}
+
+	logger.Info(
+		"get db health completed",
+		"status", output.Status,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

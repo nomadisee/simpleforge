@@ -42,9 +42,7 @@ func (q GetAttributeValuesQuery) Execute(ctx context.Context, input GetAttribute
 		return GetAttributeValuesOutput{}, err
 	}
 
-	logger.Info("get attribute values completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return GetAttributeValuesOutput{
+	output := GetAttributeValuesOutput{
 		PlayerId: input.PlayerId,
 		AttributeValues: localslice.Map(attributeValues, func(attributeValue player.AttributeValue) GetAttributeValueOutput {
 			attribute := attributeValue.Attribute()
@@ -53,5 +51,15 @@ func (q GetAttributeValuesQuery) Execute(ctx context.Context, input GetAttribute
 				AttributeOptionName: attributeValue.Option().Name().String(),
 			}
 		}),
-	}, nil
+	}
+
+	logger.Info(
+		"get attribute values completed",
+		"player_id", output.PlayerId,
+		"result_count", len(output.AttributeValues),
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

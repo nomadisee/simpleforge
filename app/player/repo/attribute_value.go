@@ -38,7 +38,11 @@ func (c AttributeValueRepo) GetAttributeValue(
 
 	dto, err := c.attributeValueDb.GetAttributeValue(ctx, playerId.UUID(), attributeId.UUID())
 	if err != nil {
-		logger.Error("failed to get attribute value", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to get attribute value because attribute value was not found", "player_id", playerId.UUID(), "attribute_id", attributeId.UUID(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to get attribute value", "player_id", playerId.UUID(), "attribute_id", attributeId.UUID(), locallog.ErrorKey, err)
+		}
 		return player.AttributeValue{}, err
 	}
 
@@ -93,7 +97,11 @@ func (r AttributeValueRepo) DeleteAttributeValue(
 		attributeName.String(),
 	)
 	if err != nil {
-		logger.Error("failed to delete attribute value", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to delete attribute value because attribute value was not found", "player_id", playerId.UUID(), "attribute_name", attributeName.String(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to delete attribute value", "player_id", playerId.UUID(), "attribute_name", attributeName.String(), locallog.ErrorKey, err)
+		}
 		return player.PlayerId{}, "", err
 	}
 

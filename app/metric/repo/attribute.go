@@ -39,7 +39,11 @@ func (c AttributeRepo) GetAttributeByName(ctx context.Context, name generic.Name
 	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
 		attributeDto, err := c.attributeDb.GetAttributeByName(ctx, name.String())
 		if err != nil {
-			logger.Error("failed to get attribute by name", locallog.ErrorKey, err)
+			if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+				logger.Warn("failed to get attribute by name because attribute was not found", "attribute_name", name.String(), locallog.ErrorKey, err)
+			} else {
+				logger.Error("failed to get attribute by name", "attribute_name", name.String(), locallog.ErrorKey, err)
+			}
 			return err
 		}
 
@@ -118,7 +122,6 @@ func (r AttributeRepo) UpsertAttribute(ctx context.Context, attribute metric.Att
 		},
 	)
 	if err != nil {
-		logger.Error("failed to upsert attribute", locallog.ErrorKey, err)
 		return metric.Attribute{}, err
 	}
 
@@ -130,7 +133,11 @@ func (d AttributeRepo) DeleteAttribute(ctx context.Context, name generic.Name) (
 
 	id, err := d.attributeDb.DeleteAttribute(ctx, name.String())
 	if err != nil {
-		logger.Error("failed to delete attribute", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to delete attribute because attribute was not found", "attribute_name", name.String(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to delete attribute", "attribute_name", name.String(), locallog.ErrorKey, err)
+		}
 		return metric.AttributeId{}, err
 	}
 

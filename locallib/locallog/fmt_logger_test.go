@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"simpleforge/locallib/localctx"
 	"strings"
 	"testing"
 	"time"
@@ -26,7 +27,7 @@ func TestEnabledForContextClonesLoggerWithNewLevels(t *testing.T) {
 	logger := NewFmtLogger(false, map[slog.Level]struct{}{slog.LevelInfo: {}})
 	ctx := logger.EnabledForContext(context.Background(), map[slog.Level]struct{}{slog.LevelDebug: {}})
 
-	stored, ok := ctx.Value(LoggerKey{}).(*FmtLogger)
+	stored, ok := ctx.Value(localctx.LoggerKey{}).(*FmtLogger)
 	if !ok {
 		t.Fatalf("context did not contain *FmtLogger")
 	}

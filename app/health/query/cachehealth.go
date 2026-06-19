@@ -32,7 +32,16 @@ func (q CacheHealthQuery) Execute(ctx context.Context) (CacheHealthResponse, err
 		return CacheHealthResponse{}, err
 	}
 
-	return CacheHealthResponse{
+	output := CacheHealthResponse{
 		Status: "ok",
-	}, nil
+	}
+
+	logger.Info(
+		"get cache health completed",
+		"status", output.Status,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

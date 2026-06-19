@@ -48,10 +48,18 @@ func (c CreatePlayerCmd) Execute(ctx context.Context, input CreatePlayerInput) (
 		return CreatePlayerOutput{}, err
 	}
 
-	logger.Info("create player completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return CreatePlayerOutput{
+	output := CreatePlayerOutput{
 		Id:   player.Id().UUID(),
 		Name: player.Name().String(),
-	}, nil
+	}
+
+	logger.Info(
+		"create player completed",
+		"player_id", output.Id,
+		"player_name", output.Name,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

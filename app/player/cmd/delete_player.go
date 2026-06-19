@@ -40,9 +40,16 @@ func (c DeletePlayerCmd) Execute(ctx context.Context, input DeletePlayerInput) (
 		return DeletePlayerOutput{}, err
 	}
 
-	logger.Info("delete player completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return DeletePlayerOutput{
+	output := DeletePlayerOutput{
 		Id: id.UUID(),
-	}, nil
+	}
+
+	logger.Info(
+		"delete player completed",
+		"player_id", output.Id,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

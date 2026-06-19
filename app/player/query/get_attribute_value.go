@@ -75,11 +75,20 @@ func (q GetAttributeValueQuery) Execute(ctx context.Context, input GetAttributeV
 	}
 
 	attribute := attributeValue.Attribute()
-	logger.Info("get attribute value completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return GetAttributeValueOutput{
+	output := GetAttributeValueOutput{
 		PlayerId:            input.PlayerId,
 		AttributeName:       attribute.Name().String(),
 		AttributeOptionName: option.Name().String(),
-	}, nil
+	}
+
+	logger.Info(
+		"get attribute value completed",
+		"player_id", output.PlayerId,
+		"attribute_name", output.AttributeName,
+		"option_name", output.AttributeOptionName,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

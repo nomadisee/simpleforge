@@ -51,9 +51,9 @@ func JSONHandler[TRequest any, TResponse any](
 
 			if err != nil {
 				if status >= 500 {
-					logger.Info("request failed", locallog.ErrorKey, err)
+					logger.Error("request failed", locallog.ErrorKey, err)
 				} else {
-					logger.Info("request rejected", locallog.ErrorKey, err)
+					logger.Warn("request rejected", locallog.ErrorKey, err)
 				}
 
 				return resp, err

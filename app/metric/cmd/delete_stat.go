@@ -73,10 +73,18 @@ func (c DeleteStatCmd) Execute(ctx context.Context, input DeleteStatInput) (Dele
 		return DeleteStatOutput{}, err
 	}
 
-	logger.Info("delete stat completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return DeleteStatOutput{
+	output := DeleteStatOutput{
 		Id:   id.UUID(),
 		Name: input.Name,
-	}, nil
+	}
+
+	logger.Info(
+		"delete stat completed",
+		"stat_id", output.Id,
+		"stat_name", output.Name,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/leaderboard"
+	"simpleforge/locallib/localerr"
 	"simpleforge/locallib/locallog"
 
 	"github.com/google/uuid"
@@ -63,7 +64,11 @@ func (c BoardRepo) GetBoard(ctx context.Context, name generic.Name) (leaderboard
 
 	boardDto, err := c.boardDb.GetBoard(ctx, name.String())
 	if err != nil {
-		logger.Error("failed to get board", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to get board because board was not found", "board_name", name.String(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to get board", "board_name", name.String(), locallog.ErrorKey, err)
+		}
 		return leaderboard.Board{}, err
 	}
 
@@ -92,7 +97,11 @@ func (r BoardRepo) DeleteBoard(ctx context.Context, name generic.Name) (leaderbo
 
 	id, err := r.boardDb.DeleteBoard(ctx, name.String())
 	if err != nil {
-		logger.Error("failed to delete board", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to delete board because board was not found", "board_name", name.String(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to delete board", "board_name", name.String(), locallog.ErrorKey, err)
+		}
 		return leaderboard.BoardID{}, err
 	}
 

@@ -50,9 +50,7 @@ func (c AttributeQuery) Execute(ctx context.Context, input GetAttributeByNameInp
 		return GetAttributeByNameOutput{}, err
 	}
 
-	logger.Info("get attribute completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return GetAttributeByNameOutput{
+	output := GetAttributeByNameOutput{
 		Id:   attribute.Id().UUID(),
 		Name: attribute.Name().String(),
 		Options: localslice.Map(
@@ -65,5 +63,16 @@ func (c AttributeQuery) Execute(ctx context.Context, input GetAttributeByNameInp
 				}
 			},
 		),
-	}, nil
+	}
+
+	logger.Info(
+		"get attribute completed",
+		"attribute_id", output.Id,
+		"attribute_name", output.Name,
+		"result_count", len(output.Options),
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

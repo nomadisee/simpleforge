@@ -73,10 +73,18 @@ func (c DeleteAttributeCmd) Execute(ctx context.Context, input DeleteAttributeIn
 		return DeleteAttributeOutput{}, err
 	}
 
-	logger.Info("delete attribute completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return DeleteAttributeOutput{
+	output := DeleteAttributeOutput{
 		Id:   id.UUID(),
 		Name: input.Name,
-	}, nil
+	}
+
+	logger.Info(
+		"delete attribute completed",
+		"attribute_id", output.Id,
+		"attribute_name", output.Name,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

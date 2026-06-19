@@ -49,9 +49,16 @@ func (c DeleteStatEventCommand) Execute(
 		return DeleteStatEventOutput{}, err
 	}
 
-	logger.Info("delete stat event completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return DeleteStatEventOutput{
+	output := DeleteStatEventOutput{
 		Id: id.UUID(),
-	}, nil
+	}
+
+	logger.Info(
+		"delete stat event completed",
+		"stat_event_id", output.Id,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

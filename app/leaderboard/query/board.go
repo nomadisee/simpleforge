@@ -57,8 +57,8 @@ func NewGetBoardQuery(boardRepo BoardRepo) GetBoardQuery {
 }
 
 func (q GetBoardQuery) Execute(ctx context.Context, input GetBoardInput) (GetBoardOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "upsert_board")
-	logger.Info("upsert board started")
+	logger := locallog.AppLogger(ctx, domain, "get_board")
+	logger.Info("get board started")
 	logger.Debug("input", locallog.StructKey, input)
 
 	board, err := q.boardRepo.GetBoard(ctx, generic.Name(input.Name))
@@ -66,9 +66,18 @@ func (q GetBoardQuery) Execute(ctx context.Context, input GetBoardInput) (GetBoa
 		return GetBoardOutput{}, err
 	}
 
-	logger.Info("upsert board completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
+	output := q.boardToGetBoardOutput(board)
 
-	return q.boardToGetBoardOutput(board), nil
+	logger.Info(
+		"get board completed",
+		"board_id", output.Id,
+		"board_name", output.Name,
+		"result_count", len(output.Columns),
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }
 
 func (q GetBoardQuery) boardToGetBoardOutput(board leaderboard.Board) GetBoardOutput {

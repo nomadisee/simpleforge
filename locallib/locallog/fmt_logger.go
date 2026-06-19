@@ -131,6 +131,11 @@ func attrValue(value slog.Value) any {
 			group[attr.Key] = attrValue(attr.Value)
 		}
 		return group
+	case slog.KindAny:
+		if err, ok := value.Any().(error); ok {
+			return err.Error()
+		}
+		return value.Any()
 	default:
 		return value.Any()
 	}

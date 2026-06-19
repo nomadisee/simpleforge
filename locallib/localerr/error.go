@@ -43,16 +43,7 @@ func Is(err error, kind Kind) bool {
 }
 
 func HttpDefinition(err error) (int, string) {
-	var localErr Error
-	var definition Definition
-	var ok bool
-
-	if errors.As(err, &localErr) {
-		definition, ok = definitions[localErr.Kind]
-		if !ok {
-			return http.StatusInternalServerError, "something went wrong"
-		}
-	}
-
-	return definition.Status, http.StatusText(definition.Status)
+	localErr := Normalize(err)
+	status := localErr.Kind.Status()
+	return status, http.StatusText(status)
 }

@@ -149,9 +149,7 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 
 	boardDto := board.Dto()
 
-	logger.Info("upsert board completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return CreateBoardOutput{
+	output := CreateBoardOutput{
 		Id:   board.Id().UUID(),
 		Name: board.Name().String(),
 		Columns: localslice.Map(
@@ -166,7 +164,18 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 		StartDate:  board.TimeRange().StartTime(),
 		EndDate:    board.TimeRange().EndTime(),
 		LowestWins: boardDto.LowestWins,
-	}, nil
+	}
+
+	logger.Info(
+		"upsert board completed",
+		"board_id", output.Id,
+		"board_name", output.Name,
+		"result_count", len(output.Columns),
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }
 
 func (i CreateBoardFormulaInput) toRankingDto() ranking.NewFormulaDto {

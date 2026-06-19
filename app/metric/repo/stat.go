@@ -40,7 +40,11 @@ func (c StatRepo) GetStatByName(ctx context.Context, name generic.Name) (metric.
 
 	statDto, err := c.statDb.GetStatByName(ctx, name.String())
 	if err != nil {
-		logger.Error("failed to get stat by name", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to get stat by name because stat was not found", "stat_name", name.String(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to get stat by name", "stat_name", name.String(), locallog.ErrorKey, err)
+		}
 		return metric.Stat{}, err
 	}
 
@@ -73,7 +77,7 @@ func (r StatRepo) UpsertStat(
 
 		existing, found, err := r.statDb.GetActiveStatByNameForUpdate(ctx, dto.Name)
 		if err != nil {
-			logger.Error(err.Error(), locallog.ErrorKey, err)
+			logger.Error("failed to upsert stat", locallog.ErrorKey, err)
 			return err
 		}
 
@@ -92,7 +96,7 @@ func (r StatRepo) UpsertStat(
 		case "", event.InvalidEventBehaviorReject:
 			invalidCount, err := r.statDb.CountInvalidStatEvents(ctx, existing.Id, dto.MinValue, dto.MaxValue)
 			if err != nil {
-				logger.Error(err.Error(), locallog.ErrorKey, err)
+				logger.Error("failed to upsert stat", locallog.ErrorKey, err)
 				return err
 			}
 
@@ -102,13 +106,13 @@ func (r StatRepo) UpsertStat(
 					"consider new range or, if you wish to keep the existing events, use the clamp or retire invalid_event_behavior",
 					invalidCount,
 				)
-				logger.Warn(err.Error(), locallog.ErrorKey, err)
+				logger.Warn("upsert stat rejected because existing stat events would become invalid", "invalid_event_count", invalidCount, locallog.ErrorKey, err)
 				return err
 			}
 
 			updated, err := r.statDb.UpdateStatRange(ctx, existing.Id, dto.MinValue, dto.MaxValue)
 			if err != nil {
-				logger.Error(err.Error(), locallog.ErrorKey, err)
+				logger.Error("failed to upsert stat", locallog.ErrorKey, err)
 				return err
 			}
 
@@ -121,12 +125,12 @@ func (r StatRepo) UpsertStat(
 			// would fail the player_stat_event validation trigger.
 			updated, err := r.statDb.UpdateStatRange(ctx, existing.Id, dto.MinValue, dto.MaxValue)
 			if err != nil {
-				logger.Error(err.Error(), locallog.ErrorKey, err)
+				logger.Error("failed to upsert stat", locallog.ErrorKey, err)
 				return err
 			}
 
 			if err := r.statDb.ClampInvalidStatEvents(ctx, existing.Id, dto.MinValue, dto.MaxValue); err != nil {
-				logger.Error(err.Error(), locallog.ErrorKey, err)
+				logger.Error("failed to upsert stat", locallog.ErrorKey, err)
 				return err
 			}
 
@@ -137,13 +141,13 @@ func (r StatRepo) UpsertStat(
 			// For retire, update events first.
 			// Otherwise the trigger sees invalid event values under the new range.
 			if err := r.statDb.RetireInvalidStatEvents(ctx, existing.Id, dto.MinValue, dto.MaxValue); err != nil {
-				logger.Error(err.Error(), locallog.ErrorKey, err)
+				logger.Error("failed to upsert stat", locallog.ErrorKey, err)
 				return err
 			}
 
 			updated, err := r.statDb.UpdateStatRange(ctx, existing.Id, dto.MinValue, dto.MaxValue)
 			if err != nil {
-				logger.Error(err.Error(), locallog.ErrorKey, err)
+				logger.Error("failed to upsert stat", locallog.ErrorKey, err)
 				return err
 			}
 
@@ -152,12 +156,11 @@ func (r StatRepo) UpsertStat(
 
 		default:
 			err = localerr.Validation("invalid invalid_event_behavior", "use expected reject, clamp, or retire")
-			logger.Warn(err.Error(), locallog.ErrorKey, err)
+			logger.Warn("invalid invalid_event_behavior", locallog.ErrorKey, err)
 			return err
 		}
 	})
 	if err != nil {
-		logger.Error("failed to upsert stat", locallog.ErrorKey, err)
 		return metric.Stat{}, err
 	}
 
@@ -169,7 +172,11 @@ func (r StatRepo) DeleteStat(ctx context.Context, name generic.Name) (metric.Sta
 
 	id, err := r.statDb.DeleteStat(ctx, name.String())
 	if err != nil {
-		logger.Error("failed to delete stat", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to delete stat because stat was not found", "stat_name", name.String(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to delete stat", "stat_name", name.String(), locallog.ErrorKey, err)
+		}
 		return metric.StatId{}, err
 	}
 

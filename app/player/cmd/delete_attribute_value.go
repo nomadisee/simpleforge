@@ -54,10 +54,18 @@ func (c DeleteAttributeValueCmd) Execute(
 		return DeleteAttributeValueOutput{}, err
 	}
 
-	logger.Info("delete attribute value completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return DeleteAttributeValueOutput{
+	output := DeleteAttributeValueOutput{
 		PlayerId:      playerId.UUID(),
 		AttributeName: attributeName.String(),
-	}, nil
+	}
+
+	logger.Info(
+		"delete attribute value completed",
+		"player_id", output.PlayerId,
+		"attribute_name", output.AttributeName,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

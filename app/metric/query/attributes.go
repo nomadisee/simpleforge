@@ -34,11 +34,18 @@ func (c AttributesQuery) Execute(ctx context.Context) (GetAttributesOutput, erro
 		return GetAttributesOutput{}, err
 	}
 
-	logger.Info("get attributes completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return GetAttributesOutput{
+	output := GetAttributesOutput{
 		Attributes: localslice.Map(attributes, c.AttributeToGetAttributeOutput),
-	}, nil
+	}
+
+	logger.Info(
+		"get attributes completed",
+		"result_count", len(output.Attributes),
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }
 
 func (c AttributesQuery) AttributeToGetAttributeOutput(attribute metric.Attribute) GetAttributeByNameOutput {

@@ -31,7 +31,11 @@ func (r PlayerRepo) GetPlayerById(ctx context.Context, playerId player.PlayerId)
 
 	dto, err := r.playerDb.GetPlayerById(ctx, playerId.UUID())
 	if err != nil {
-		logger.Error("failed to get player by id", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to get player by id because player was not found", "player_id", playerId.UUID(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to get player by id", "player_id", playerId.UUID(), locallog.ErrorKey, err)
+		}
 		return player.Player{}, err
 	}
 
@@ -59,7 +63,11 @@ func (r PlayerRepo) UpdatePlayer(ctx context.Context, p player.Player) (player.P
 
 	err := r.playerDb.UpdatePlayer(ctx, p.Dto())
 	if err != nil {
-		logger.Error("failed to update player", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to update player because player was not found", "player_id", p.Id().UUID(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to update player", "player_id", p.Id().UUID(), locallog.ErrorKey, err)
+		}
 		return player.Player{}, err
 	}
 
@@ -71,7 +79,11 @@ func (r PlayerRepo) DeletePlayer(ctx context.Context, id player.PlayerId) (playe
 
 	deletedId, err := r.playerDb.DeletePlayer(ctx, id.UUID())
 	if err != nil {
-		logger.Error("failed to delete player", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to delete player because player was not found", "player_id", id.UUID(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to delete player", "player_id", id.UUID(), locallog.ErrorKey, err)
+		}
 		return player.PlayerId{}, err
 	}
 

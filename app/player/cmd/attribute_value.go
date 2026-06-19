@@ -89,11 +89,20 @@ func (c UpsertAttributeValueCmd) Execute(ctx context.Context, input UpsertAttrib
 	}
 
 	attribute := attributeValue.Attribute()
-	logger.Info("upsert attribute value completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return UpsertAttributeValueOutput{
+	output := UpsertAttributeValueOutput{
 		PlayerId:      attributeValue.PlayerId().UUID(),
 		AttributeName: attribute.Name().String(),
 		OptionName:    option.Name().String(),
-	}, nil
+	}
+
+	logger.Info(
+		"upsert attribute value completed",
+		"player_id", output.PlayerId,
+		"attribute_name", output.AttributeName,
+		"option_name", output.OptionName,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

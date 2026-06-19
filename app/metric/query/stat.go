@@ -46,12 +46,20 @@ func (q GetStatByNameQuery) Execute(ctx context.Context, input GetStatByNameInpu
 		return GetStatByNameOutput{}, err
 	}
 
-	logger.Info("get stat completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return GetStatByNameOutput{
+	output := GetStatByNameOutput{
 		Id:   stat.Id().UUID(),
 		Name: stat.Name().String(),
 		Min:  stat.ValueRange().Min(),
 		Max:  stat.ValueRange().Max(),
-	}, nil
+	}
+
+	logger.Info(
+		"get stat completed",
+		"stat_id", output.Id,
+		"stat_name", output.Name,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

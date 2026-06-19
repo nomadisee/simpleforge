@@ -4,6 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/player"
+	"simpleforge/locallib/localerr"
 	"simpleforge/locallib/locallog"
 
 	"github.com/google/uuid"
@@ -41,7 +42,11 @@ func (c StatValueRepo) GetStatValue(ctx context.Context, playerId player.PlayerI
 
 	statValue, err := c.statValueDb.GetStatValue(ctx, playerId.UUID(), statName.String())
 	if err != nil {
-		logger.Error("failed to get stat value", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to get stat value because stat value was not found", "player_id", playerId.UUID(), "stat_name", statName.String(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to get stat value", "player_id", playerId.UUID(), "stat_name", statName.String(), locallog.ErrorKey, err)
+		}
 		return player.StatValueDto{}, err
 	}
 

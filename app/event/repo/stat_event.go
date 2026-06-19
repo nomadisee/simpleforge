@@ -54,7 +54,11 @@ func (r StatEventRepo) DeleteStatEvent(ctx context.Context, id event.StatEventId
 
 	deletedId, err := r.statEventDb.DeleteStatEvent(ctx, id.UUID())
 	if err != nil {
-		logger.Error("failed to delete stat event", locallog.ErrorKey, err)
+		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
+			logger.Warn("failed to delete stat event because stat event was not found", "stat_event_id", id.UUID(), locallog.ErrorKey, err)
+		} else {
+			logger.Error("failed to delete stat event", "stat_event_id", id.UUID(), locallog.ErrorKey, err)
+		}
 		return event.StatEventId{}, err
 	}
 

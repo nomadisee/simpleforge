@@ -14,7 +14,7 @@ func TestWithFmtLoggerInstallsUsableUniversalAndDomainLoggers(t *testing.T) {
 		t.Fatalf("UniversalLogger returned nil")
 	}
 
-	domainLogger := AppLogger(ctx, "leaderboard")
+	domainLogger := AppLogger(ctx, "leaderboard", "test")
 	if domainLogger == nil {
 		t.Fatalf("AppLogger returned nil")
 	}

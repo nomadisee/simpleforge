@@ -50,11 +50,17 @@ func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event eve
 
 	logger.Info("leaderboard listener triggered for metric changed", "metric_name", event.OldMetric.Name().String())
 	logger.Debug("input", locallog.StructKey, event)
+
+	var boardsScanned int
+	var boardsUpdated int
+	var boardsDisabled int
+
 	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
 		boards, err := l.boardRepo.GetBoards(ctx)
 		if err != nil {
 			return err
 		}
+		boardsScanned = len(boards)
 
 		allStats, err := l.statsRepo.GetStats(ctx)
 		if err != nil {
@@ -90,10 +96,12 @@ func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event eve
 				)
 
 				if err != nil {
-					logger.Warn("board disabled", "board_name", dto.Name, "error", err.Error())
+					boardsDisabled++
+					logger.Warn("board disabled", "board_name", dto.Name, locallog.ErrorKey, err)
 					board.Disable()
 					validatedBoards = append(validatedBoards, board)
 				} else {
+					boardsUpdated++
 					logger.Info("board updated", "board_name", dto.Name)
 					validatedBoard.SetId(board.Id())
 					validatedBoards = append(validatedBoards, validatedBoard)
@@ -110,7 +118,14 @@ func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event eve
 		return err
 	}
 
-	logger.Info("metric changed listener completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
+	logger.Info(
+		"metric changed listener completed",
+		"boards_scanned", boardsScanned,
+		"boards_affected", boardsUpdated,
+		"boards_updated", boardsUpdated,
+		"boards_disabled", boardsDisabled,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
 
 	return nil
 }

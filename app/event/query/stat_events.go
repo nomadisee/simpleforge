@@ -53,12 +53,23 @@ func (q StatEventsQuery) Execute(ctx context.Context, input GetStatEventsInput) 
 		return GetStatEventsOutput{}, err
 	}
 
-	logger.Info("stat events completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return GetStatEventsOutput{
+	output := GetStatEventsOutput{
 		PlayerId:   input.PlayerId,
 		StatEvents: localslice.Map(stats, q.statToGetStatEventsByNameOutput),
-	}, nil
+	}
+
+	logger.Info(
+		"stat events completed",
+		"player_id", output.PlayerId,
+		"stat_name", input.StatName,
+		"limit", input.Limit,
+		"offset", input.Offset,
+		"result_count", len(output.StatEvents),
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }
 
 func (q StatEventsQuery) statToGetStatEventsByNameOutput(stat event.StatEventSearchDto) GetStatEventOutput {

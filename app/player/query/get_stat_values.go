@@ -47,9 +47,7 @@ func (q GetStatValuesQuery) Execute(ctx context.Context, input GetStatValuesInpu
 		return GetStatValuesOutput{}, err
 	}
 
-	logger.Info("get stat values completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return GetStatValuesOutput{
+	output := GetStatValuesOutput{
 		PlayerId: input.PlayerId,
 		Values: localslice.Map(statValues, func(value player.StatValueDto) GetStatValuesValueOutput {
 			return GetStatValuesValueOutput{
@@ -57,5 +55,15 @@ func (q GetStatValuesQuery) Execute(ctx context.Context, input GetStatValuesInpu
 				Value: value.Value,
 			}
 		}),
-	}, nil
+	}
+
+	logger.Info(
+		"get stat values completed",
+		"player_id", output.PlayerId,
+		"result_count", len(output.Values),
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

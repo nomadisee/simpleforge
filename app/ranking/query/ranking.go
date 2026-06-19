@@ -90,6 +90,7 @@ func (q GetRankingsQuery) Execute(
 	logger.Info("get rankings started")
 	logger.Debug("input", locallog.StructKey, input)
 
+	var board leaderboard.Board
 	var rankings []leaderboard.RankingDto
 
 	rankingFilter, err := q.buildFilter(input.Filter)
@@ -98,7 +99,7 @@ func (q GetRankingsQuery) Execute(
 	}
 
 	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
-		board, err := q.boardRepo.GetBoard(ctx, generic.Name(input.Name))
+		board, err = q.boardRepo.GetBoard(ctx, generic.Name(input.Name))
 		if err != nil {
 			return err
 		}
@@ -114,11 +115,45 @@ func (q GetRankingsQuery) Execute(
 		return GetRankingsOutput{}, err
 	}
 
-	logger.Info("get rankings completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return GetRankingsOutput{
+	output := GetRankingsOutput{
 		Rankings: q.rankingDtosToOutputs(rankings),
-	}, nil
+	}
+
+	limit, offset, percentile := q.rankingSummary(input.Filter)
+
+	logger.Info(
+		"get rankings completed",
+		"board_name", input.Name,
+		"result_count", len(output.Rankings),
+		"limit", limit,
+		"offset", offset,
+		"percentile", percentile,
+		"lowest_wins", board.LowestWins(),
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
+}
+
+func (q GetRankingsQuery) rankingSummary(input *GetRankingsFilterInput) (int, int, any) {
+	if input == nil {
+		return 0, 0, nil
+	}
+
+	var limit int
+	var offset int
+	if input.Pagination != nil {
+		limit = input.Pagination.Limit
+		offset = input.Pagination.Offset
+	}
+
+	var percentile any
+	if input.Percentile != nil {
+		percentile = *input.Percentile
+	}
+
+	return limit, offset, percentile
 }
 
 func (q GetRankingsQuery) buildFilter(input *GetRankingsFilterInput) (*filter.Filter, error) {

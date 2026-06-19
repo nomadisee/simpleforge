@@ -41,10 +41,18 @@ func (q GetPlayerByIdQuery) Execute(ctx context.Context, input GetPlayerByIdInpu
 		return GetPlayerByIdOutput{}, err
 	}
 
-	logger.Info("get player by id completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return GetPlayerByIdOutput{
+	output := GetPlayerByIdOutput{
 		Id:   player.Id().UUID(),
 		Name: player.Name().String(),
-	}, nil
+	}
+
+	logger.Info(
+		"get player by id completed",
+		"player_id", output.Id,
+		"player_name", output.Name,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

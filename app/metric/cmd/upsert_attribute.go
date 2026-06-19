@@ -100,9 +100,7 @@ func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeIn
 		return UpsertAttributeOutput{}, err
 	}
 
-	logger.Info("upsert attribute completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return UpsertAttributeOutput{
+	output := UpsertAttributeOutput{
 		Id:   attribute.Id().UUID(),
 		Name: attribute.Name().String(),
 		Options: localslice.Map(
@@ -115,5 +113,16 @@ func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeIn
 				}
 			},
 		),
-	}, nil
+	}
+
+	logger.Info(
+		"upsert attribute completed",
+		"attribute_id", output.Id,
+		"attribute_name", output.Name,
+		"result_count", len(output.Options),
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }

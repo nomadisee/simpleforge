@@ -44,11 +44,19 @@ func (q GetStatValueQuery) Execute(ctx context.Context, input GetStatValueInput)
 		return GetStatValueOutput{}, err
 	}
 
-	logger.Info("get stat value completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-
-	return GetStatValueOutput{
+	output := GetStatValueOutput{
 		PlayerId: statValue.PlayerId,
 		StatName: statValue.Name,
 		Value:    statValue.Value,
-	}, nil
+	}
+
+	logger.Info(
+		"get stat value completed",
+		"player_id", output.PlayerId,
+		"stat_name", output.StatName,
+		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+	)
+	logger.Debug("output", locallog.StructKey, output)
+
+	return output, nil
 }
