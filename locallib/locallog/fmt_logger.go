@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"simpleforge/locallib/localctx"
 	"sort"
 	"strings"
 )
@@ -36,7 +37,7 @@ func (h *FmtLogger) EnabledForContext(ctx context.Context, levels map[slog.Level
 	next := *h
 	next.levels = levels
 
-	return context.WithValue(ctx, LoggerKey{}, &next)
+	return context.WithValue(ctx, localctx.LoggerKey{}, &next)
 }
 
 func (h *FmtLogger) Enabled(ctx context.Context, level slog.Level) bool {
@@ -46,9 +47,9 @@ func (h *FmtLogger) Enabled(ctx context.Context, level slog.Level) bool {
 
 func (h *FmtLogger) Handle(ctx context.Context, record slog.Record) error {
 	fields := map[string]any{
-		"time":    record.Time.UTC().Format("2006-01-02T15:04:05.999999999Z07:00"),
-		"level":   strings.ToLower(record.Level.String()),
-		"message": record.Message,
+		"log_time": record.Time.UTC().Format("2006-01-02T15:04:05.999999999Z07:00"),
+		"level":    strings.ToLower(record.Level.String()),
+		"message":  record.Message,
 	}
 
 	for _, attr := range h.attrs {

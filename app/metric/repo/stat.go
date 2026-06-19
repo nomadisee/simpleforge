@@ -7,6 +7,7 @@ import (
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
@@ -55,11 +56,14 @@ func (r StatRepo) UpsertStat(
 ) (metric.Stat, error) {
 	var statDto metric.StatDto
 
+	logger := locallog.AppLogger(ctx, domain, "upsert_stat")
+
 	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
 		dto := stat.Dto()
 
 		existing, found, err := r.statDb.GetActiveStatByNameForUpdate(ctx, dto.Name)
 		if err != nil {
+			logger.Error(err.Error(), locallog.ErrorKey, err)
 			return err
 		}
 
@@ -77,19 +81,23 @@ func (r StatRepo) UpsertStat(
 		case "", event.InvalidEventBehaviorReject:
 			invalidCount, err := r.statDb.CountInvalidStatEvents(ctx, existing.Id, dto.MinValue, dto.MaxValue)
 			if err != nil {
+				logger.Error(err.Error(), locallog.ErrorKey, err)
 				return err
 			}
 
 			if invalidCount > 0 {
-				return localerr.Conflictf(
+				err = localerr.Conflictf(
 					"%d existing stat events would fall outside the new range",
 					"consider new range or, if you wish to keep the existing events, use the clamp or retire invalid_event_behavior",
 					invalidCount,
 				)
+				logger.Warn(err.Error(), locallog.ErrorKey, err)
+				return err
 			}
 
 			updated, err := r.statDb.UpdateStatRange(ctx, existing.Id, dto.MinValue, dto.MaxValue)
 			if err != nil {
+				logger.Error(err.Error(), locallog.ErrorKey, err)
 				return err
 			}
 
@@ -102,10 +110,12 @@ func (r StatRepo) UpsertStat(
 			// would fail the player_stat_event validation trigger.
 			updated, err := r.statDb.UpdateStatRange(ctx, existing.Id, dto.MinValue, dto.MaxValue)
 			if err != nil {
+				logger.Error(err.Error(), locallog.ErrorKey, err)
 				return err
 			}
 
 			if err := r.statDb.ClampInvalidStatEvents(ctx, existing.Id, dto.MinValue, dto.MaxValue); err != nil {
+				logger.Error(err.Error(), locallog.ErrorKey, err)
 				return err
 			}
 
@@ -116,11 +126,13 @@ func (r StatRepo) UpsertStat(
 			// For retire, update events first.
 			// Otherwise the trigger sees invalid event values under the new range.
 			if err := r.statDb.RetireInvalidStatEvents(ctx, existing.Id, dto.MinValue, dto.MaxValue); err != nil {
+				logger.Error(err.Error(), locallog.ErrorKey, err)
 				return err
 			}
 
 			updated, err := r.statDb.UpdateStatRange(ctx, existing.Id, dto.MinValue, dto.MaxValue)
 			if err != nil {
+				logger.Error(err.Error(), locallog.ErrorKey, err)
 				return err
 			}
 
@@ -128,7 +140,9 @@ func (r StatRepo) UpsertStat(
 			return nil
 
 		default:
-			return localerr.Validation("invalid invalid_event_behavior", "use expected reject, clamp, or retire")
+			err = localerr.Validation("invalid invalid_event_behavior", "use expected reject, clamp, or retire")
+			logger.Warn(err.Error(), locallog.ErrorKey, err)
+			return err
 		}
 	})
 	if err != nil {

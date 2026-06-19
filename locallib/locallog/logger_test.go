@@ -1,4 +1,4 @@
-package localctx
+package locallog
 
 import (
 	"context"
@@ -14,9 +14,9 @@ func TestWithFmtLoggerInstallsUsableUniversalAndDomainLoggers(t *testing.T) {
 		t.Fatalf("UniversalLogger returned nil")
 	}
 
-	domainLogger := DomainLogger(ctx, "leaderboard")
+	domainLogger := AppLogger(ctx, "leaderboard")
 	if domainLogger == nil {
-		t.Fatalf("DomainLogger returned nil")
+		t.Fatalf("AppLogger returned nil")
 	}
 
 	if !logger.Enabled(ctx, slog.LevelInfo) {

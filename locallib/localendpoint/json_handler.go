@@ -8,9 +8,12 @@ import (
 	"net/http"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/locallog"
 	"strings"
+	"time"
 
 	kithttp "github.com/go-kit/kit/transport/http"
+	"github.com/google/uuid"
 )
 
 func JSONHandler[TRequest any, TResponse any](
@@ -57,11 +60,19 @@ func JSONHandler[TRequest any, TResponse any](
 		},
 
 		kithttp.ServerBefore(func(ctx context.Context, r *http.Request) context.Context {
+			requestId := r.Header.Get("X-Request-ID")
+			if strings.TrimSpace(requestId) == "" {
+				requestId = uuid.New().String()
+			}
+
+			ctx = context.WithValue(ctx, localctx.RequestIDCtxKey{}, requestId)
+			ctx = context.WithValue(ctx, localctx.RequestTimeKey{}, time.Now())
+
 			if tenant := r.PathValue(Tenant); tenant != "" {
 				ctx = context.WithValue(ctx, localctx.TenantCtxKey{}, tenant)
 			}
 
-			ctx = localctx.WithFmtLogger(ctx, config.logPretty, config.logLevels)
+			ctx = locallog.WithFmtLogger(ctx, config.logPretty, config.logLevels)
 
 			return ctx
 		}),

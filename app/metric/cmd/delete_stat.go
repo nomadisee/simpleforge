@@ -2,9 +2,9 @@ package cmd
 
 import (
 	"context"
-	"simpleforge/dispatch"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
+	"simpleforge/event"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localdispatch"
 
@@ -55,7 +55,7 @@ func (c DeleteStatCmd) Execute(ctx context.Context, input DeleteStatInput) (Dele
 			return err
 		}
 
-		err = localdispatch.Dispatch(ctx, c.dispatcher, dispatch.MetricChangedEvent{
+		err = localdispatch.Dispatch(ctx, c.dispatcher, event.MetricChangedEvent{
 			OldMetric: m,
 		})
 		if err != nil {

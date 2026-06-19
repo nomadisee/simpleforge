@@ -5,8 +5,10 @@ import (
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
+	"simpleforge/event"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localdispatch"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 )
 
@@ -40,10 +42,14 @@ func RegisterMetricChangedLeaderboardListener(
 		boardRepo:      boardRepo,
 	}
 
-	localdispatch.Register(registry, MetricChangedEvent{}.EventName(), listener.Execute)
+	localdispatch.Register(registry, event.MetricChangedEvent{}.EventName(), listener.Execute)
 }
 
-func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event MetricChangedEvent) error {
+func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event event.MetricChangedEvent) error {
+	logger := locallog.AppLogger(ctx, domain, "metric_changed_leaderboard_listener")
+
+	logger.Info("leaderboard listener triggered for metric changed", "metric_name", event.OldMetric.Name().String())
+	logger.Debug("input", locallog.StructKey, event)
 	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
 		boards, err := l.boardRepo.GetBoards(ctx)
 		if err != nil {
@@ -84,9 +90,11 @@ func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event Met
 				)
 
 				if err != nil {
+					logger.Warn("board disabled", "board_name", dto.Name, "error", err.Error())
 					board.Disable()
 					validatedBoards = append(validatedBoards, board)
 				} else {
+					logger.Info("board updated", "board_name", dto.Name)
 					validatedBoard.SetId(board.Id())
 					validatedBoards = append(validatedBoards, validatedBoard)
 				}
@@ -105,7 +113,7 @@ func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event Met
 	return nil
 }
 
-func (l MetricChangedLeaderboardListener) tryUpdateBoard(board leaderboard.Board, event MetricChangedEvent) (leaderboard.Board, bool) {
+func (l MetricChangedLeaderboardListener) tryUpdateBoard(board leaderboard.Board, event event.MetricChangedEvent) (leaderboard.Board, bool) {
 	if event.OldMetric.MetricType().IsAttribute() {
 		if board, shouldUpdate := l.updateBoardAttribute(board, event); shouldUpdate {
 			return board, true
@@ -119,7 +127,7 @@ func (l MetricChangedLeaderboardListener) tryUpdateBoard(board leaderboard.Board
 	return board, false
 }
 
-func (l MetricChangedLeaderboardListener) updateBoardAttribute(board leaderboard.Board, event MetricChangedEvent) (leaderboard.Board, bool) {
+func (l MetricChangedLeaderboardListener) updateBoardAttribute(board leaderboard.Board, event event.MetricChangedEvent) (leaderboard.Board, bool) {
 	columns := board.Columns()
 	found := false
 
@@ -151,7 +159,7 @@ func (l MetricChangedLeaderboardListener) updateBoardAttribute(board leaderboard
 	return board, true
 }
 
-func (l MetricChangedLeaderboardListener) updateBoardStat(board leaderboard.Board, event MetricChangedEvent) (leaderboard.Board, bool) {
+func (l MetricChangedLeaderboardListener) updateBoardStat(board leaderboard.Board, event event.MetricChangedEvent) (leaderboard.Board, bool) {
 	columns := board.Columns()
 	found := false
 
