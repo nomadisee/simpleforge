@@ -4,55 +4,54 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"simpleforge/locallib/localerr"
 )
 
 type FmtLogger struct {
-	enabledLevels map[slog.Level]struct{}
-	logger        *slog.Logger
+	levels map[slog.Level]struct{}
+	logger *slog.Logger
 }
 
-func NewFmtLogger(levels []slog.Level) *slog.Logger {
-	enabledLevels := make(map[slog.Level]struct{})
-	for _, level := range levels {
-		enabledLevels[level] = struct{}{}
-	}
-
+func NewFmtLogger(levels map[slog.Level]struct{}) *FmtLogger {
 	fmtLogger := FmtLogger{
-		enabledLevels: enabledLevels,
+		levels: levels,
 	}
 
 	logger := slog.New(&fmtLogger)
 
 	fmtLogger.logger = logger
 
-	return logger
+	return &fmtLogger
+}
+
+func (h *FmtLogger) Levels() map[slog.Level]struct{} {
+	return h.levels
+}
+
+func (h *FmtLogger) Logger() *slog.Logger {
+	return h.logger
 }
 
 func (h *FmtLogger) EnabledForContext(ctx context.Context, levels map[slog.Level]struct{}) context.Context {
-	h.enabledLevels = levels
-	return context.WithValue(ctx, LoggerKey{}, true)
+	h.levels = levels
+	return context.WithValue(ctx, LoggerKey{}, h)
 }
 
 func (h *FmtLogger) Enabled(ctx context.Context, level slog.Level) bool {
-	enabled, ok := ctx.Value(LoggerKey{}).(bool)
-	if !ok {
+	if _, ok := h.levels[level]; !ok {
 		return false
 	}
 
-	if _, ok := h.enabledLevels[level]; !ok {
-		return false
-	}
-
-	return enabled
+	return true
 }
 
 func (h *FmtLogger) Handle(ctx context.Context, record slog.Record) error {
-	if !h.Enabled(ctx, record.Level) {
-		return localerr.Validation("FmtLogger is not enabled", "enabled FmtLogger in context using FmtLogger.EnabledForContext")
-	}
+	fmt.Printf("[%s] : %s\n", record.Level, record.Message)
 
-	fmt.Printf("[%s] %s", record.Level, record.Message)
+	record.Attrs(func(attr slog.Attr) bool {
+		fmt.Printf("%s=%v\n", attr.Key, attr.Value)
+		return true
+	})
+
 	return nil
 }
 

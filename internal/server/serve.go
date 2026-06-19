@@ -5,14 +5,14 @@ import (
 	"net/http"
 )
 
-func Serve(server App) error {
-	if len(server.EndpointConfigs) > 0 {
-		for _, cfg := range server.EndpointConfigs {
-			endpoint := cfg.Build(server.Db)
+func Serve(app App) error {
+	if len(app.EndpointConfigs) > 0 {
+		for _, cfg := range app.EndpointConfigs {
+			endpoint := cfg.Build(app.Cfg, app.Db)
 			http.Handle(fmt.Sprintf("%s %s", endpoint.Method.String(), endpoint.Path.String()), endpoint.Handler)
 		}
 	}
 
-	fmt.Println(fmt.Sprintf("listening on :%d", server.Cfg.Port))
-	return http.ListenAndServe(fmt.Sprintf(":%d", server.Cfg.Port), nil)
+	fmt.Println(fmt.Sprintf("listening on :%d", app.Cfg.Port))
+	return http.ListenAndServe(fmt.Sprintf(":%d", app.Cfg.Port), nil)
 }

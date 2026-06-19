@@ -16,6 +16,7 @@ type Config struct {
 		Host string `yaml:"host"`
 		Port int    `yaml:"port"`
 	} `yaml:"cache"`
+	LogLevels []string `yaml:"log_levels"`
 }
 
 type DatabaseConfig struct {

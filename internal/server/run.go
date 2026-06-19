@@ -1,10 +1,10 @@
 package server
 
 func Run() error {
-	server, err := Build()
+	app, err := Build()
 	if err != nil {
 		return err
 	}
 
-	return Serve(server)
+	return Serve(app)
 }

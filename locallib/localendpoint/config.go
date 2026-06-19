@@ -2,12 +2,14 @@ package localendpoint
 
 import (
 	"context"
+	"log/slog"
+	"simpleforge/config"
 	"simpleforge/locallib/localdata"
 	"simpleforge/locallib/localdb"
 )
 
 type Config interface {
-	Build(db *localdb.DB) Endpoint
+	Build(cfg config.Config, db *localdb.DB) Endpoint
 }
 
 type HandlerConfig[TRequest, TResponse any] struct {
@@ -15,11 +17,13 @@ type HandlerConfig[TRequest, TResponse any] struct {
 	Method Method
 	Codec  Codec
 
+	Handler func(ctx context.Context, request Request[TRequest]) (response TResponse, err error)
+
 	queryParams map[string]struct{}
 
 	db *localdb.DB
 
-	Handler func(ctx context.Context, request Request[TRequest]) (response TResponse, err error)
+	logLevels map[slog.Level]struct{}
 }
 
 func (c HandlerConfig[TRequest, TResponse]) WithQueryParams(params ...string) HandlerConfig[TRequest, TResponse] {
@@ -31,8 +35,25 @@ func (c HandlerConfig[TRequest, TResponse]) WithQueryParams(params ...string) Ha
 	return c
 }
 
-func (c HandlerConfig[TRequest, TResponse]) Build(db *localdb.DB) Endpoint {
+func (c HandlerConfig[TRequest, TResponse]) Build(cfg config.Config, db *localdb.DB) Endpoint {
+	// LOGGER-LEVELS
+
+	logLevels := make(map[slog.Level]struct{})
+	for _, logLevel := range cfg.LogLevels {
+		switch logLevel {
+		case "debug":
+			logLevels[slog.LevelDebug] = struct{}{}
+		case "info":
+			logLevels[slog.LevelInfo] = struct{}{}
+		case "warn":
+			logLevels[slog.LevelWarn] = struct{}{}
+		case "error":
+			logLevels[slog.LevelError] = struct{}{}
+		}
+	}
+
 	c.db = db
+	c.logLevels = logLevels
 	return NewEndpoint(c)
 }
 
