@@ -83,12 +83,11 @@ func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event Met
 					attributesByName,
 				)
 
-				validatedBoard.SetId(board.Id())
-
 				if err != nil {
 					board.Disable()
 					validatedBoards = append(validatedBoards, board)
 				} else {
+					validatedBoard.SetId(board.Id())
 					validatedBoards = append(validatedBoards, validatedBoard)
 				}
 
@@ -136,16 +135,12 @@ func (l MetricChangedLeaderboardListener) updateBoardAttribute(board leaderboard
 	}
 
 	if event.Attribute == nil {
-		m, err := metric.NewMetric(metric.MetricDto{
-			MetricType: metric.AttributeMetric.String(),
-			Name:       event.OldMetric.Name().String(),
-		})
-		if err != nil {
-			board.Disable()
-			return board, true
+		for _, column := range columns {
+			if column.IsAttribute() && column.Name().String() == event.OldMetric.Name().String() {
+				board.RemoveColumn(column)
+			}
 		}
 
-		board.RemoveColumn(m)
 		return board, true
 	}
 
@@ -184,22 +179,13 @@ func (l MetricChangedLeaderboardListener) updateBoardStat(board leaderboard.Boar
 		for _, statName := range board.FormulaStatNames() {
 			if statName == event.OldMetric.Name().String() {
 				board.Disable()
-				return board, true
+				break
 			}
 		}
 
 		for _, column := range columns {
-			if column.Name().String() == event.OldMetric.Name().String() {
-				m, err := metric.NewMetric(metric.MetricDto{
-					MetricType: metric.StatMetric.String(),
-					Name:       event.OldMetric.Name().String(),
-				})
-				if err != nil {
-					board.Disable()
-					return board, true
-				}
-
-				board.RemoveColumn(m)
+			if column.IsStat() && column.Name().String() == event.OldMetric.Name().String() {
+				board.RemoveColumn(column)
 			}
 		}
 

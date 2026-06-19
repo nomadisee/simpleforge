@@ -467,7 +467,8 @@ func (s RankingDb) statNamesForBoardAndFilter(board leaderboard.Board, filter *f
 		names = append(names, name)
 	}
 
-	for _, name := range board.Formula().StatNames() {
+	formula := board.Formula()
+	for _, name := range formula.StatNames() {
 		add(name)
 	}
 

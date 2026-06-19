@@ -119,10 +119,12 @@ func (b *Board) Disable() {
 	b.disabled = true
 }
 
+// domain/leaderboard/board.go
+
 func (b *Board) RenameColumn(oldName generic.Name, newName generic.Name) {
-	for _, column := range b.columns {
-		if column.Name().String() == oldName.String() {
-			column.SetName(newName)
+	for i := range b.columns {
+		if b.columns[i].Name().String() == oldName.String() {
+			b.columns[i].SetName(newName)
 			break
 		}
 	}

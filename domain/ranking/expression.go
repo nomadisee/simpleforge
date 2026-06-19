@@ -29,13 +29,15 @@ type Expression struct {
 	constant *float64
 }
 
+// domain/ranking/expression.go
+
 func (e *Expression) ReplaceStat(oldName Stat, newName Stat) {
 	if e.stat != nil && *e.stat == oldName {
 		*e.stat = newName
 	}
 
-	for _, arg := range e.args {
-		arg.ReplaceStat(oldName, newName)
+	for i := range e.args {
+		e.args[i].ReplaceStat(oldName, newName)
 	}
 }
 

@@ -50,23 +50,23 @@ func NewFormula(dto NewFormulaDto, statsByName map[string]metric.Stat) (Formula,
 	return formula, nil
 }
 
-func (f Formula) RenameStat(oldName generic.Name, newName generic.Name) {
+func (f *Formula) RenameStat(oldName generic.Name, newName generic.Name) {
 	f.root.ReplaceStat(Stat(oldName), Stat(newName))
 }
 
-func (f Formula) Root() Expression {
+func (f *Formula) Root() Expression {
 	return f.root
 }
 
-func (f Formula) Stats() []Stat {
+func (f *Formula) Stats() []Stat {
 	return f.root.Stats()
 }
 
-func (f Formula) StatNames() []string {
+func (f *Formula) StatNames() []string {
 	return f.root.StatNames()
 }
 
-func (f Formula) Validate(statsByName map[string]metric.Stat) error {
+func (f *Formula) Validate(statsByName map[string]metric.Stat) error {
 	if statsByName == nil {
 		return localerr.Validation("ranking formula requires stat name", "use a stat name that is neither spaces nor \"\"")
 	}
@@ -78,7 +78,7 @@ func (f Formula) Validate(statsByName map[string]metric.Stat) error {
 	return f.root.validate(statsByName)
 }
 
-func (f Formula) Dto() FormulaDto {
+func (f *Formula) Dto() FormulaDto {
 	return FormulaDto{
 		Root: f.root.Dto(),
 	}

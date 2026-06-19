@@ -24,30 +24,30 @@ func NewMetric(dto MetricDto) (Metric, error) {
 	}, nil
 }
 
-func (c Metric) SetName(name generic.Name) {
-	c.name = name
+func (m *Metric) SetName(name generic.Name) {
+	m.name = name
 }
 
-func (c Metric) MetricType() MetricType {
-	return c.metricType
+func (m *Metric) MetricType() MetricType {
+	return m.metricType
 }
 
-func (c Metric) Name() generic.Name {
-	return c.name
+func (m *Metric) Name() generic.Name {
+	return m.name
 }
 
-func (c Metric) IsAttribute() bool {
-	return c.metricType.IsAttribute()
+func (m *Metric) IsAttribute() bool {
+	return m.metricType.IsAttribute()
 }
 
-func (c Metric) IsStat() bool {
-	return c.metricType.IsStat()
+func (m *Metric) IsStat() bool {
+	return m.metricType.IsStat()
 }
 
-func (c Metric) Dto() MetricDto {
+func (m *Metric) Dto() MetricDto {
 	return MetricDto{
-		MetricType: c.metricType.String(),
-		Name:       c.name.String(),
+		MetricType: m.metricType.String(),
+		Name:       m.name.String(),
 	}
 }
 
