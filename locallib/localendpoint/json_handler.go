@@ -33,7 +33,7 @@ func JSONHandler[TRequest any, TResponse any](
 				With(locallog.TenantKey, ctx.Value(localctx.TenantCtxKey{}))
 
 			logger.Info("request received")
-			logger.Debug("request object", locallog.StatusKey, req)
+			logger.Debug("request object", locallog.StructKey, req)
 
 			// handle
 			resp, err := config.Handler(ctx, req)
@@ -50,12 +50,17 @@ func JSONHandler[TRequest any, TResponse any](
 				With(locallog.StatusTextKey, text)
 
 			if err != nil {
-				logger.Info("request completed with error", locallog.ErrorKey, err)
+				if status >= 500 {
+					logger.Info("request failed", locallog.ErrorKey, err)
+				} else {
+					logger.Info("request rejected", locallog.ErrorKey, err)
+				}
+
 				return resp, err
 			}
 
 			logger.Info("request completed successfully")
-			logger.Debug("response object", locallog.StatusKey, resp)
+			logger.Debug("response object", locallog.StructKey, resp, locallog.StatusKey, status, locallog.StatusTextKey, text)
 
 			return resp, err
 		},
