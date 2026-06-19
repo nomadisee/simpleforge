@@ -65,3 +65,10 @@ func TestNumberRangeContains(t *testing.T) {
 		})
 	}
 }
+
+func TestReconstituteNumberRangePreservesStoredBounds(t *testing.T) {
+	rangeValue := ReconstituteNumberRange(-10, 25)
+	if rangeValue.Min() != -10 || rangeValue.Max() != 25 {
+		t.Fatalf("range = [%v, %v], want [-10, 25]", rangeValue.Min(), rangeValue.Max())
+	}
+}
