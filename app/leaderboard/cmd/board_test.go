@@ -5,6 +5,7 @@ import (
 	"errors"
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/localtest"
 	"testing"
 	"time"
 )
@@ -67,7 +68,7 @@ func TestCreateBoardCmdExecuteBuildsBoardFromKnownMetrics(t *testing.T) {
 	end := time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)
 	op := "add"
 	c := 1.0
-	out, err := NewUpsertBoardCmd(statsRepo, attrsRepo, boardRepo).Execute(testTxContext(t), CreateBoardInput{Name: "daily", Columns: []CreateBoardColumnInput{{Type: "stat", Name: "kills"}, {Type: "attribute", Name: "class"}}, Formula: CreateBoardFormulaInput{Root: CreateBoardExpressionInput{Operator: &op, Args: []CreateBoardExpressionInput{{Stat: strptr("kills")}, {Constant: &c}}}}, StartDate: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), EndDate: &end, LowestWins: true})
+	out, err := NewUpsertBoardCmd(statsRepo, attrsRepo, boardRepo).Execute(localtest.TxContext(t), CreateBoardInput{Name: "daily", Columns: []CreateBoardColumnInput{{Type: "stat", Name: "kills"}, {Type: "attribute", Name: "class"}}, Formula: CreateBoardFormulaInput{Root: CreateBoardExpressionInput{Operator: &op, Args: []CreateBoardExpressionInput{{Stat: strptr("kills")}, {Constant: &c}}}}, StartDate: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), EndDate: &end, LowestWins: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +85,7 @@ func TestCreateBoardCmdExecuteBuildsBoardFromKnownMetrics(t *testing.T) {
 func TestCreateBoardCmdExecuteRejectsUnknownColumnBeforeUpsert(t *testing.T) {
 	stat := boardTestStat(t)
 	boardRepo := &upsertBoardRepoFake{}
-	_, err := NewUpsertBoardCmd(&upsertBoardStatsRepoFake{stats: []metric.Stat{stat}}, &upsertBoardAttributesRepoFake{}, boardRepo).Execute(testTxContext(t), CreateBoardInput{Name: "daily", Columns: []CreateBoardColumnInput{{Type: "attribute", Name: "class"}}, Formula: CreateBoardFormulaInput{Root: CreateBoardExpressionInput{Stat: strptr("kills")}}, StartDate: time.Now()})
+	_, err := NewUpsertBoardCmd(&upsertBoardStatsRepoFake{stats: []metric.Stat{stat}}, &upsertBoardAttributesRepoFake{}, boardRepo).Execute(localtest.TxContext(t), CreateBoardInput{Name: "daily", Columns: []CreateBoardColumnInput{{Type: "attribute", Name: "class"}}, Formula: CreateBoardFormulaInput{Root: CreateBoardExpressionInput{Stat: strptr("kills")}}, StartDate: time.Now()})
 	if err == nil {
 		t.Fatal("want validation")
 	}
@@ -95,7 +96,7 @@ func TestCreateBoardCmdExecuteRejectsUnknownColumnBeforeUpsert(t *testing.T) {
 func TestCreateBoardCmdExecutePropagatesStatsRepoError(t *testing.T) {
 	want := errors.New("stats failed")
 	boardRepo := &upsertBoardRepoFake{}
-	_, err := NewUpsertBoardCmd(&upsertBoardStatsRepoFake{err: want}, &upsertBoardAttributesRepoFake{}, boardRepo).Execute(testTxContext(t), CreateBoardInput{Name: "daily"})
+	_, err := NewUpsertBoardCmd(&upsertBoardStatsRepoFake{err: want}, &upsertBoardAttributesRepoFake{}, boardRepo).Execute(localtest.TxContext(t), CreateBoardInput{Name: "daily"})
 	if !errors.Is(err, want) {
 		t.Fatalf("got %v want %v", err, want)
 	}

@@ -3,11 +3,13 @@ package cmd
 import (
 	"context"
 	"errors"
-	"github.com/google/uuid"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
+	"simpleforge/locallib/localtest"
 	"testing"
+
+	"github.com/google/uuid"
 )
 
 type upsertAttributeValueAttributeRepoFake struct {
@@ -47,7 +49,7 @@ func TestUpsertAttributeValueCmdExecuteUsesSelectedOption(t *testing.T) {
 	attrRepo := &upsertAttributeValueAttributeRepoFake{attribute: attr}
 	valueRepo := &upsertAttributeValueRepoFake{}
 	playerId := uuid.New()
-	out, err := NewUpsertAttributeValueCmd(attrRepo, valueRepo).Execute(testTxContext(t), UpsertAttributeValueInput{PlayerId: playerId, AttributeName: "class", OptionName: "mage"})
+	out, err := NewUpsertAttributeValueCmd(attrRepo, valueRepo).Execute(localtest.TxContext(t), UpsertAttributeValueInput{PlayerId: playerId, AttributeName: "class", OptionName: "mage"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +66,7 @@ func TestUpsertAttributeValueCmdExecuteUsesSelectedOption(t *testing.T) {
 func TestUpsertAttributeValueCmdExecuteRejectsOptionNotOnAttribute(t *testing.T) {
 	attr := testAttribute(t)
 	valueRepo := &upsertAttributeValueRepoFake{}
-	_, err := NewUpsertAttributeValueCmd(&upsertAttributeValueAttributeRepoFake{attribute: attr}, valueRepo).Execute(testTxContext(t), UpsertAttributeValueInput{PlayerId: uuid.New(), AttributeName: "class", OptionName: "warrior"})
+	_, err := NewUpsertAttributeValueCmd(&upsertAttributeValueAttributeRepoFake{attribute: attr}, valueRepo).Execute(localtest.TxContext(t), UpsertAttributeValueInput{PlayerId: uuid.New(), AttributeName: "class", OptionName: "warrior"})
 	if err == nil {
 		t.Fatal("want error")
 	}
@@ -75,7 +77,7 @@ func TestUpsertAttributeValueCmdExecuteRejectsOptionNotOnAttribute(t *testing.T)
 func TestUpsertAttributeValueCmdExecutePropagatesAttributeLookupError(t *testing.T) {
 	want := errors.New("lookup failed")
 	valueRepo := &upsertAttributeValueRepoFake{}
-	_, err := NewUpsertAttributeValueCmd(&upsertAttributeValueAttributeRepoFake{err: want}, valueRepo).Execute(testTxContext(t), UpsertAttributeValueInput{PlayerId: uuid.New(), AttributeName: "class", OptionName: "mage"})
+	_, err := NewUpsertAttributeValueCmd(&upsertAttributeValueAttributeRepoFake{err: want}, valueRepo).Execute(localtest.TxContext(t), UpsertAttributeValueInput{PlayerId: uuid.New(), AttributeName: "class", OptionName: "mage"})
 	if !errors.Is(err, want) {
 		t.Fatalf("got %v want %v", err, want)
 	}

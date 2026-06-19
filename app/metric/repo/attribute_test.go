@@ -3,10 +3,12 @@ package repo
 import (
 	"context"
 	"errors"
-	"github.com/google/uuid"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/localtest"
 	"testing"
+
+	"github.com/google/uuid"
 )
 
 type attributeDbFake struct {
@@ -62,7 +64,7 @@ func (f *attributeDbFake) DeleteAttribute(ctx context.Context, name string) (uui
 func TestAttributeRepoGetAttributeByNameHydratesOptions(t *testing.T) {
 	id := uuid.New()
 	db := &attributeDbFake{byName: metric.AttributeDto{Id: id, Name: "class"}, options: map[uuid.UUID][]metric.AttributeOptionDto{id: {{Name: "mage", Ordering: 1}}}}
-	got, err := NewAttributeRepo(db).GetAttributeByName(testTxContext(t), generic.Name("class"))
+	got, err := NewAttributeRepo(db).GetAttributeByName(localtest.TxContext(t), generic.Name("class"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +75,7 @@ func TestAttributeRepoGetAttributeByNameHydratesOptions(t *testing.T) {
 func TestAttributeRepoGetAttributesFailsWhenOptionsMissingForAttribute(t *testing.T) {
 	id := uuid.New()
 	db := &attributeDbFake{attributes: []metric.AttributeDto{{Id: id, Name: "class"}}, missingOptions: true}
-	_, err := NewAttributeRepo(db).GetAttributes(testTxContext(t))
+	_, err := NewAttributeRepo(db).GetAttributes(localtest.TxContext(t))
 	if err == nil {
 		t.Fatal("want error")
 	}
@@ -86,7 +88,7 @@ func TestAttributeRepoUpsertAttributeReturnsPersistedShape(t *testing.T) {
 	persisted := attr.Dto()
 	persisted.Name = "class_v2"
 	db := &attributeDbFake{upserted: persisted}
-	got, err := NewAttributeRepo(db).UpsertAttribute(testTxContext(t), attr)
+	got, err := NewAttributeRepo(db).UpsertAttribute(localtest.TxContext(t), attr)
 	if err != nil {
 		t.Fatal(err)
 	}

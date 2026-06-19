@@ -3,11 +3,13 @@ package query
 import (
 	"context"
 	"errors"
-	"github.com/google/uuid"
 	"simpleforge/domain/filter"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/leaderboard"
+	"simpleforge/locallib/localtest"
 	"testing"
+
+	"github.com/google/uuid"
 )
 
 type rankingBoardRepoFake struct {
@@ -43,7 +45,7 @@ func TestGetRankingsQueryExecuteBuildsFilterAndMapsRankings(t *testing.T) {
 	pct := 50
 	rankingsRepo := &rankingsRepoFake{rows: []leaderboard.RankingDto{{Rank: 1, PlayerCount: 2, PlayerId: playerId, PlayerName: "Ada", RankScore: 9, Columns: []leaderboard.RankingColumnDto{{ColumnType: "stat", Name: "kills", Value: 9.0}}}}}
 	boardRepo := &rankingBoardRepoFake{}
-	out, err := NewGetRankingsQuery(boardRepo, rankingsRepo).Execute(testTxContext(t), GetRankingsInput{Name: "daily", Filter: &GetRankingsFilterInput{AttributeFilters: [][]GetRankingsAttributeFilterInput{{{Name: "class", OptionName: "mage"}, {Name: "class", OptionName: "rogue"}}}, StatFilters: []GetRankingsStatFilterInput{{Name: "kills", Min: &min, Max: &max}}, Pagination: &GetRankingsPaginationInput{Limit: 10, Offset: 20}, Percentile: &pct}})
+	out, err := NewGetRankingsQuery(boardRepo, rankingsRepo).Execute(localtest.TxContext(t), GetRankingsInput{Name: "daily", Filter: &GetRankingsFilterInput{AttributeFilters: [][]GetRankingsAttributeFilterInput{{{Name: "class", OptionName: "mage"}, {Name: "class", OptionName: "rogue"}}}, StatFilters: []GetRankingsStatFilterInput{{Name: "kills", Min: &min, Max: &max}}, Pagination: &GetRankingsPaginationInput{Limit: 10, Offset: 20}, Percentile: &pct}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +71,7 @@ func TestGetRankingsQueryExecuteBuildsFilterAndMapsRankings(t *testing.T) {
 }
 func TestGetRankingsQueryExecutePassesNilFilterWhenNoFilterProvided(t *testing.T) {
 	rankingsRepo := &rankingsRepoFake{}
-	_, err := NewGetRankingsQuery(&rankingBoardRepoFake{}, rankingsRepo).Execute(testTxContext(t), GetRankingsInput{Name: "daily"})
+	_, err := NewGetRankingsQuery(&rankingBoardRepoFake{}, rankingsRepo).Execute(localtest.TxContext(t), GetRankingsInput{Name: "daily"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +82,7 @@ func TestGetRankingsQueryExecutePassesNilFilterWhenNoFilterProvided(t *testing.T
 func TestGetRankingsQueryExecuteRejectsInvalidPaginationBeforeRepoCalls(t *testing.T) {
 	boardRepo := &rankingBoardRepoFake{}
 	rankingsRepo := &rankingsRepoFake{}
-	_, err := NewGetRankingsQuery(boardRepo, rankingsRepo).Execute(testTxContext(t), GetRankingsInput{Name: "daily", Filter: &GetRankingsFilterInput{Pagination: &GetRankingsPaginationInput{Limit: 0, Offset: 0}}})
+	_, err := NewGetRankingsQuery(boardRepo, rankingsRepo).Execute(localtest.TxContext(t), GetRankingsInput{Name: "daily", Filter: &GetRankingsFilterInput{Pagination: &GetRankingsPaginationInput{Limit: 0, Offset: 0}}})
 	if err == nil {
 		t.Fatal("want validation")
 	}
@@ -91,7 +93,7 @@ func TestGetRankingsQueryExecuteRejectsInvalidPaginationBeforeRepoCalls(t *testi
 func TestGetRankingsQueryExecutePropagatesBoardLookupError(t *testing.T) {
 	want := errors.New("board missing")
 	rankingsRepo := &rankingsRepoFake{}
-	_, err := NewGetRankingsQuery(&rankingBoardRepoFake{err: want}, rankingsRepo).Execute(testTxContext(t), GetRankingsInput{Name: "daily"})
+	_, err := NewGetRankingsQuery(&rankingBoardRepoFake{err: want}, rankingsRepo).Execute(localtest.TxContext(t), GetRankingsInput{Name: "daily"})
 	if !errors.Is(err, want) {
 		t.Fatalf("got %v want %v", err, want)
 	}

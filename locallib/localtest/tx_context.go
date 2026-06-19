@@ -1,4 +1,4 @@
-package repo
+package localtest
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func testTxContext(t *testing.T) context.Context {
+func TxContext(t *testing.T) context.Context {
 	t.Helper()
 	return localctx.WithTxRunner(context.Background(), func(ctx context.Context, fn func(context.Context) error) error { return fn(ctx) })
 }
