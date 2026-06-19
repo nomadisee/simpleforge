@@ -23,6 +23,7 @@ type HandlerConfig[TRequest, TResponse any] struct {
 
 	db *localdb.DB
 
+	logPretty bool
 	logLevels map[slog.Level]struct{}
 }
 
@@ -53,6 +54,7 @@ func (c HandlerConfig[TRequest, TResponse]) Build(cfg config.Config, db *localdb
 	}
 
 	c.db = db
+	c.logPretty = cfg.LogPretty
 	c.logLevels = logLevels
 	return NewEndpoint(c)
 }

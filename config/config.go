@@ -16,6 +16,7 @@ type Config struct {
 		Host string `yaml:"host"`
 		Port int    `yaml:"port"`
 	} `yaml:"cache"`
+	LogPretty bool     `yaml:"log_pretty"`
 	LogLevels []string `yaml:"log_levels"`
 }
 

@@ -6,12 +6,16 @@ import (
 	"simpleforge/locallib/locallog"
 )
 
-func WithFmtLogger(ctx context.Context, levels map[slog.Level]struct{}) context.Context {
-	logger := locallog.NewFmtLogger(levels)
+func WithFmtLogger(ctx context.Context, pretty bool, levels map[slog.Level]struct{}) context.Context {
+	logger := locallog.NewFmtLogger(pretty, levels)
 	return logger.EnabledForContext(ctx, logger.Levels())
 }
 
 // TODO: support multiple loggers using type switch
-func Logger(ctx context.Context) *slog.Logger {
+func UniversalLogger(ctx context.Context) *slog.Logger {
 	return ctx.Value(locallog.LoggerKey{}).(*locallog.FmtLogger).Logger()
+}
+
+func DomainLogger(ctx context.Context, domain string) *slog.Logger {
+	return UniversalLogger(ctx).With("domain", domain)
 }

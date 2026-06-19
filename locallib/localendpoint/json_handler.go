@@ -61,7 +61,7 @@ func JSONHandler[TRequest any, TResponse any](
 				ctx = context.WithValue(ctx, localctx.TenantCtxKey{}, tenant)
 			}
 
-			ctx = localctx.WithFmtLogger(ctx, config.logLevels)
+			ctx = localctx.WithFmtLogger(ctx, config.logPretty, config.logLevels)
 
 			return ctx
 		}),

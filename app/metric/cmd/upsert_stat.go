@@ -51,6 +51,10 @@ func (c UpsertStatCmd) Execute(ctx context.Context, input UpsertStatInput) (Upse
 	var invalidEventBehavior event.InvalidEventBehavior
 	var err error
 
+	//localctx.UniversalLogger(ctx).Info("create stat event")
+	localctx.DomainLogger(ctx, "metric").Info("create stat event")
+	localctx.DomainLogger(ctx, "metric").Info("create stat event")
+
 	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
 		invalidEventBehavior, err = event.NewInvalidEventBehavior(input.InvalidEventBehavior)
 		if err != nil {
