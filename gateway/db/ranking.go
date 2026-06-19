@@ -48,10 +48,6 @@ func (d RankingDb) GetRankings(ctx context.Context, board leaderboard.Board, fil
 	return localdb.Query(ctx, d.db, sql, scanRankingDto(board.Columns()), args...)
 }
 
-func (s RankingDb) BuildWithStatCTE(formula ranking.Formula) *goqu.SelectDataset {
-	return s.buildStatTotalsCTE(s.statNamesForFormula(formula))
-}
-
 func (s RankingDb) BuildSelect(board leaderboard.Board, filter *filter.Filter) *goqu.SelectDataset {
 	columns := board.Columns()
 	statNames := s.statNamesForBoardAndFilter(board, filter)
@@ -70,7 +66,7 @@ func (s RankingDb) BuildSelect(board leaderboard.Board, filter *filter.Filter) *
 
 	ds := s.dialect.
 		From(goqu.T(rankingRankedPlayersCTE).As("rp")).
-		With(rankingStatTotalsCTE, s.buildStatTotalsCTE(statNames)).
+		With(rankingStatTotalsCTE, s.buildStatTotalsCTE(board, statNames)).
 		With(rankingScoredPlayersCTE, s.buildScoredPlayersSelect(board, filter)).
 		With(rankingRankedPlayersCTE, s.buildRankedPlayersSelect(board)).
 		Select(selects...)
@@ -190,7 +186,7 @@ func (s RankingDb) buildRankedPlayersSelect(board leaderboard.Board) *goqu.Selec
 		)
 }
 
-func (s RankingDb) buildStatTotalsCTE(statNames []string) *goqu.SelectDataset {
+func (s RankingDb) buildStatTotalsCTE(board leaderboard.Board, statNames []string) *goqu.SelectDataset {
 	ds := s.dialect.
 		From(goqu.T("player_stat_event").As("pse")).
 		Join(
@@ -213,13 +209,19 @@ func (s RankingDb) buildStatTotalsCTE(statNames []string) *goqu.SelectDataset {
 			goqu.I("s.name"),
 		)
 
-	if len(statNames) == 0 {
-		return ds
+	ds = ds.Where(goqu.I("pse.created_at").Gte(board.TimeRange().StartTime()))
+
+	if board.TimeRange().EndTime() != nil {
+		ds = ds.Where(goqu.I("pse.created_at").Lte(*board.TimeRange().EndTime()))
 	}
 
-	return ds.Where(goqu.Ex{
-		"s.name": statNames,
-	})
+	if len(statNames) > 0 {
+		ds = ds.Where(goqu.Ex{
+			"s.name": statNames,
+		})
+	}
+
+	return ds
 }
 
 func (s RankingDb) BuildStatColumnLiteral(column leaderboard.Column) exp.AliasedExpression {
