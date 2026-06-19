@@ -13,6 +13,6 @@ func Serve(app App) error {
 		}
 	}
 
-	fmt.Println(fmt.Sprintf("listening on :%d", app.Cfg.Port))
+	fmt.Println(fmt.Sprintf("listening on :%d\n", app.Cfg.Port))
 	return http.ListenAndServe(fmt.Sprintf(":%d", app.Cfg.Port), nil)
 }

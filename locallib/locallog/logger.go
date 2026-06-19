@@ -14,9 +14,9 @@ func WithFmtLogger(ctx context.Context, pretty bool, levels map[slog.Level]struc
 // TODO: support multiple loggers using type switch
 func UniversalLogger(ctx context.Context) *slog.Logger {
 	args := []ArgTuple[string, any]{
-		{"request_id", ctx.Value(localctx.RequestIDCtxKey{})},
-		{"request_time", ctx.Value(localctx.RequestTimeKey{})},
-		{"tenant", ctx.Value(localctx.TenantCtxKey{})},
+		{RequestIdKey, ctx.Value(localctx.RequestIDCtxKey{})},
+		{RequestTimeKey, ctx.Value(localctx.RequestTimeKey{})},
+		{TenantKey, ctx.Value(localctx.TenantCtxKey{})},
 	}
 
 	value, ok := ctx.Value(localctx.LoggerKey{}).(*FmtLogger)
@@ -37,8 +37,8 @@ func UniversalLogger(ctx context.Context) *slog.Logger {
 
 func AppLogger(ctx context.Context, domain string, operation string) *slog.Logger {
 	args := []ArgTuple[string, any]{
-		{"domain", domain},
-		{"operation", operation},
+		{DomainKey, domain},
+		{OperationKey, operation},
 	}
 
 	logger := UniversalLogger(ctx)

@@ -26,7 +26,38 @@ func JSONHandler[TRequest any, TResponse any](
 				return nil, errors.New("invalid request type")
 			}
 
-			return config.Handler(ctx, req)
+			logger := locallog.UniversalLogger(ctx).
+				With(locallog.RequestIdKey, ctx.Value(localctx.RequestIDCtxKey{})).
+				With(locallog.MethodKey, config.Method).
+				With(locallog.PathKey, config.Path).
+				With(locallog.TenantKey, ctx.Value(localctx.TenantCtxKey{}))
+
+			logger.Info("request received")
+			logger.Debug("request object", locallog.StatusKey, req)
+
+			// handle
+			resp, err := config.Handler(ctx, req)
+
+			status := http.StatusOK
+			text := http.StatusText(status)
+			if err != nil {
+				status, text = localerr.HttpDefinition(err)
+			}
+
+			logger = logger.
+				With(locallog.DurationMsKey, locallog.RequestDurationMs(ctx)).
+				With(locallog.StatusKey, status).
+				With(locallog.StatusTextKey, text)
+
+			if err != nil {
+				logger.Info("request completed with error", locallog.ErrorKey, err)
+				return resp, err
+			}
+
+			logger.Info("request completed successfully")
+			logger.Debug("response object", locallog.StatusKey, resp)
+
+			return resp, err
 		},
 		func(ctx context.Context, r *http.Request) (any, error) {
 			if tenant := r.PathValue(Tenant); tenant != "" {
