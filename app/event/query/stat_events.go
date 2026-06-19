@@ -3,6 +3,7 @@ package query
 import (
 	"context"
 	"simpleforge/domain/event"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 	"time"
 
@@ -43,10 +44,16 @@ func NewStatEventsQuery(statsRepo StatEventsRepo) StatEventsQuery {
 }
 
 func (q StatEventsQuery) Execute(ctx context.Context, input GetStatEventsInput) (GetStatEventsOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "stat_events")
+	logger.Info("stat events started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	stats, err := q.statEventsRepo.GetStatEventsByPlayer(ctx, input.PlayerId, input.StatName, input.Limit, input.Offset)
 	if err != nil {
 		return GetStatEventsOutput{}, err
 	}
+
+	logger.Info("stat events completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return GetStatEventsOutput{
 		PlayerId:   input.PlayerId,

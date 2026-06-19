@@ -4,6 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/player"
+	"simpleforge/locallib/locallog"
 
 	"github.com/google/uuid"
 )
@@ -34,10 +35,16 @@ func NewGetStatValueQuery(statValueRepo StatValueRepo) GetStatValueQuery {
 }
 
 func (q GetStatValueQuery) Execute(ctx context.Context, input GetStatValueInput) (GetStatValueOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_stat_value")
+	logger.Info("get stat value started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	statValue, err := q.statValueRepo.GetStatValue(ctx, player.PlayerId(input.PlayerId), generic.Name(input.StatName))
 	if err != nil {
 		return GetStatValueOutput{}, err
 	}
+
+	logger.Info("get stat value completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return GetStatValueOutput{
 		PlayerId: statValue.PlayerId,

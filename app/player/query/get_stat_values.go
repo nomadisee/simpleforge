@@ -3,6 +3,7 @@ package query
 import (
 	"context"
 	"simpleforge/domain/player"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
@@ -37,10 +38,16 @@ func NewGetStatValuesQuery(statValueRepo StatValuesRepo) GetStatValuesQuery {
 }
 
 func (q GetStatValuesQuery) Execute(ctx context.Context, input GetStatValuesInput) (GetStatValuesOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_stat_values")
+	logger.Info("get stat values started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	statValues, err := q.statValueRepo.GetStatValues(ctx, player.PlayerId(input.PlayerId))
 	if err != nil {
 		return GetStatValuesOutput{}, err
 	}
+
+	logger.Info("get stat values completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return GetStatValuesOutput{
 		PlayerId: input.PlayerId,

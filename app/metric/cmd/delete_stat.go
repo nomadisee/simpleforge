@@ -7,6 +7,7 @@ import (
 	"simpleforge/event"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localdispatch"
+	"simpleforge/locallib/locallog"
 
 	"github.com/google/uuid"
 )
@@ -37,6 +38,10 @@ func NewDeleteStatCmd(dispatcher localdispatch.Dispatcher, deleteStatRepo Delete
 }
 
 func (c DeleteStatCmd) Execute(ctx context.Context, input DeleteStatInput) (DeleteStatOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "delete_stat")
+	logger.Info("delete stat started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	var id metric.StatId
 	var m metric.Metric
 	var err error
@@ -67,6 +72,8 @@ func (c DeleteStatCmd) Execute(ctx context.Context, input DeleteStatInput) (Dele
 	if err != nil {
 		return DeleteStatOutput{}, err
 	}
+
+	logger.Info("delete stat completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return DeleteStatOutput{
 		Id:   id.UUID(),

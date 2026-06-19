@@ -5,6 +5,7 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/ranking"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
@@ -56,10 +57,16 @@ func NewGetBoardQuery(boardRepo BoardRepo) GetBoardQuery {
 }
 
 func (q GetBoardQuery) Execute(ctx context.Context, input GetBoardInput) (GetBoardOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "upsert_board")
+	logger.Info("upsert board started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	board, err := q.boardRepo.GetBoard(ctx, generic.Name(input.Name))
 	if err != nil {
 		return GetBoardOutput{}, err
 	}
+
+	logger.Info("upsert board completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return q.boardToGetBoardOutput(board), nil
 }

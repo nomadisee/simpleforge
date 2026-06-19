@@ -2,6 +2,7 @@ package query
 
 import (
 	"context"
+	"simpleforge/locallib/locallog"
 )
 
 type DbHealthRepo interface {
@@ -23,6 +24,9 @@ func NewDbHealthQuery(dbHealthRepo DbHealthRepo) DbHealthQuery {
 }
 
 func (q DbHealthQuery) Execute(ctx context.Context) (DbHealthResponse, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_db_health")
+	logger.Info("get db health started")
+
 	err := q.dbHealthRepo.GetHealth(ctx)
 	if err != nil {
 		return DbHealthResponse{}, err

@@ -6,6 +6,7 @@ import (
 	"simpleforge/event"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localdispatch"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
@@ -50,6 +51,10 @@ func NewUpsertAttributeCmd(dispatcher localdispatch.Dispatcher, attributeRepo At
 }
 
 func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeInput) (UpsertAttributeOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "upsert_attribute")
+	logger.Info("upsert attribute started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	var attribute metric.Attribute
 	var m metric.Metric
 	var err error
@@ -94,6 +99,8 @@ func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeIn
 	if err != nil {
 		return UpsertAttributeOutput{}, err
 	}
+
+	logger.Info("upsert attribute completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return UpsertAttributeOutput{
 		Id:   attribute.Id().UUID(),

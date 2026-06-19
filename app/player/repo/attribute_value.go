@@ -6,6 +6,7 @@ import (
 	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
 	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
@@ -33,8 +34,11 @@ func (c AttributeValueRepo) GetAttributeValue(
 	playerId player.PlayerId,
 	attributeId metric.AttributeId,
 ) (player.AttributeValue, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_attribute_value")
+
 	dto, err := c.attributeValueDb.GetAttributeValue(ctx, playerId.UUID(), attributeId.UUID())
 	if err != nil {
+		logger.Error("failed to get attribute value", locallog.ErrorKey, err)
 		return player.AttributeValue{}, err
 	}
 
@@ -45,8 +49,11 @@ func (c AttributeValueRepo) GetAttributeValues(
 	ctx context.Context,
 	playerId player.PlayerId,
 ) ([]player.AttributeValue, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_attribute_values")
+
 	dtos, err := c.attributeValueDb.GetAttributeValues(ctx, playerId.UUID())
 	if err != nil {
+		logger.Error("failed to get attribute values", locallog.ErrorKey, err)
 		return nil, err
 	}
 
@@ -54,11 +61,15 @@ func (c AttributeValueRepo) GetAttributeValues(
 }
 
 func (r AttributeValueRepo) UpsertAttributeValue(ctx context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error) {
+	logger := locallog.AppLogger(ctx, domain, "upsert_attribute_value")
+
 	err := r.attributeValueDb.UpsertAttributeValue(ctx, attributeValue.Dto())
 	if localerr.IsUniqueViolation(err) {
+		logger.Warn("upsert attribute value rejected by unique constraint", locallog.ErrorKey, err)
 		return player.AttributeValue{}, localerr.Conflict("player already has a value for this attribute", "delete the existing value and try again")
 	}
 	if err != nil {
+		logger.Error("failed to upsert attribute value", locallog.ErrorKey, err)
 		return player.AttributeValue{}, err
 	}
 
@@ -74,12 +85,15 @@ func (r AttributeValueRepo) DeleteAttributeValue(
 	playerId player.PlayerId,
 	attributeName generic.Name,
 ) (player.PlayerId, generic.Name, error) {
+	logger := locallog.AppLogger(ctx, domain, "delete_attribute_value")
+
 	deletedPlayerId, deletedAttributeName, err := r.attributeValueDb.DeleteAttributeValue(
 		ctx,
 		playerId.UUID(),
 		attributeName.String(),
 	)
 	if err != nil {
+		logger.Error("failed to delete attribute value", locallog.ErrorKey, err)
 		return player.PlayerId{}, "", err
 	}
 

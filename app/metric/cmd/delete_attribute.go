@@ -7,6 +7,7 @@ import (
 	"simpleforge/event"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localdispatch"
+	"simpleforge/locallib/locallog"
 
 	"github.com/google/uuid"
 )
@@ -37,6 +38,10 @@ func NewDeleteAttributeCmd(dispatcher localdispatch.Dispatcher, deleteAttributeR
 }
 
 func (c DeleteAttributeCmd) Execute(ctx context.Context, input DeleteAttributeInput) (DeleteAttributeOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "delete_attribute")
+	logger.Info("delete attribute started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	var id metric.AttributeId
 	var m metric.Metric
 	var err error
@@ -67,6 +72,8 @@ func (c DeleteAttributeCmd) Execute(ctx context.Context, input DeleteAttributeIn
 	if err != nil {
 		return DeleteAttributeOutput{}, err
 	}
+
+	logger.Info("delete attribute completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return DeleteAttributeOutput{
 		Id:   id.UUID(),

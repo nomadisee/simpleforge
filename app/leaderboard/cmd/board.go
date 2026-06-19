@@ -6,6 +6,7 @@ import (
 	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
 	"simpleforge/locallib/localctx"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 	"time"
 
@@ -93,6 +94,10 @@ func NewUpsertBoardCmd(statsRepo StatsRepo, attributesRepo AttributesRepo, board
 }
 
 func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (CreateBoardOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "upsert_board")
+	logger.Info("upsert board started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	var board leaderboard.Board
 
 	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
@@ -143,6 +148,8 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 	}
 
 	boardDto := board.Dto()
+
+	logger.Info("upsert board completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return CreateBoardOutput{
 		Id:   board.Id().UUID(),

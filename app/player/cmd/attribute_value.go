@@ -7,6 +7,7 @@ import (
 	"simpleforge/domain/player"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/locallog"
 
 	"github.com/google/uuid"
 )
@@ -44,6 +45,10 @@ func NewUpsertAttributeValueCmd(attributeRepo AttributeRepo, attributeValueRepo 
 }
 
 func (c UpsertAttributeValueCmd) Execute(ctx context.Context, input UpsertAttributeValueInput) (UpsertAttributeValueOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "upsert_attribute_value")
+	logger.Info("upsert attribute value started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	var attributeValue player.AttributeValue
 	var option metric.AttributeOption
 	var ok bool
@@ -84,6 +89,8 @@ func (c UpsertAttributeValueCmd) Execute(ctx context.Context, input UpsertAttrib
 	}
 
 	attribute := attributeValue.Attribute()
+	logger.Info("upsert attribute value completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
+
 	return UpsertAttributeValueOutput{
 		PlayerId:      attributeValue.PlayerId().UUID(),
 		AttributeName: attribute.Name().String(),

@@ -110,6 +110,8 @@ func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event eve
 		return err
 	}
 
+	logger.Info("metric changed listener completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
+
 	return nil
 }
 

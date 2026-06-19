@@ -7,6 +7,7 @@ import (
 	"simpleforge/domain/player"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/locallog"
 
 	"github.com/google/uuid"
 )
@@ -43,6 +44,10 @@ func NewGetAttributeValueQuery(attributeRepo AttributeRepo, attributeValueRepo A
 }
 
 func (q GetAttributeValueQuery) Execute(ctx context.Context, input GetAttributeValueInput) (GetAttributeValueOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_attribute_value")
+	logger.Info("get attribute value started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	var attributeValue player.AttributeValue
 	var option metric.AttributeOption
 	var ok bool
@@ -70,6 +75,8 @@ func (q GetAttributeValueQuery) Execute(ctx context.Context, input GetAttributeV
 	}
 
 	attribute := attributeValue.Attribute()
+	logger.Info("get attribute value completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
+
 	return GetAttributeValueOutput{
 		PlayerId:            input.PlayerId,
 		AttributeName:       attribute.Name().String(),

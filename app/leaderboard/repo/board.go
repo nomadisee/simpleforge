@@ -4,6 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/leaderboard"
+	"simpleforge/locallib/locallog"
 
 	"github.com/google/uuid"
 )
@@ -27,8 +28,11 @@ func NewBoardRepo(boardDb BoardDb) BoardRepo {
 }
 
 func (r BoardRepo) UpsertBoard(ctx context.Context, board leaderboard.Board) (leaderboard.Board, error) {
+	logger := locallog.AppLogger(ctx, domain, "upsert_board")
+
 	id, err := r.boardDb.UpsertBoard(ctx, board.Dto())
 	if err != nil {
+		logger.Error("failed to upsert board", locallog.ErrorKey, err)
 		return leaderboard.Board{}, err
 	}
 
@@ -38,17 +42,28 @@ func (r BoardRepo) UpsertBoard(ctx context.Context, board leaderboard.Board) (le
 }
 
 func (r BoardRepo) UpsertBoards(ctx context.Context, boards []leaderboard.Board) error {
+	logger := locallog.AppLogger(ctx, domain, "upsert_boards")
+
 	dtos := make([]leaderboard.BoardDto, 0, len(boards))
 	for _, board := range boards {
 		dtos = append(dtos, board.Dto())
 	}
 
-	return r.boardDb.UpsertBoards(ctx, dtos)
+	err := r.boardDb.UpsertBoards(ctx, dtos)
+	if err != nil {
+		logger.Error("failed to upsert boards", locallog.ErrorKey, err)
+		return err
+	}
+
+	return nil
 }
 
 func (c BoardRepo) GetBoard(ctx context.Context, name generic.Name) (leaderboard.Board, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_board")
+
 	boardDto, err := c.boardDb.GetBoard(ctx, name.String())
 	if err != nil {
+		logger.Error("failed to get board", locallog.ErrorKey, err)
 		return leaderboard.Board{}, err
 	}
 
@@ -56,8 +71,11 @@ func (c BoardRepo) GetBoard(ctx context.Context, name generic.Name) (leaderboard
 }
 
 func (r BoardRepo) GetBoards(ctx context.Context) ([]leaderboard.Board, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_boards")
+
 	dtos, err := r.boardDb.GetBoards(ctx)
 	if err != nil {
+		logger.Error("failed to get boards", locallog.ErrorKey, err)
 		return nil, err
 	}
 
@@ -70,8 +88,11 @@ func (r BoardRepo) GetBoards(ctx context.Context) ([]leaderboard.Board, error) {
 }
 
 func (r BoardRepo) DeleteBoard(ctx context.Context, name generic.Name) (leaderboard.BoardID, error) {
+	logger := locallog.AppLogger(ctx, domain, "delete_board")
+
 	id, err := r.boardDb.DeleteBoard(ctx, name.String())
 	if err != nil {
+		logger.Error("failed to delete board", locallog.ErrorKey, err)
 		return leaderboard.BoardID{}, err
 	}
 

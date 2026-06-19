@@ -3,6 +3,7 @@ package query
 import (
 	"context"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 )
 
@@ -25,10 +26,15 @@ func NewAttributesQuery(attributesRepo AttributesRepo) AttributesQuery {
 }
 
 func (c AttributesQuery) Execute(ctx context.Context) (GetAttributesOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_attributes")
+	logger.Info("get attributes started")
+
 	attributes, err := c.attributeRepo.GetAttributes(ctx)
 	if err != nil {
 		return GetAttributesOutput{}, err
 	}
+
+	logger.Info("get attributes completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return GetAttributesOutput{
 		Attributes: localslice.Map(attributes, c.AttributeToGetAttributeOutput),

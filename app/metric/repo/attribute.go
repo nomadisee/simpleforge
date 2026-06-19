@@ -6,6 +6,7 @@ import (
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localctx"
 	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/locallog"
 
 	"github.com/google/uuid"
 )
@@ -30,17 +31,21 @@ func NewAttributeRepo(attributeDb attributeDb) AttributeRepo {
 }
 
 func (c AttributeRepo) GetAttributeByName(ctx context.Context, name generic.Name) (metric.Attribute, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_attribute_by_name")
+
 	var attribute metric.Attribute
 	var err error
 
 	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
 		attributeDto, err := c.attributeDb.GetAttributeByName(ctx, name.String())
 		if err != nil {
+			logger.Error("failed to get attribute by name", locallog.ErrorKey, err)
 			return err
 		}
 
 		attributeDtos, err := c.attributeDb.GetAttributeOptionsByAttributeId(ctx, attributeDto.Id)
 		if err != nil {
+			logger.Error("failed to get attribute by name", locallog.ErrorKey, err)
 			return err
 		}
 
@@ -55,16 +60,20 @@ func (c AttributeRepo) GetAttributeByName(ctx context.Context, name generic.Name
 }
 
 func (c AttributeRepo) GetAttributes(ctx context.Context) ([]metric.Attribute, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_attributes")
+
 	attributes := make([]metric.Attribute, 0)
 
 	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
 		attributeDtos, err := c.attributeDb.GetAttributes(ctx)
 		if err != nil {
+			logger.Error("failed to get attributes", locallog.ErrorKey, err)
 			return err
 		}
 
 		optionDtosMap, err := c.attributeDb.GetAttributeOptions(ctx)
 		if err != nil {
+			logger.Error("failed to get attributes", locallog.ErrorKey, err)
 			return err
 		}
 
@@ -86,6 +95,8 @@ func (c AttributeRepo) GetAttributes(ctx context.Context) ([]metric.Attribute, e
 }
 
 func (r AttributeRepo) UpsertAttribute(ctx context.Context, attribute metric.Attribute) (metric.Attribute, error) {
+	logger := locallog.AppLogger(ctx, domain, "upsert_attribute")
+
 	var upserted metric.Attribute
 
 	err := localctx.WithinTx(
@@ -93,9 +104,11 @@ func (r AttributeRepo) UpsertAttribute(ctx context.Context, attribute metric.Att
 		func(ctx context.Context) error {
 			dto, err := r.attributeDb.UpsertAttributeWithOptions(ctx, attribute.Dto())
 			if localerr.IsUniqueViolation(err) {
+				logger.Warn("upsert attribute rejected by unique constraint", locallog.ErrorKey, err)
 				return localerr.Conflictf("attribute %q could not be upserted due to a uniqueness conflict", "inspect attribute name", attribute.Name())
 			}
 			if err != nil {
+				logger.Error("failed to upsert attribute", locallog.ErrorKey, err)
 				return err
 			}
 
@@ -105,6 +118,7 @@ func (r AttributeRepo) UpsertAttribute(ctx context.Context, attribute metric.Att
 		},
 	)
 	if err != nil {
+		logger.Error("failed to upsert attribute", locallog.ErrorKey, err)
 		return metric.Attribute{}, err
 	}
 
@@ -112,8 +126,11 @@ func (r AttributeRepo) UpsertAttribute(ctx context.Context, attribute metric.Att
 }
 
 func (d AttributeRepo) DeleteAttribute(ctx context.Context, name generic.Name) (metric.AttributeId, error) {
+	logger := locallog.AppLogger(ctx, domain, "delete_attribute")
+
 	id, err := d.attributeDb.DeleteAttribute(ctx, name.String())
 	if err != nil {
+		logger.Error("failed to delete attribute", locallog.ErrorKey, err)
 		return metric.AttributeId{}, err
 	}
 

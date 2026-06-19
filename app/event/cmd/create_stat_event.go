@@ -6,6 +6,7 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localctx"
+	"simpleforge/locallib/locallog"
 
 	"github.com/google/uuid"
 )
@@ -44,6 +45,10 @@ func NewCreateStatEventCmd(statRepo StatRepo, statEventRepo StatEventRepo) Creat
 }
 
 func (c CreateStatEventCmd) Execute(ctx context.Context, input CreateStatEventInput) (CreateStatEventOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "create_stat_event")
+	logger.Info("create stat event started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	var statEvent event.StatEvent
 	var stat metric.Stat
 	var err error
@@ -73,6 +78,8 @@ func (c CreateStatEventCmd) Execute(ctx context.Context, input CreateStatEventIn
 	if err != nil {
 		return CreateStatEventOutput{}, err
 	}
+
+	logger.Info("create stat event completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return CreateStatEventOutput{
 		Id:       statEvent.Id().UUID(),

@@ -3,6 +3,7 @@ package query
 import (
 	"context"
 	"simpleforge/domain/player"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
@@ -32,10 +33,16 @@ func NewGetAttributeValuesQuery(attributeValueRepo AttributeValuesRepo) GetAttri
 }
 
 func (q GetAttributeValuesQuery) Execute(ctx context.Context, input GetAttributeValuesInput) (GetAttributeValuesOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_attribute_values")
+	logger.Info("get attribute values started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	attributeValues, err := q.attributeValuesRepo.GetAttributeValues(ctx, player.PlayerId(input.PlayerId))
 	if err != nil {
 		return GetAttributeValuesOutput{}, err
 	}
+
+	logger.Info("get attribute values completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return GetAttributeValuesOutput{
 		PlayerId: input.PlayerId,

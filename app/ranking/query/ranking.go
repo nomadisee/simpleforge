@@ -6,6 +6,7 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/leaderboard"
 	"simpleforge/locallib/localctx"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
@@ -85,6 +86,10 @@ func (q GetRankingsQuery) Execute(
 	ctx context.Context,
 	input GetRankingsInput,
 ) (GetRankingsOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_rankings")
+	logger.Info("get rankings started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	var rankings []leaderboard.RankingDto
 
 	rankingFilter, err := q.buildFilter(input.Filter)
@@ -108,6 +113,8 @@ func (q GetRankingsQuery) Execute(
 	if err != nil {
 		return GetRankingsOutput{}, err
 	}
+
+	logger.Info("get rankings completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return GetRankingsOutput{
 		Rankings: q.rankingDtosToOutputs(rankings),

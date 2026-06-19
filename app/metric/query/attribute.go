@@ -4,6 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 
 	"github.com/google/uuid"
@@ -40,10 +41,16 @@ func NewAttributeQuery(attributeRepo AttributeRepo) AttributeQuery {
 }
 
 func (c AttributeQuery) Execute(ctx context.Context, input GetAttributeByNameInput) (GetAttributeByNameOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_attribute")
+	logger.Info("get attribute started")
+	logger.Debug("input", locallog.StructKey, input)
+
 	attribute, err := c.attributeRepo.GetAttributeByName(ctx, generic.Name(input.Name))
 	if err != nil {
 		return GetAttributeByNameOutput{}, err
 	}
+
+	logger.Info("get attribute completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return GetAttributeByNameOutput{
 		Id:   attribute.Id().UUID(),

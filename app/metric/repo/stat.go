@@ -36,13 +36,23 @@ func NewStatRepo(statDb statDb) StatRepo {
 }
 
 func (c StatRepo) GetStatByName(ctx context.Context, name generic.Name) (metric.Stat, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_stat_by_name")
+
 	statDto, err := c.statDb.GetStatByName(ctx, name.String())
-	return metric.ReconstituteStat(statDto), err
+	if err != nil {
+		logger.Error("failed to get stat by name", locallog.ErrorKey, err)
+		return metric.Stat{}, err
+	}
+
+	return metric.ReconstituteStat(statDto), nil
 }
 
 func (c StatRepo) GetStats(ctx context.Context) ([]metric.Stat, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_stats")
+
 	statDtos, err := c.statDb.GetStats(ctx)
 	if err != nil {
+		logger.Error("failed to get stats", locallog.ErrorKey, err)
 		return nil, err
 	}
 
@@ -70,6 +80,7 @@ func (r StatRepo) UpsertStat(
 		if !found {
 			inserted, err := r.statDb.InsertStat(ctx, dto)
 			if err != nil {
+				logger.Error("failed to upsert stat", locallog.ErrorKey, err)
 				return err
 			}
 
@@ -146,6 +157,7 @@ func (r StatRepo) UpsertStat(
 		}
 	})
 	if err != nil {
+		logger.Error("failed to upsert stat", locallog.ErrorKey, err)
 		return metric.Stat{}, err
 	}
 
@@ -153,8 +165,11 @@ func (r StatRepo) UpsertStat(
 }
 
 func (r StatRepo) DeleteStat(ctx context.Context, name generic.Name) (metric.StatId, error) {
+	logger := locallog.AppLogger(ctx, domain, "delete_stat")
+
 	id, err := r.statDb.DeleteStat(ctx, name.String())
 	if err != nil {
+		logger.Error("failed to delete stat", locallog.ErrorKey, err)
 		return metric.StatId{}, err
 	}
 

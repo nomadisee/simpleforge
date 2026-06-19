@@ -1,6 +1,9 @@
 package repo
 
-import "context"
+import (
+	"context"
+	"simpleforge/locallib/locallog"
+)
 
 type CacheHealthCache interface {
 	GetHealth(ctx context.Context) error
@@ -15,5 +18,13 @@ func NewCacheHealthRepo(cache CacheHealthCache) CacheHealthRepo {
 }
 
 func (c CacheHealthRepo) GetHealth(ctx context.Context) error {
-	return c.cache.GetHealth(ctx)
+	logger := locallog.AppLogger(ctx, domain, "get_health")
+
+	err := c.cache.GetHealth(ctx)
+	if err != nil {
+		logger.Error("failed to get cache health", locallog.ErrorKey, err)
+		return err
+	}
+
+	return nil
 }

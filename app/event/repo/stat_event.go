@@ -5,6 +5,7 @@ import (
 	"simpleforge/domain/event"
 	"simpleforge/domain/metric"
 	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/locallog"
 
 	"github.com/google/uuid"
 )
@@ -33,11 +34,15 @@ func NewStatEventRepo(statDb statDb, statEventDb StatEventDb) StatEventRepo {
 }
 
 func (r StatEventRepo) InsertStatEvent(ctx context.Context, statEvent event.StatEvent) (event.StatEvent, error) {
+	logger := locallog.AppLogger(ctx, domain, "insert_stat_event")
+
 	err := r.statEventDb.InsertStatEvent(ctx, statEvent.Dto())
 	if localerr.IsUniqueViolation(err) {
+		logger.Warn("insert stat event rejected by unique constraint", locallog.ErrorKey, err)
 		return event.StatEvent{}, localerr.Conflict("event id has already been used", "try again later")
 	}
 	if err != nil {
+		logger.Error("failed to insert stat event", locallog.ErrorKey, err)
 		return event.StatEvent{}, err
 	}
 
@@ -45,8 +50,11 @@ func (r StatEventRepo) InsertStatEvent(ctx context.Context, statEvent event.Stat
 }
 
 func (r StatEventRepo) DeleteStatEvent(ctx context.Context, id event.StatEventId) (event.StatEventId, error) {
+	logger := locallog.AppLogger(ctx, domain, "delete_stat_event")
+
 	deletedId, err := r.statEventDb.DeleteStatEvent(ctx, id.UUID())
 	if err != nil {
+		logger.Error("failed to delete stat event", locallog.ErrorKey, err)
 		return event.StatEventId{}, err
 	}
 
@@ -54,8 +62,11 @@ func (r StatEventRepo) DeleteStatEvent(ctx context.Context, id event.StatEventId
 }
 
 func (r StatEventRepo) GetStatEventsByPlayer(ctx context.Context, playerId uuid.UUID, statName *string, limit int, offset int) ([]event.StatEventSearchDto, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_stat_events_by_player")
+
 	statEvents, err := r.statEventDb.GetStatEventsByPlayer(ctx, playerId, statName, limit, offset)
 	if err != nil {
+		logger.Error("failed to get stat events by player", locallog.ErrorKey, err)
 		return nil, err
 	}
 

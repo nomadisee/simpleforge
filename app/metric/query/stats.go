@@ -3,6 +3,7 @@ package query
 import (
 	"context"
 	"simpleforge/domain/metric"
+	"simpleforge/locallib/locallog"
 	"simpleforge/locallib/localslice"
 )
 
@@ -25,10 +26,15 @@ func NewStatsQuery(statsRepo StatsRepo) StatsQuery {
 }
 
 func (q StatsQuery) Execute(ctx context.Context) (GetStatsOutput, error) {
+	logger := locallog.AppLogger(ctx, domain, "get_stats")
+	logger.Info("get stats started")
+
 	stats, err := q.statsRepo.GetStats(ctx)
 	if err != nil {
 		return GetStatsOutput{}, err
 	}
+
+	logger.Info("get stats completed", locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
 
 	return GetStatsOutput{
 		Stats: localslice.Map(stats, q.statToGetStatByNameOutput),
