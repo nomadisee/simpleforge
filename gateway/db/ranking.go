@@ -106,7 +106,13 @@ func (s RankingDb) buildScoredPlayersSelect(board leaderboard.Board, filter *fil
 		alias := fmt.Sprintf("column_%d", i)
 
 		if column.IsStat() {
-			selects = append(selects, s.BuildStatValueLiteral(column.Name().String()).As(alias))
+			selects = append(
+				selects,
+				s.BuildAggregatedStatValueLiteral(
+					column.Name().String(),
+					column.Aggregator().String(),
+				).As(alias),
+			)
 			continue
 		}
 
@@ -202,7 +208,10 @@ func (s RankingDb) buildStatTotalsCTE(board leaderboard.Board, statNames []strin
 		Select(
 			goqu.I("pse.player_id"),
 			goqu.I("s.name").As("stat_name"),
-			goqu.SUM(goqu.I("pse.value")).As("value"),
+			goqu.SUM(goqu.I("pse.value")).As("sum_value"),
+			goqu.AVG(goqu.I("pse.value")).As("avg_value"),
+			goqu.MIN(goqu.I("pse.value")).As("min_value"),
+			goqu.MAX(goqu.I("pse.value")).As("max_value"),
 		).
 		GroupBy(
 			goqu.I("pse.player_id"),
@@ -225,7 +234,10 @@ func (s RankingDb) buildStatTotalsCTE(board leaderboard.Board, statNames []strin
 }
 
 func (s RankingDb) BuildStatColumnLiteral(column leaderboard.Column) exp.AliasedExpression {
-	return s.BuildStatValueLiteral(column.Name().String()).As(column.Name().String())
+	return s.BuildAggregatedStatValueLiteral(
+		column.Name().String(),
+		column.Aggregator().String(),
+	).As(column.Name().String())
 }
 
 func (s RankingDb) BuildAttributeColumnLiteral(column leaderboard.Column) exp.AliasedExpression {
@@ -245,7 +257,7 @@ func (s RankingDb) BuildFormulaLiteral(formula ranking.Formula) exp.LiteralExpre
 
 func (s RankingDb) BuildExpressionLiteral(expression ranking.Expression) exp.LiteralExpression {
 	if expression.IsStat() {
-		return s.BuildStatValueLiteral(expression.Stat().String())
+		return s.BuildAggregatedStatValueLiteral(expression.Stat().String(), expression.Aggregator().String())
 	}
 
 	if expression.IsConstant() {
@@ -274,25 +286,49 @@ func (s RankingDb) BuildExpressionLiteral(expression ranking.Expression) exp.Lit
 	}
 }
 
-func (s RankingDb) BuildStatValueLiteral(statName string) exp.LiteralExpression {
-	return goqu.L(
-		"COALESCE(MAX(CASE WHEN st.stat_name = ? THEN st.value END), 0)",
-		statName,
-	)
+func (s RankingDb) BuildSummedStatValueLiteral(statName string) exp.LiteralExpression {
+	return s.buildStatValueLiteral(statName, "sum_value", true)
 }
 
-func (s RankingDb) BuildRawStatValueLiteral(statName string) exp.LiteralExpression {
-	return goqu.L(
-		"MAX(CASE WHEN st.stat_name = ? THEN st.value END)",
-		statName,
-	)
+func (s RankingDb) BuildRawSummedStatValueLiteral(statName string) exp.LiteralExpression {
+	return s.buildStatValueLiteral(statName, "sum_value", false)
+}
+
+func (s RankingDb) BuildAggregatedStatValueLiteral(statName string, aggregate string) exp.LiteralExpression {
+	column := s.statAggregateColumn(aggregate)
+	return s.buildStatValueLiteral(statName, column, true)
+}
+
+func (s RankingDb) buildStatValueLiteral(statName string, column string, coalesce bool) exp.LiteralExpression {
+	literal := fmt.Sprintf("MAX(CASE WHEN st.stat_name = ? THEN st.%s END)", column)
+
+	if coalesce {
+		literal = fmt.Sprintf("COALESCE(%s, 0)", literal)
+	}
+
+	return goqu.L(literal, statName)
+}
+
+func (s RankingDb) statAggregateColumn(aggregate string) string {
+	switch aggregate {
+	case "sum":
+		return "sum_value"
+	case "avg":
+		return "avg_value"
+	case "min":
+		return "min_value"
+	case "max":
+		return "max_value"
+	default:
+		return "sum_value"
+	}
 }
 
 func (s RankingDb) buildStatFilterExpressions(filters []filter.StatFilter) []exp.Expression {
 	expressions := make([]exp.Expression, 0)
 
 	for _, statFilter := range filters {
-		value := s.BuildRawStatValueLiteral(statFilter.Name)
+		value := s.BuildRawSummedStatValueLiteral(statFilter.Name)
 
 		expressions = append(expressions, goqu.L("? IS NOT NULL", value))
 

@@ -167,6 +167,10 @@ func (e Expression) Stat() Stat {
 	return *e.stat
 }
 
+func (e Expression) Aggregator() *Aggregator {
+	return e.aggregator
+}
+
 func (e Expression) Constant() float64 {
 	if e.constant == nil {
 		return 0
