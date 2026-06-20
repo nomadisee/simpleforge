@@ -41,8 +41,10 @@ type CreateBoardFormulaInput struct {
 type CreateCreateBoardFormulaInput = CreateBoardFormulaInput
 
 type CreateBoardColumnInput struct {
-	Type string
-	Name string
+	Type       string
+	Name       string
+	Label      *string
+	Aggregator *string
 }
 
 type CreateBoardInput struct {
@@ -67,8 +69,10 @@ type CreateBoardFormulaOutput struct {
 }
 
 type CreateBoardColumnOutput struct {
-	Type string
-	Name string
+	Type       string
+	Name       string
+	Label      string
+	Aggregator *string
 }
 
 type CreateBoardOutput struct {
@@ -120,10 +124,14 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 		board, err = leaderboard.NewBoard(
 			leaderboard.NewBoardDto{
 				Name: input.Name,
-				Columns: localslice.Map(input.Columns, func(c CreateBoardColumnInput) leaderboard.ColumnDto {
-					return leaderboard.ColumnDto{
-						MetricType: c.Type,
-						Name:       c.Name,
+				Columns: localslice.Map(input.Columns, func(c CreateBoardColumnInput) leaderboard.NewColumnDto {
+					return leaderboard.NewColumnDto{
+						Metric: metric.MetricDto{
+							MetricType: c.Type,
+							Name:       c.Name,
+						},
+						Label:      c.Label,
+						Aggregator: c.Aggregator,
 					}
 				}),
 				Formula:    input.Formula.toRankingDto(),
@@ -156,9 +164,17 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 		Name: board.Name().String(),
 		Columns: localslice.Map(
 			board.Columns(), func(column leaderboard.Column) CreateBoardColumnOutput {
+				var aggregator string
+
+				if agg := column.Aggregator(); agg != nil {
+					aggregator = agg.String()
+				}
+
 				return CreateBoardColumnOutput{
-					Type: column.MetricType().String(),
-					Name: column.Name().String(),
+					Type:       column.MetricType().String(),
+					Name:       column.Name().String(),
+					Label:      column.Label().String(),
+					Aggregator: &aggregator,
 				}
 			},
 		),

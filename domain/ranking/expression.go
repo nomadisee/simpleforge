@@ -209,15 +209,16 @@ func (e Expression) nodeCount() int {
 
 func (e Expression) Dto() ExpressionDto {
 	if e.IsStat() {
-		var agg string
+		var aggregator *string
 
 		stat := e.stat.String()
 
 		if e.aggregator != nil {
-			agg = e.aggregator.String()
+			agg := e.aggregator.String()
+			aggregator = &agg
 		}
 
-		return ExpressionDto{Stat: &stat, StatAggregator: &agg}
+		return ExpressionDto{Stat: &stat, StatAggregator: aggregator}
 	}
 
 	if e.IsConstant() {
@@ -336,7 +337,8 @@ func validatePowerExpression(e Expression, statsByName map[string]metric.Stat) e
 func ReconstituteExpression(dto ExpressionDto) Expression {
 	if dto.Stat != nil {
 		stat := Stat(*dto.Stat)
-		return Expression{stat: &stat}
+		aggregator := Aggregator(*dto.StatAggregator)
+		return Expression{stat: &stat, aggregator: &aggregator}
 	}
 
 	if dto.Constant != nil {

@@ -576,7 +576,7 @@ func scanRankingDto(columns []leaderboard.Column) func(row pgx.CollectableRow) (
 
 				dto.Columns = append(dto.Columns, leaderboard.RankingColumnDto{
 					ColumnType: column.MetricType().String(),
-					Name:       column.Name().String(),
+					Name:       column.Label().String(),
 					Value:      value,
 				})
 			}

@@ -28,8 +28,10 @@ type PostBoardFormulaRequest struct {
 }
 
 type PostBoardColumnRequest struct {
-	Type string `json:"type" example:"stat"`
-	Name string `json:"name" example:"points"`
+	Type       string  `json:"type" example:"stat"`
+	Name       string  `json:"name" example:"points"`
+	Label      *string `json:"label,omitempty" example:"Points"`
+	Aggregator *string `json:"aggregator,omitempty" example:"avg"`
 }
 
 type PostBoardRequest struct {
@@ -54,8 +56,10 @@ type PostBoardFormulaResponse struct {
 }
 
 type PostBoardColumnResponse struct {
-	Type string `json:"type" example:"stat"`
-	Name string `json:"name" example:"points"`
+	Type       string  `json:"type" example:"stat"`
+	Name       string  `json:"name" example:"points"`
+	Label      string  `json:"label,omitempty" example:"Points"`
+	Aggregator *string `json:"aggregator,omitempty" example:"avg"`
 }
 
 type PostBoardResponse struct {
@@ -76,8 +80,10 @@ func NewPostBoard(createBoardCommand CreateBoardCommand) localendpoint.Config {
 				Name: r.Body.Name,
 				Columns: localslice.Map(r.Body.Columns, func(c PostBoardColumnRequest) cmd.CreateBoardColumnInput {
 					return cmd.CreateBoardColumnInput{
-						Type: c.Type,
-						Name: c.Name,
+						Type:       c.Type,
+						Name:       c.Name,
+						Label:      c.Label,
+						Aggregator: c.Aggregator,
 					}
 				}),
 				Formula:    r.Body.Formula.toCmdInput(),
@@ -123,8 +129,10 @@ func postBoardResponseFromCmdOutput(output cmd.CreateBoardOutput) PostBoardRespo
 		Name: output.Name,
 		Columns: localslice.Map(output.Columns, func(c cmd.CreateBoardColumnOutput) PostBoardColumnResponse {
 			return PostBoardColumnResponse{
-				Type: c.Type,
-				Name: c.Name,
+				Type:       c.Type,
+				Name:       c.Name,
+				Label:      c.Label,
+				Aggregator: c.Aggregator,
 			}
 		}),
 		Formula:    postBoardFormulaResponseFromCmdOutput(output.Formula),

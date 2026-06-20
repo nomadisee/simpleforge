@@ -227,8 +227,14 @@ func (l MetricChangedLeaderboardListener) updateBoardStat(board leaderboard.Boar
 
 func (l MetricChangedLeaderboardListener) boardDtoToNewBoardDto(dto leaderboard.BoardDto) leaderboard.NewBoardDto {
 	return leaderboard.NewBoardDto{
-		Name:    dto.Name,
-		Columns: dto.Columns,
+		Name: dto.Name,
+		Columns: localslice.Map(dto.Columns, func(column leaderboard.ColumnDto) leaderboard.NewColumnDto {
+			return leaderboard.NewColumnDto{
+				Metric:     column.Metric,
+				Label:      &column.Label,
+				Aggregator: column.Aggregator,
+			}
+		}),
 		Formula: ranking.NewFormulaDto{
 			Root: l.toRankingDto(dto.Formula.Root),
 		},
