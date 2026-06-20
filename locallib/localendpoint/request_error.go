@@ -21,8 +21,10 @@ func WriteError(w http.ResponseWriter, err error) {
 
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"error": map[string]any{
-			"kind":    localErr.Kind,
-			"message": localErr.Message,
+			"status":     localErr.Kind.Status(),
+			"kind":       localErr.Kind,
+			"message":    localErr.Message,
+			"suggestion": localErr.Suggestion,
 		},
 	})
 }
