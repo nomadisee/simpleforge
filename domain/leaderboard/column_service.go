@@ -5,13 +5,13 @@ import (
 	"simpleforge/locallib/localslice"
 )
 
-func NewColumns(dtos []ColumnDto) ([]Column, error) {
+func NewColumns(dtos []NewColumnDto) ([]Column, error) {
 	columns := make([]Column, 0, len(dtos))
 	attributeColumns := make([]Column, 0)
 	statColumns := make([]Column, 0)
 
 	for _, dto := range dtos {
-		column := NewColumn(dto)
+		column, err := NewColumn(dto)
 		if err != nil {
 			return nil, err
 		}

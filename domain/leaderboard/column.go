@@ -7,7 +7,7 @@ import (
 )
 
 type ColumnDto struct {
-	metric.MetricDto
+	Metric metric.MetricDto
 
 	Label      string
 	Aggregator *string
@@ -59,28 +59,46 @@ func NewColumn(dto NewColumnDto) (Column, error) {
 	}, nil
 }
 
-func (c Column) Aggregator() *ranking.Aggregator {
+func (c *Column) Aggregator() *ranking.Aggregator {
 	return c.aggregator
 }
 
-func (c Column) IsStat() bool {
+func (c *Column) IsStat() bool {
 	return c.metric.IsStat()
 }
 
-func (c Column) IsAttribute() bool {
+func (c *Column) IsAttribute() bool {
 	return c.metric.IsAttribute()
 }
 
-func (c Column) Name() generic.Name {
+func (c *Column) Name() generic.Name {
 	return c.metric.Name()
 }
 
-func (c Column) MetricType() metric.MetricType {
+func (c *Column) MetricType() metric.MetricType {
 	return c.metric.MetricType()
 }
 
+func (c *Column) SetName(name generic.Name) {
+	c.metric.SetName(name)
+}
+
+func (c *Column) Dto() ColumnDto {
+	var aggregator string
+
+	if c.aggregator != nil {
+		aggregator = (*c.aggregator).String()
+	}
+
+	return ColumnDto{
+		Metric:     c.metric.Dto(),
+		Label:      c.label,
+		Aggregator: &aggregator,
+	}
+}
+
 func ReconstituteColumn(dto ColumnDto) Column {
-	m := metric.ReconstituteMetric(dto.MetricDto)
+	m := metric.ReconstituteMetric(dto.Metric)
 
 	var aggregator *ranking.Aggregator
 	if dto.Aggregator != nil {

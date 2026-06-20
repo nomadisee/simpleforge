@@ -15,7 +15,7 @@ import (
 
 type NewBoardDto struct {
 	Name       string
-	Columns    []ColumnDto
+	Columns    []NewColumnDto
 	Formula    ranking.NewFormulaDto
 	StartDate  time.Time
 	EndDate    *time.Time
