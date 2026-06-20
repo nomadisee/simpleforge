@@ -11,7 +11,7 @@ func NewColumns(dtos []ColumnDto) ([]Column, error) {
 	statColumns := make([]Column, 0)
 
 	for _, dto := range dtos {
-		column, err := NewColumn(dto)
+		column := NewColumn(dto)
 		if err != nil {
 			return nil, err
 		}
