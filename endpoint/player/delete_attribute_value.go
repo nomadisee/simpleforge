@@ -14,8 +14,8 @@ type DeleteAttributeValueCommand interface {
 }
 
 type DeleteAttributeValueResponse struct {
-	PlayerId      uuid.UUID `json:"player_id"`
-	AttributeName string    `json:"attribute_name"`
+	PlayerId      uuid.UUID `json:"player_id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	AttributeName string    `json:"attribute_name" example:"rank"`
 }
 
 func NewDeleteAttributeValue(deleteAttributeValueCommand DeleteAttributeValueCommand) localendpoint.Config {

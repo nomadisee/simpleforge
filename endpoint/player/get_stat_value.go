@@ -14,9 +14,9 @@ type GetStatValueQuery interface {
 }
 
 type GetStatValueResponse struct {
-	PlayerId uuid.UUID `json:"player_id"`
-	StatName string    `json:"stat_name"`
-	Value    float64   `json:"value"`
+	PlayerId uuid.UUID `json:"player_id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	StatName string    `json:"stat_name" example:"points"`
+	Value    float64   `json:"value" example:"25"`
 }
 
 func NewGetStatValue(getStatValueQuery GetStatValueQuery) localendpoint.Config {

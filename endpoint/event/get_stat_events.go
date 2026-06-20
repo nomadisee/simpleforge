@@ -16,21 +16,21 @@ type GetStatEventsQuery interface {
 }
 
 type GetStatEventsRequest struct {
-	StatName *string `json:"stat_name"`
-	Limit    int     `json:"limit"`
-	Offset   int     `json:"offset"`
+	StatName *string `json:"stat_name" example:"points"`
+	Limit    int     `json:"limit" example:"25"`
+	Offset   int     `json:"offset" example:"0"`
 }
 
 type GetStatEventsResponse struct {
-	PlayerId   uuid.UUID              `json:"player_id"`
+	PlayerId   uuid.UUID              `json:"player_id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
 	StatEvents []GetStatEventResponse `json:"stat_events"`
 }
 
 type GetStatEventResponse struct {
-	Id        uuid.UUID `json:"id"`
-	StatName  string    `json:"stat_name"`
-	Value     float64   `json:"value"`
-	CreatedAt time.Time `json:"created_at"`
+	Id        uuid.UUID `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	StatName  string    `json:"stat_name" example:"points"`
+	Value     float64   `json:"value" example:"25"`
+	CreatedAt time.Time `json:"created_at" example:"2026-01-01T00:00:00Z"`
 }
 
 func NewGetStatEvents(getStatEventsQuery GetStatEventsQuery) localendpoint.Config {

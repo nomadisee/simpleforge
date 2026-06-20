@@ -14,10 +14,10 @@ type GetStatByNameQuery interface {
 }
 
 type GetStatByNameResponse struct {
-	Id   uuid.UUID `json:"id"`
-	Name string    `json:"name"`
-	Min  float64   `json:"min"`
-	Max  float64   `json:"max"`
+	Id   uuid.UUID `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	Name string    `json:"name" example:"points"`
+	Min  float64   `json:"min" example:"0"`
+	Max  float64   `json:"max" example:"100"`
 }
 
 func NewGetStatByName(getStatQuery GetStatByNameQuery) localendpoint.Config {

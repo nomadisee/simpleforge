@@ -15,12 +15,12 @@ type GetStatValuesQuery interface {
 }
 
 type GetStatValuesValueResponse struct {
-	Name  string  `json:"name"`
-	Value float64 `json:"value"`
+	Name  string  `json:"name" example:"points"`
+	Value float64 `json:"value" example:"25"`
 }
 
 type GetStatValuesResponse struct {
-	PlayerId uuid.UUID                    `json:"player_id"`
+	PlayerId uuid.UUID                    `json:"player_id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
 	Values   []GetStatValuesValueResponse `json:"values"`
 }
 

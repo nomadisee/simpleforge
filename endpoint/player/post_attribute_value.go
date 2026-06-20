@@ -14,13 +14,13 @@ type UpsertAttributeValueCommand interface {
 }
 
 type PostAttributeValueRequest struct {
-	AttributeName string `json:"attribute_name"`
-	OptionName    string `json:"option_name"`
+	AttributeName string `json:"attribute_name" example:"rank"`
+	OptionName    string `json:"option_name" example:"gold"`
 }
 
 type PostAttributeValueResponse struct {
-	AttributeName string `json:"attribute_name"`
-	OptionName    string `json:"option_name"`
+	AttributeName string `json:"attribute_name" example:"rank"`
+	OptionName    string `json:"option_name" example:"gold"`
 }
 
 func NewPostAttributeValue(createAttributeValueCommand UpsertAttributeValueCommand) localendpoint.Config {

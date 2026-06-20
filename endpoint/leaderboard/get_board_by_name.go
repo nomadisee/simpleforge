@@ -15,19 +15,19 @@ type GetBoardQuery interface {
 }
 
 type GetBoardResponse struct {
-	Id         uuid.UUID                `json:"id"`
-	Disabled   bool                     `json:"disabled"`
-	Name       string                   `json:"name"`
+	Id         uuid.UUID                `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	Disabled   bool                     `json:"disabled" example:"false"`
+	Name       string                   `json:"name" example:"points"`
 	Columns    []GetBoardColumnResponse `json:"columns"`
 	Formula    GetBoardFormulaResponse  `json:"formula"`
-	StartDate  string                   `json:"start_date"`
-	EndDate    *string                  `json:"end_date,omitempty"`
-	LowestWins bool                     `json:"lowest_wins"`
+	StartDate  string                   `json:"start_date" example:"2026-01-01T00:00:00Z"`
+	EndDate    *string                  `json:"end_date,omitempty" example:"2026-03-01T00:00:00Z"`
+	LowestWins bool                     `json:"lowest_wins" example:"false"`
 }
 
 type GetBoardColumnResponse struct {
-	ColumnType string `json:"column_type"`
-	Name       string `json:"name"`
+	ColumnType string `json:"column_type" example:"stat"`
+	Name       string `json:"name" example:"points"`
 }
 
 type GetBoardFormulaResponse struct {
@@ -35,10 +35,10 @@ type GetBoardFormulaResponse struct {
 }
 
 type GetBoardExpressionResponse struct {
-	Operator *string                      `json:"operator,omitempty"`
+	Operator *string                      `json:"operator,omitempty" example:"add"`
 	Args     []GetBoardExpressionResponse `json:"args,omitempty"`
-	Stat     *string                      `json:"stat,omitempty"`
-	Constant *float64                     `json:"constant,omitempty"`
+	Stat     *string                      `json:"stat,omitempty" example:"kills"`
+	Constant *float64                     `json:"constant,omitempty" example:"1"`
 }
 
 func NewGetBoard(getBoardQuery GetBoardQuery) localendpoint.Config {

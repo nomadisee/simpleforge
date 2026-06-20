@@ -11,7 +11,7 @@ type DbHealthQuery interface {
 }
 
 type DbResponse struct {
-	Status string `json:"status"`
+	Status string `json:"status" example:"ok"`
 }
 
 func NewGetDbHealth(dbHealthQuery DbHealthQuery) localendpoint.Config {

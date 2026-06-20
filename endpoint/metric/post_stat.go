@@ -14,17 +14,17 @@ type UpsertStatCommand interface {
 }
 
 type PostStatRequest struct {
-	Name                 string   `json:"name"`
-	Min                  *float64 `json:"min"`
-	Max                  *float64 `json:"max"`
-	InvalidEventBehavior string   `json:"invalid_event_behavior"`
+	Name                 string   `json:"name" example:"points"`
+	Min                  *float64 `json:"min" example:"0"`
+	Max                  *float64 `json:"max" example:"100"`
+	InvalidEventBehavior string   `json:"invalid_event_behavior" example:"reject"`
 }
 
 type PostStatResponse struct {
-	Id   uuid.UUID `json:"id"`
-	Name string    `json:"name"`
-	Min  float64   `json:"min"`
-	Max  float64   `json:"max"`
+	Id   uuid.UUID `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	Name string    `json:"name" example:"points"`
+	Min  float64   `json:"min" example:"0"`
+	Max  float64   `json:"max" example:"100"`
 }
 
 func NewPostStat(upsertStatCommand UpsertStatCommand) localendpoint.Config {

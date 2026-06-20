@@ -6,7 +6,7 @@ import (
 )
 
 type ServiceResponse struct {
-	Status string `json:"status"`
+	Status string `json:"status" example:"ok"`
 }
 
 func NewGetServiceHealth() localendpoint.Config {

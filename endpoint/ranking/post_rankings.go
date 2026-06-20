@@ -15,7 +15,7 @@ type GetRankingsQuery interface {
 }
 
 type PostRankingsRequest struct {
-	Name   string                     `json:"name"`
+	Name   string                     `json:"name" example:"points"`
 	Filter *PostRankingsFilterRequest `json:"filter,omitempty"`
 }
 
@@ -23,37 +23,37 @@ type PostRankingsFilterRequest struct {
 	AttributeFilters [][]PostRankingsAttributeFilterRequest `json:"attribute_filters,omitempty"`
 	StatFilters      []PostRankingsStatFilterRequest        `json:"stat_filters,omitempty"`
 	Pagination       *PostRankingsPaginationRequest         `json:"pagination,omitempty"`
-	Percentile       *int                                   `json:"percentile,omitempty"`
+	Percentile       *int                                   `json:"percentile,omitempty" example:"100"`
 }
 
 type PostRankingsAttributeFilterRequest struct {
-	Name       string `json:"name"`
-	OptionName string `json:"option_name"`
+	Name       string `json:"name" example:"points"`
+	OptionName string `json:"option_name" example:"gold"`
 }
 
 type PostRankingsStatFilterRequest struct {
-	Name string   `json:"name"`
-	Min  *float64 `json:"min,omitempty"`
-	Max  *float64 `json:"max,omitempty"`
+	Name string   `json:"name" example:"points"`
+	Min  *float64 `json:"min,omitempty" example:"0"`
+	Max  *float64 `json:"max,omitempty" example:"100"`
 }
 
 type PostRankingsPaginationRequest struct {
-	Limit  int `json:"limit"`
-	Offset int `json:"offset"`
+	Limit  int `json:"limit" example:"25"`
+	Offset int `json:"offset" example:"0"`
 }
 
 type PostRankingColumnResponse struct {
-	ColumnType string `json:"column_type"`
-	Name       string `json:"name"`
+	ColumnType string `json:"column_type" example:"stat"`
+	Name       string `json:"name" example:"points"`
 	Value      any    `json:"value"`
 }
 
 type PostRankingResponse struct {
-	Rank        int                         `json:"rank"`
-	PlayerCount int                         `json:"player_count"`
-	PlayerId    uuid.UUID                   `json:"player_id"`
-	PlayerName  string                      `json:"player_name"`
-	RankScore   float64                     `json:"rank_score"`
+	Rank        int                         `json:"rank" example:"1"`
+	PlayerCount int                         `json:"player_count" example:"7"`
+	PlayerId    uuid.UUID                   `json:"player_id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	PlayerName  string                      `json:"player_name" example:"Zec"`
+	RankScore   float64                     `json:"rank_score" example:"42"`
 	Columns     []PostRankingColumnResponse `json:"columns"`
 }
 

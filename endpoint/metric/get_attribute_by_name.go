@@ -15,13 +15,13 @@ type GetAttributeByNameQuery interface {
 }
 
 type GetAttributeByIdOptionResponse struct {
-	Id       uuid.UUID `json:"id"`
-	Name     string    `json:"name"`
-	Ordering int       `json:"ordering"`
+	Id       uuid.UUID `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	Name     string    `json:"name" example:"gold"`
+	Ordering int       `json:"ordering" example:"1"`
 }
 type GetAttributeByNameResponse struct {
-	Id      uuid.UUID                        `json:"id"`
-	Name    string                           `json:"name"`
+	Id      uuid.UUID                        `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	Name    string                           `json:"name" example:"rank"`
 	Options []GetAttributeByIdOptionResponse `json:"options"`
 }
 

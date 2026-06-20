@@ -14,15 +14,15 @@ type CreateStatEventCommand interface {
 }
 
 type PostStatEventRequest struct {
-	StatName string  `json:"stat_name"`
-	Value    float64 `json:"value"`
+	StatName string  `json:"stat_name" example:"points"`
+	Value    float64 `json:"value" example:"25"`
 }
 
 type PostStatEventResponse struct {
-	Id       uuid.UUID `json:"id"`
-	PlayerId uuid.UUID `json:"player_id"`
-	StatName string    `json:"stat_name"`
-	Value    float64   `json:"value"`
+	Id       uuid.UUID `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	PlayerId uuid.UUID `json:"player_id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	StatName string    `json:"stat_name" example:"points"`
+	Value    float64   `json:"value" example:"25"`
 }
 
 func NewPostStatEvent(createStatEventCommand CreateStatEventCommand) localendpoint.Config {

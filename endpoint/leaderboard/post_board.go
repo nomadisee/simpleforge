@@ -18,7 +18,7 @@ type CreateBoardCommand interface {
 type PostBoardExpressionRequest struct {
 	Operator *string                      `json:"operator,omitempty"`
 	Args     []PostBoardExpressionRequest `json:"args,omitempty"`
-	Stat     *string                      `json:"stat,omitempty"`
+	Stat     *string                      `json:"stat,omitempty" example:"kills"`
 	Constant *float64                     `json:"constant,omitempty"`
 }
 
@@ -27,23 +27,23 @@ type PostBoardFormulaRequest struct {
 }
 
 type PostBoardColumnRequest struct {
-	Type string `json:"type"`
-	Name string `json:"name"`
+	Type string `json:"type" example:"stat"`
+	Name string `json:"name" example:"points"`
 }
 
 type PostBoardRequest struct {
-	Name       string                   `json:"name"`
+	Name       string                   `json:"name" example:"points"`
 	Columns    []PostBoardColumnRequest `json:"columns"`
 	Formula    PostBoardFormulaRequest  `json:"formula"`
-	StartDate  time.Time                `json:"start_date"`
-	EndDate    *time.Time               `json:"end_date,omitempty"`
-	LowestWins bool                     `json:"lowest_wins"`
+	StartDate  time.Time                `json:"start_date" example:"2026-01-01T00:00:00Z"`
+	EndDate    *time.Time               `json:"end_date,omitempty" example:"2026-03-01T00:00:00Z"`
+	LowestWins bool                     `json:"lowest_wins" example:"false"`
 }
 
 type PostBoardExpressionResponse struct {
 	Operator *string                       `json:"operator,omitempty"`
 	Args     []PostBoardExpressionResponse `json:"args,omitempty"`
-	Stat     *string                       `json:"stat,omitempty"`
+	Stat     *string                       `json:"stat,omitempty" example:"kills"`
 	Constant *float64                      `json:"constant,omitempty"`
 }
 
@@ -52,18 +52,18 @@ type PostBoardFormulaResponse struct {
 }
 
 type PostBoardColumnResponse struct {
-	Type string `json:"type"`
-	Name string `json:"name"`
+	Type string `json:"type" example:"stat"`
+	Name string `json:"name" example:"points"`
 }
 
 type PostBoardResponse struct {
-	Id         uuid.UUID                 `json:"id"`
-	Name       string                    `json:"name"`
+	Id         uuid.UUID                 `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	Name       string                    `json:"name" example:"points"`
 	Columns    []PostBoardColumnResponse `json:"columns"`
 	Formula    PostBoardFormulaResponse  `json:"formula"`
-	StartDate  time.Time                 `json:"start_date"`
-	EndDate    *time.Time                `json:"end_date,omitempty"`
-	LowestWins bool                      `json:"lowest_wins"`
+	StartDate  time.Time                 `json:"start_date" example:"2026-01-01T00:00:00Z"`
+	EndDate    *time.Time                `json:"end_date,omitempty" example:"2026-03-01T00:00:00Z"`
+	LowestWins bool                      `json:"lowest_wins" example:"false"`
 }
 
 func NewPostBoard(createBoardCommand CreateBoardCommand) localendpoint.Config {

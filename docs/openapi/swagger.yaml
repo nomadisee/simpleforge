@@ -1,0 +1,1383 @@
+basePath: /
+definitions:
+  event.DeleteStatEventResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+    type: object
+  event.GetStatEventResponse:
+    properties:
+      created_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      stat_name:
+        example: points
+        type: string
+      value:
+        example: 25
+        type: number
+    type: object
+  event.GetStatEventsRequest:
+    properties:
+      limit:
+        example: 25
+        type: integer
+      offset:
+        example: 0
+        type: integer
+      stat_name:
+        example: points
+        type: string
+    type: object
+  event.GetStatEventsResponse:
+    properties:
+      player_id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      stat_events:
+        items:
+          $ref: '#/definitions/event.GetStatEventResponse'
+        type: array
+    type: object
+  health.CacheResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+  health.DbResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+  health.ServiceResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+  leaderboard.DeleteBoardResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      name:
+        example: points
+        type: string
+    type: object
+  leaderboard.DocPostBoardRequest:
+    properties:
+      columns:
+        items:
+          $ref: '#/definitions/leaderboard.PostBoardColumnRequest'
+        type: array
+      end_date:
+        example: "2026-03-01T00:00:00Z"
+        type: string
+      formula:
+        example: '[SEE FORMULA DOCS]'
+        type: string
+      lowest_wins:
+        example: false
+        type: boolean
+      name:
+        example: points
+        type: string
+      start_date:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+    type: object
+  leaderboard.GetBoardColumnResponse:
+    properties:
+      column_type:
+        example: stat
+        type: string
+      name:
+        example: points
+        type: string
+    type: object
+  leaderboard.GetBoardExpressionResponse:
+    properties:
+      args:
+        items:
+          $ref: '#/definitions/leaderboard.GetBoardExpressionResponse'
+        type: array
+      constant:
+        example: 1
+        type: number
+      operator:
+        example: add
+        type: string
+      stat:
+        example: kills
+        type: string
+    type: object
+  leaderboard.GetBoardFormulaResponse:
+    properties:
+      root:
+        $ref: '#/definitions/leaderboard.GetBoardExpressionResponse'
+    type: object
+  leaderboard.GetBoardResponse:
+    properties:
+      columns:
+        items:
+          $ref: '#/definitions/leaderboard.GetBoardColumnResponse'
+        type: array
+      disabled:
+        example: false
+        type: boolean
+      end_date:
+        example: "2026-03-01T00:00:00Z"
+        type: string
+      formula:
+        $ref: '#/definitions/leaderboard.GetBoardFormulaResponse'
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      lowest_wins:
+        example: false
+        type: boolean
+      name:
+        example: points
+        type: string
+      start_date:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+    type: object
+  leaderboard.PostBoardColumnRequest:
+    properties:
+      name:
+        example: points
+        type: string
+      type:
+        example: stat
+        type: string
+    type: object
+  leaderboard.PostBoardColumnResponse:
+    properties:
+      name:
+        example: points
+        type: string
+      type:
+        example: stat
+        type: string
+    type: object
+  leaderboard.PostBoardExpressionResponse:
+    properties:
+      args:
+        items:
+          $ref: '#/definitions/leaderboard.PostBoardExpressionResponse'
+        type: array
+      constant:
+        type: number
+      operator:
+        type: string
+      stat:
+        example: kills
+        type: string
+    type: object
+  leaderboard.PostBoardFormulaResponse:
+    properties:
+      root:
+        $ref: '#/definitions/leaderboard.PostBoardExpressionResponse'
+    type: object
+  leaderboard.PostBoardResponse:
+    properties:
+      columns:
+        items:
+          $ref: '#/definitions/leaderboard.PostBoardColumnResponse'
+        type: array
+      end_date:
+        example: "2026-03-01T00:00:00Z"
+        type: string
+      formula:
+        $ref: '#/definitions/leaderboard.PostBoardFormulaResponse'
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      lowest_wins:
+        example: false
+        type: boolean
+      name:
+        example: points
+        type: string
+      start_date:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+    type: object
+  localendpoint.ErrorBody:
+    properties:
+      kind:
+        example: bad_request
+        type: string
+      message:
+        example: invalid JSON request body
+        type: string
+      status:
+        example: 400
+        type: integer
+      suggestion:
+        example: inspect request for syntax errors
+        type: string
+    type: object
+  localendpoint.ErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/localendpoint.ErrorBody'
+    type: object
+  metric.DeleteAttributeResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      name:
+        example: rank
+        type: string
+    type: object
+  metric.DeleteStatResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      name:
+        example: points
+        type: string
+    type: object
+  metric.GetAttributeByIdOptionResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      name:
+        example: gold
+        type: string
+      ordering:
+        example: 1
+        type: integer
+    type: object
+  metric.GetAttributeByNameResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      name:
+        example: rank
+        type: string
+      options:
+        items:
+          $ref: '#/definitions/metric.GetAttributeByIdOptionResponse'
+        type: array
+    type: object
+  metric.GetAttributesResponse:
+    properties:
+      attributes:
+        items:
+          $ref: '#/definitions/metric.GetAttributeByNameResponse'
+        type: array
+    type: object
+  metric.GetStatByNameResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      max:
+        example: 100
+        type: number
+      min:
+        example: 0
+        type: number
+      name:
+        example: points
+        type: string
+    type: object
+  metric.GetStatsResponse:
+    properties:
+      stats:
+        items:
+          $ref: '#/definitions/metric.GetStatByNameResponse'
+        type: array
+    type: object
+  metric.PostAttributeOptionRequest:
+    properties:
+      name:
+        example: gold
+        type: string
+      ordering:
+        example: 1
+        type: integer
+    type: object
+  metric.PostAttributeOptionResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      name:
+        example: gold
+        type: string
+      ordering:
+        example: 1
+        type: integer
+    type: object
+  metric.PostAttributeRequest:
+    properties:
+      name:
+        example: rank
+        type: string
+      options:
+        items:
+          $ref: '#/definitions/metric.PostAttributeOptionRequest'
+        type: array
+    type: object
+  metric.PostAttributeResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      name:
+        example: rank
+        type: string
+      options:
+        items:
+          $ref: '#/definitions/metric.PostAttributeOptionResponse'
+        type: array
+    type: object
+  metric.PostStatRequest:
+    properties:
+      invalid_event_behavior:
+        example: reject
+        type: string
+      max:
+        example: 100
+        type: number
+      min:
+        example: 0
+        type: number
+      name:
+        example: points
+        type: string
+    type: object
+  metric.PostStatResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      max:
+        example: 100
+        type: number
+      min:
+        example: 0
+        type: number
+      name:
+        example: points
+        type: string
+    type: object
+  player.DeleteAttributeValueResponse:
+    properties:
+      attribute_name:
+        example: rank
+        type: string
+      player_id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+    type: object
+  player.DeletePlayerResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+    type: object
+  player.GetAttributeValueResponse:
+    properties:
+      attribute_name:
+        example: rank
+        type: string
+      attribute_option_name:
+        example: gold
+        type: string
+      player_id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+    type: object
+  player.GetAttributeValuesResponse:
+    properties:
+      attribute_values:
+        items:
+          $ref: '#/definitions/player.GetAttributeValuesValueResponse'
+        type: array
+      player_id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+    type: object
+  player.GetAttributeValuesValueResponse:
+    properties:
+      attribute_name:
+        example: rank
+        type: string
+      attribute_option_name:
+        example: gold
+        type: string
+    type: object
+  player.GetPlayerByIdResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      name:
+        example: Zec
+        type: string
+    type: object
+  player.GetStatValueResponse:
+    properties:
+      player_id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      stat_name:
+        example: points
+        type: string
+      value:
+        example: 25
+        type: number
+    type: object
+  player.GetStatValuesResponse:
+    properties:
+      player_id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      values:
+        items:
+          $ref: '#/definitions/player.GetStatValuesValueResponse'
+        type: array
+    type: object
+  player.GetStatValuesValueResponse:
+    properties:
+      name:
+        example: points
+        type: string
+      value:
+        example: 25
+        type: number
+    type: object
+  player.PostAttributeValueRequest:
+    properties:
+      attribute_name:
+        example: rank
+        type: string
+      option_name:
+        example: gold
+        type: string
+    type: object
+  player.PostAttributeValueResponse:
+    properties:
+      attribute_name:
+        example: rank
+        type: string
+      option_name:
+        example: gold
+        type: string
+    type: object
+  player.PostPlayerRequest:
+    properties:
+      name:
+        example: Zec
+        type: string
+    type: object
+  player.PostPlayerResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      name:
+        example: Zec
+        type: string
+    type: object
+  player.PostStatEventRequest:
+    properties:
+      stat_name:
+        example: points
+        type: string
+      value:
+        example: 25
+        type: number
+    type: object
+  player.PostStatEventResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      player_id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      stat_name:
+        example: points
+        type: string
+      value:
+        example: 25
+        type: number
+    type: object
+  player.PutPlayerRequest:
+    properties:
+      name:
+        example: Kaede
+        type: string
+    type: object
+  player.PutPlayerResponse:
+    properties:
+      id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      name:
+        example: Kaede
+        type: string
+    type: object
+  ranking.PostRankingColumnResponse:
+    properties:
+      column_type:
+        example: stat
+        type: string
+      name:
+        example: points
+        type: string
+      value: {}
+    type: object
+  ranking.PostRankingResponse:
+    properties:
+      columns:
+        items:
+          $ref: '#/definitions/ranking.PostRankingColumnResponse'
+        type: array
+      player_count:
+        example: 7
+        type: integer
+      player_id:
+        example: 018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa
+        type: string
+      player_name:
+        example: Zec
+        type: string
+      rank:
+        example: 1
+        type: integer
+      rank_score:
+        example: 42
+        type: number
+    type: object
+  ranking.PostRankingsAttributeFilterRequest:
+    properties:
+      name:
+        example: points
+        type: string
+      option_name:
+        example: gold
+        type: string
+    type: object
+  ranking.PostRankingsFilterRequest:
+    properties:
+      attribute_filters:
+        items:
+          items:
+            $ref: '#/definitions/ranking.PostRankingsAttributeFilterRequest'
+          type: array
+        type: array
+      pagination:
+        $ref: '#/definitions/ranking.PostRankingsPaginationRequest'
+      percentile:
+        example: 100
+        type: integer
+      stat_filters:
+        items:
+          $ref: '#/definitions/ranking.PostRankingsStatFilterRequest'
+        type: array
+    type: object
+  ranking.PostRankingsPaginationRequest:
+    properties:
+      limit:
+        example: 25
+        type: integer
+      offset:
+        example: 0
+        type: integer
+    type: object
+  ranking.PostRankingsRequest:
+    properties:
+      filter:
+        $ref: '#/definitions/ranking.PostRankingsFilterRequest'
+      name:
+        example: points
+        type: string
+    type: object
+  ranking.PostRankingsResponse:
+    properties:
+      rankings:
+        items:
+          $ref: '#/definitions/ranking.PostRankingResponse'
+        type: array
+    type: object
+  ranking.PostRankingsStatFilterRequest:
+    properties:
+      max:
+        example: 100
+        type: number
+      min:
+        example: 0
+        type: number
+      name:
+        example: points
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Self-hosted backend API for game and application data.
+  title: SimpleForge API
+  version: 0.1.0-alpha.1
+paths:
+  /cache_health:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/health.CacheResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      summary: Get cache health
+      tags:
+      - Health
+  /db_health:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/health.DbResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      summary: Get database health
+      tags:
+      - Health
+  /health:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/health.ServiceResponse'
+      summary: Get service health
+      tags:
+      - Health
+  /tenant/{tenant}/attribute:
+    delete:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Attribute name
+        in: query
+        name: attribute_name
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/metric.DeleteAttributeResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete attribute
+      tags:
+      - Attributes
+    get:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Attribute name
+        in: query
+        name: attribute_name
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/metric.GetAttributeByNameResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get attribute
+      tags:
+      - Attributes
+    post:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/metric.PostAttributeRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/metric.PostAttributeResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Upsert attribute
+      tags:
+      - Attributes
+  /tenant/{tenant}/attributes:
+    get:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/metric.GetAttributesResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List attributes
+      tags:
+      - Attributes
+  /tenant/{tenant}/leaderboard:
+    delete:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Leaderboard name
+        in: query
+        name: board_name
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/leaderboard.DeleteBoardResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete leaderboard
+      tags:
+      - Leaderboards
+    get:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Leaderboard name
+        in: query
+        name: board_name
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/leaderboard.GetBoardResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get leaderboard
+      tags:
+      - Leaderboards
+    post:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/leaderboard.DocPostBoardRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/leaderboard.PostBoardResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Upsert leaderboard
+      tags:
+      - Leaderboards
+  /tenant/{tenant}/player:
+    post:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/player.PostPlayerRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/player.PostPlayerResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create player
+      tags:
+      - Players
+  /tenant/{tenant}/player/{player_id}:
+    delete:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Player ID
+        in: path
+        name: player_id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/player.DeletePlayerResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete player
+      tags:
+      - Players
+    get:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Player ID
+        in: path
+        name: player_id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/player.GetPlayerByIdResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get player
+      tags:
+      - Players
+    put:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Player ID
+        in: path
+        name: player_id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/player.PutPlayerRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/player.PutPlayerResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update player
+      tags:
+      - Players
+  /tenant/{tenant}/player/{player_id}/attribute_value:
+    delete:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Player ID
+        in: path
+        name: player_id
+        required: true
+        type: string
+      - description: Attribute name
+        in: query
+        name: attribute_name
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/player.DeleteAttributeValueResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete player attribute value
+      tags:
+      - Player Attributes
+    get:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Player ID
+        in: path
+        name: player_id
+        required: true
+        type: string
+      - description: Attribute name
+        in: query
+        name: attribute_name
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/player.GetAttributeValueResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get player attribute value
+      tags:
+      - Player Attributes
+    post:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Player ID
+        in: path
+        name: player_id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/player.PostAttributeValueRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/player.PostAttributeValueResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Set player attribute value
+      tags:
+      - Player Attributes
+  /tenant/{tenant}/player/{player_id}/attribute_values:
+    get:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Player ID
+        in: path
+        name: player_id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/player.GetAttributeValuesResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List player attribute values
+      tags:
+      - Player Attributes
+  /tenant/{tenant}/player/{player_id}/stat_event:
+    post:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Player ID
+        in: path
+        name: player_id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/player.PostStatEventRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/player.PostStatEventResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create stat event
+      tags:
+      - Stat Events
+  /tenant/{tenant}/player/{player_id}/stat_events:
+    post:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Player ID
+        in: path
+        name: player_id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/event.GetStatEventsRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/event.GetStatEventsResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List player stat events
+      tags:
+      - Stat Events
+  /tenant/{tenant}/player/{player_id}/stat_value:
+    get:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Player ID
+        in: path
+        name: player_id
+        required: true
+        type: string
+      - description: Stat name
+        in: query
+        name: stat_name
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/player.GetStatValueResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get player stat value
+      tags:
+      - Player Stats
+  /tenant/{tenant}/player/{player_id}/stat_values:
+    get:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Player ID
+        in: path
+        name: player_id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/player.GetStatValuesResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List player stat values
+      tags:
+      - Player Stats
+  /tenant/{tenant}/ranking:
+    post:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/ranking.PostRankingsRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ranking.PostRankingsResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get rankings
+      tags:
+      - Rankings
+  /tenant/{tenant}/stat:
+    delete:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Stat name
+        in: query
+        name: stat_name
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/metric.DeleteStatResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete stat
+      tags:
+      - Stats
+    get:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Stat name
+        in: query
+        name: stat_name
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/metric.GetStatByNameResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get stat
+      tags:
+      - Stats
+    post:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/metric.PostStatRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/metric.PostStatResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Upsert stat
+      tags:
+      - Stats
+  /tenant/{tenant}/stat_event:
+    delete:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      - description: Stat event ID
+        in: query
+        name: stat_event_id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/event.DeleteStatEventResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete stat event
+      tags:
+      - Stat Events
+  /tenant/{tenant}/stats:
+    get:
+      parameters:
+      - description: Tenant
+        in: path
+        name: tenant
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/metric.GetStatsResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/localendpoint.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List stats
+      tags:
+      - Stats
+schemes:
+- http
+securityDefinitions:
+  BearerAuth:
+    description: 'Use: Bearer <api-key>'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

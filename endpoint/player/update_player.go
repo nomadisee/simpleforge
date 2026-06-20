@@ -14,12 +14,12 @@ type UpdatePlayerCommand interface {
 }
 
 type PutPlayerRequest struct {
-	Name string `json:"name"`
+	Name string `json:"name" example:"Kaede"`
 }
 
 type PutPlayerResponse struct {
-	Id   uuid.UUID `json:"id"`
-	Name string    `json:"name"`
+	Id   uuid.UUID `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	Name string    `json:"name" example:"Kaede"`
 }
 
 func NewPutPlayer(createPlayerCommand UpdatePlayerCommand) localendpoint.Config {

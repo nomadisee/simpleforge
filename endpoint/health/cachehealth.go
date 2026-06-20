@@ -11,7 +11,7 @@ type CacheHealthQuery interface {
 }
 
 type CacheResponse struct {
-	Status string `json:"status"`
+	Status string `json:"status" example:"ok"`
 }
 
 func NewGetCacheHealth(cacheHealthQuery CacheHealthQuery) localendpoint.Config {

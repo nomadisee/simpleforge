@@ -14,12 +14,12 @@ type CreatePlayerCommand interface {
 }
 
 type PostPlayerRequest struct {
-	Name string `json:"name"`
+	Name string `json:"name" example:"Zec"`
 }
 
 type PostPlayerResponse struct {
-	Id   uuid.UUID `json:"id"`
-	Name string    `json:"name"`
+	Id   uuid.UUID `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
+	Name string    `json:"name" example:"Zec"`
 }
 
 func NewPostPlayer(createPlayerCommand CreatePlayerCommand) localendpoint.Config {
