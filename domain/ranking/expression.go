@@ -9,24 +9,27 @@ import (
 )
 
 type NewExpressionDto struct {
-	Operator *OperatorDto
-	Args     []NewExpressionDto
-	Stat     *string
-	Constant *float64
+	Operator       *OperatorDto
+	Args           []NewExpressionDto
+	Stat           *string
+	StatAggregator *string
+	Constant       *float64
 }
 
 type ExpressionDto struct {
-	Operator *OperatorDto
-	Args     []ExpressionDto
-	Stat     *string
-	Constant *float64
+	Operator       *OperatorDto
+	Args           []ExpressionDto
+	Stat           *string
+	StatAggregator *string
+	Constant       *float64
 }
 
 type Expression struct {
-	operator *Operator
-	args     []Expression
-	stat     *Stat
-	constant *float64
+	operator   *Operator
+	args       []Expression
+	stat       *Stat
+	aggregator *Aggregator
+	constant   *float64
 }
 
 // domain/ranking/expression.go
@@ -41,14 +44,24 @@ func (e *Expression) ReplaceStat(oldName Stat, newName Stat) {
 	}
 }
 
-func NewStatExpression(name string) (Expression, error) {
+func NewStatExpression(name string, aggregator *string) (Expression, error) {
+	var err error
+
 	trimmedName := strings.TrimSpace(name)
 	if trimmedName == "" {
 		return Expression{}, localerr.Validation("ranking formula stat name cannot be empty", "use a name that is neither spaces nor \"\"")
 	}
 
+	agg := SumAggregator
+	if aggregator != nil {
+		agg, err = NewAggregator(*aggregator)
+		if err != nil {
+			return Expression{}, err
+		}
+	}
+
 	stat := Stat(trimmedName)
-	return Expression{stat: &stat}, nil
+	return Expression{stat: &stat, aggregator: &agg}, nil
 }
 
 func NewConstantExpression(value float64) (Expression, error) {
@@ -90,7 +103,7 @@ func newExpression(dto NewExpressionDto) (Expression, error) {
 	}
 
 	if dto.Stat != nil {
-		return NewStatExpression(*dto.Stat)
+		return NewStatExpression(*dto.Stat, dto.StatAggregator)
 	}
 
 	if dto.Constant != nil {
@@ -192,8 +205,15 @@ func (e Expression) nodeCount() int {
 
 func (e Expression) Dto() ExpressionDto {
 	if e.IsStat() {
+		var agg string
+
 		stat := e.stat.String()
-		return ExpressionDto{Stat: &stat}
+
+		if e.aggregator != nil {
+			agg = e.aggregator.String()
+		}
+
+		return ExpressionDto{Stat: &stat, StatAggregator: &agg}
 	}
 
 	if e.IsConstant() {

@@ -26,10 +26,11 @@ type BoardRepo interface {
 }
 
 type CreateBoardExpressionInput struct {
-	Operator *string
-	Args     []CreateBoardExpressionInput
-	Stat     *string
-	Constant *float64
+	Operator       *string
+	Args           []CreateBoardExpressionInput
+	Stat           *string
+	StatAggregator *string
+	Constant       *float64
 }
 
 type CreateBoardFormulaInput struct {
@@ -54,10 +55,11 @@ type CreateBoardInput struct {
 }
 
 type CreateBoardExpressionOutput struct {
-	Operator *string
-	Args     []CreateBoardExpressionOutput
-	Stat     *string
-	Constant *float64
+	Operator       *string
+	Args           []CreateBoardExpressionOutput
+	Stat           *string
+	StatAggregator *string
+	Constant       *float64
 }
 
 type CreateBoardFormulaOutput struct {
@@ -196,8 +198,9 @@ func (i CreateBoardExpressionInput) toRankingDto() ranking.NewExpressionDto {
 		Args: localslice.Map(i.Args, func(arg CreateBoardExpressionInput) ranking.NewExpressionDto {
 			return arg.toRankingDto()
 		}),
-		Stat:     i.Stat,
-		Constant: i.Constant,
+		Stat:           i.Stat,
+		StatAggregator: i.StatAggregator,
+		Constant:       i.Constant,
 	}
 }
 
@@ -219,8 +222,9 @@ func createBoardExpressionOutputFromDto(dto ranking.ExpressionDto) CreateBoardEx
 		Args: localslice.Map(dto.Args, func(arg ranking.ExpressionDto) CreateBoardExpressionOutput {
 			return createBoardExpressionOutputFromDto(arg)
 		}),
-		Stat:     dto.Stat,
-		Constant: dto.Constant,
+		Stat:           dto.Stat,
+		StatAggregator: dto.StatAggregator,
+		Constant:       dto.Constant,
 	}
 }
 

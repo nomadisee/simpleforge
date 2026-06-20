@@ -250,8 +250,9 @@ func (l MetricChangedLeaderboardListener) toRankingDto(dto ranking.ExpressionDto
 		Args: localslice.Map(dto.Args, func(arg ranking.ExpressionDto) ranking.NewExpressionDto {
 			return l.toRankingDto(arg)
 		}),
-		Stat:     dto.Stat,
-		Constant: dto.Constant,
+		Stat:           dto.Stat,
+		StatAggregator: dto.StatAggregator,
+		Constant:       dto.Constant,
 	}
 }
 

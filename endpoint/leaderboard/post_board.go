@@ -16,10 +16,11 @@ type CreateBoardCommand interface {
 }
 
 type PostBoardExpressionRequest struct {
-	Operator *string                      `json:"operator,omitempty"`
-	Args     []PostBoardExpressionRequest `json:"args,omitempty"`
-	Stat     *string                      `json:"stat,omitempty" example:"kills"`
-	Constant *float64                     `json:"constant,omitempty"`
+	Operator       *string                      `json:"operator,omitempty"`
+	Args           []PostBoardExpressionRequest `json:"args,omitempty"`
+	Stat           *string                      `json:"stat,omitempty" example:"kills"`
+	StatAggregator *string                      `json:"stat_aggregator,omitempty" example:"avg"`
+	Constant       *float64                     `json:"constant,omitempty"`
 }
 
 type PostBoardFormulaRequest struct {
@@ -41,10 +42,11 @@ type PostBoardRequest struct {
 }
 
 type PostBoardExpressionResponse struct {
-	Operator *string                       `json:"operator,omitempty"`
-	Args     []PostBoardExpressionResponse `json:"args,omitempty"`
-	Stat     *string                       `json:"stat,omitempty" example:"kills"`
-	Constant *float64                      `json:"constant,omitempty"`
+	Operator       *string                       `json:"operator,omitempty"`
+	Args           []PostBoardExpressionResponse `json:"args,omitempty"`
+	Stat           *string                       `json:"stat,omitempty" example:"kills"`
+	StatAggregator *string                       `json:"stat_aggregator,omitempty" example:"avg"`
+	Constant       *float64                      `json:"constant,omitempty"`
 }
 
 type PostBoardFormulaResponse struct {

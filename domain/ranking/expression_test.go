@@ -6,7 +6,7 @@ import (
 )
 
 func TestExpressionConstructorsClassifyNodeKinds(t *testing.T) {
-	stat, err := NewStatExpression(" kills ")
+	stat, err := NewStatExpression(" kills ", nil)
 	if err != nil {
 		t.Fatalf("NewStatExpression() error = %v", err)
 	}
@@ -32,7 +32,7 @@ func TestExpressionConstructorsClassifyNodeKinds(t *testing.T) {
 }
 
 func TestExpressionConstructorsRejectInvalidPrimitiveValues(t *testing.T) {
-	if _, err := NewStatExpression("   "); err == nil {
+	if _, err := NewStatExpression("   ", nil); err == nil {
 		t.Fatalf("NewStatExpression() error = nil, want error")
 	}
 	if _, err := NewConstantExpression(math.NaN()); err == nil {
@@ -56,7 +56,7 @@ func TestExpressionDtoRoundTripPreservesTreeShape(t *testing.T) {
 }
 
 func TestExpressionArgsReturnsDefensiveCopyOfChildrenSlice(t *testing.T) {
-	left, _ := NewStatExpression("kills")
+	left, _ := NewStatExpression("kills", nil)
 	right, _ := NewConstantExpression(1)
 	expression, err := NewOperatorExpression(AddOperator, []Expression{left, right})
 	if err != nil {
