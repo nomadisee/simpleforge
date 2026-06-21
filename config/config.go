@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/yaml/go-yaml"
 )
@@ -22,11 +23,25 @@ type Config struct {
 
 func LoadDefault() (Config, error) {
 	path := os.Getenv(EnvConfigPath)
-	if path == "" {
-		return Config{}, fmt.Errorf("load config: %s environment variable is required", EnvConfigPath)
+	if path != "" {
+		return Load(path)
+	}
+
+	path, err := UserConfigPath()
+	if err != nil {
+		return Config{}, fmt.Errorf("load config: set %s or provide a user config path: %w", EnvConfigPath, err)
 	}
 
 	return Load(path)
+}
+
+func UserConfigPath() (string, error) {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return "", err
+	}
+
+	return filepath.Join(dir, "simpleforge", "config.yaml"), nil
 }
 
 type DatabaseConfig struct {
