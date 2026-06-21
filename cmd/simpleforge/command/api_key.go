@@ -457,7 +457,7 @@ func generateApiKey() (generatedApiKey, error) {
 }
 
 func newStore() (*store.Store, func(), error) {
-	cfg, err := config.Load("config/config.yaml")
+	cfg, err := config.LoadDefault()
 	if err != nil {
 		return nil, func() {}, err
 	}

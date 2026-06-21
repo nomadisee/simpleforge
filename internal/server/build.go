@@ -32,7 +32,7 @@ import (
 )
 
 func Build() (App, error) {
-	cfg, err := config.Load("config/config.yaml")
+	cfg, err := config.LoadDefault()
 	if err != nil {
 		return App{}, err
 	}

@@ -213,7 +213,7 @@ func tenantDeleteCommand() *cobra.Command {
 }
 
 func newRunner() (runner.Runner, func(), error) {
-	cfg, err := config.Load("config/config.yaml")
+	cfg, err := config.LoadDefault()
 	if err != nil {
 		return runner.Runner{}, func() {}, err
 	}

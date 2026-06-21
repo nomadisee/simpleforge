@@ -20,6 +20,15 @@ type Config struct {
 	LogLevels []string `yaml:"log_levels"`
 }
 
+func LoadDefault() (Config, error) {
+	path := os.Getenv(EnvConfigPath)
+	if path == "" {
+		return Config{}, fmt.Errorf("load config: %s environment variable is required", EnvConfigPath)
+	}
+
+	return Load(path)
+}
+
 type DatabaseConfig struct {
 	Host     string `yaml:"host"`
 	Port     int    `yaml:"port"`
