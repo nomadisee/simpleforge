@@ -1,8 +1,8 @@
 package filter
 
 import (
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/lslice"
 )
 
 type SortOrder string
@@ -18,8 +18,8 @@ var (
 
 func NewSortOrder(s string) (SortOrder, error) {
 	sortOrder := SortOrder(s)
-	if !localslice.Has(sortOrders, sortOrder) {
-		return sortOrder, localerr.Validation("sort order is not supported", "use ASC or DESC")
+	if !lslice.Has(sortOrders, sortOrder) {
+		return sortOrder, lerr.Validation("sort order is not supported", "use ASC or DESC")
 	}
 
 	return sortOrder, nil

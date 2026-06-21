@@ -2,7 +2,7 @@ package event
 
 import (
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"testing"
 
 	"github.com/google/uuid"
@@ -31,7 +31,7 @@ func TestNewStatEventRequiresValueWithinStatRange(t *testing.T) {
 	}
 
 	_, err = NewStatEvent(NewStatEventDto{PlayerId: playerID, Stat: stat, Value: 11})
-	if !localerr.Is(err, localerr.KindValidation) {
+	if !lerr.Is(err, lerr.KindValidation) {
 		t.Fatalf("NewStatEvent() error = %v, want validation", err)
 	}
 }

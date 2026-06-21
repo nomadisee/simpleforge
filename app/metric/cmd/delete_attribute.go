@@ -5,9 +5,9 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/event"
-	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/localdispatch"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/lctx"
+	"simpleforge/locallib/ldispatch"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -26,11 +26,11 @@ type DeleteAttributeOutput struct {
 }
 
 type DeleteAttributeCmd struct {
-	dispatcher          localdispatch.Dispatcher
+	dispatcher          ldispatch.Dispatcher
 	deleteAttributeRepo DeleteAttributeRepo
 }
 
-func NewDeleteAttributeCmd(dispatcher localdispatch.Dispatcher, deleteAttributeRepo DeleteAttributeRepo) DeleteAttributeCmd {
+func NewDeleteAttributeCmd(dispatcher ldispatch.Dispatcher, deleteAttributeRepo DeleteAttributeRepo) DeleteAttributeCmd {
 	return DeleteAttributeCmd{
 		dispatcher:          dispatcher,
 		deleteAttributeRepo: deleteAttributeRepo,
@@ -38,15 +38,15 @@ func NewDeleteAttributeCmd(dispatcher localdispatch.Dispatcher, deleteAttributeR
 }
 
 func (c DeleteAttributeCmd) Execute(ctx context.Context, input DeleteAttributeInput) (DeleteAttributeOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "delete_attribute")
+	logger := llog.AppLogger(ctx, domain, "delete_attribute")
 	logger.Info("delete attribute started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	var id metric.AttributeId
 	var m metric.Metric
 	var err error
 
-	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err = lctx.WithinTx(ctx, func(ctx context.Context) error {
 		id, err = c.deleteAttributeRepo.DeleteAttribute(ctx, generic.Name(input.Name))
 		if err != nil {
 			return err
@@ -60,7 +60,7 @@ func (c DeleteAttributeCmd) Execute(ctx context.Context, input DeleteAttributeIn
 			return err
 		}
 
-		err = localdispatch.Dispatch(ctx, c.dispatcher, event.MetricChangedEvent{
+		err = ldispatch.Dispatch(ctx, c.dispatcher, event.MetricChangedEvent{
 			OldMetric: m,
 		})
 		if err != nil {
@@ -82,9 +82,9 @@ func (c DeleteAttributeCmd) Execute(ctx context.Context, input DeleteAttributeIn
 		"delete attribute completed",
 		"attribute_id", output.Id,
 		"attribute_name", output.Name,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

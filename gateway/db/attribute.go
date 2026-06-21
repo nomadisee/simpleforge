@@ -3,9 +3,9 @@ package db
 import (
 	"context"
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/localdb"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lctx"
+	"simpleforge/locallib/ldb"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -31,10 +31,10 @@ type AttributeWithOptionModel struct {
 }
 
 type AttributeDb struct {
-	Db *localdb.DB
+	Db *ldb.DB
 }
 
-func NewAttributeDb(db *localdb.DB) AttributeDb {
+func NewAttributeDb(db *ldb.DB) AttributeDb {
 	return AttributeDb{Db: db}
 }
 
@@ -44,7 +44,7 @@ func (d AttributeDb) UpsertAttributeWithOptions(
 ) (metric.AttributeDto, error) {
 	var out metric.AttributeDto
 
-	err := localctx.WithinTx(ctx, func(txCtx context.Context) error {
+	err := lctx.WithinTx(ctx, func(txCtx context.Context) error {
 		attribute, err := d.upsertAttribute(txCtx, dto)
 		if err != nil {
 			return err
@@ -84,11 +84,11 @@ func (d AttributeDb) upsertAttribute(
 		RETURNING id, name
 	`
 
-	return localdb.QueryOne(
+	return ldb.QueryOne(
 		ctx,
 		d.Db,
 		query,
-		localdb.StructScanner[AttributeModel],
+		ldb.StructScanner[AttributeModel],
 		dto.Id,
 		dto.Name,
 	)
@@ -203,11 +203,11 @@ func (d AttributeDb) syncAttributeOptions(
 
 	ids, names, orderings := attributeOptionValues(options)
 
-	return localdb.Query(
+	return ldb.Query(
 		ctx,
 		d.Db,
 		query,
-		localdb.StructScanner[AttributeWithOptionModel],
+		ldb.StructScanner[AttributeWithOptionModel],
 		attribute.Id,
 		attribute.Name,
 		ids,
@@ -224,7 +224,7 @@ func (d AttributeDb) GetAttributeByName(ctx context.Context, name string) (metri
 	AND a.deleted = false
 	`
 
-	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[AttributeModel], name)
+	model, err := ldb.QueryOne(ctx, d.Db, query, ldb.StructScanner[AttributeModel], name)
 	if err != nil {
 		return metric.AttributeDto{}, err
 	}
@@ -239,12 +239,12 @@ func (d AttributeDb) GetAttributes(ctx context.Context) ([]metric.AttributeDto, 
 	WHERE a.deleted = false
 	`
 
-	models, err := localdb.Query(ctx, d.Db, query, localdb.StructScanner[AttributeModel])
+	models, err := ldb.Query(ctx, d.Db, query, ldb.StructScanner[AttributeModel])
 	if err != nil {
 		return nil, err
 	}
 
-	return localslice.Map(models, d.modelToAttribute), nil
+	return lslice.Map(models, d.modelToAttribute), nil
 }
 
 func (d AttributeDb) GetAttributeOptionsByAttributeId(ctx context.Context, id uuid.UUID) ([]metric.AttributeOptionDto, error) {
@@ -256,12 +256,12 @@ func (d AttributeDb) GetAttributeOptionsByAttributeId(ctx context.Context, id uu
 	ORDER BY ao.ordering
 	`
 
-	models, err := localdb.Query(ctx, d.Db, query, localdb.StructScanner[AttributeOptionModel], id)
+	models, err := ldb.Query(ctx, d.Db, query, ldb.StructScanner[AttributeOptionModel], id)
 	if err != nil {
 		return []metric.AttributeOptionDto{}, err
 	}
 
-	return localslice.Map(models, d.attributeOptionModelToAttributeOptionDto), nil
+	return lslice.Map(models, d.attributeOptionModelToAttributeOptionDto), nil
 }
 
 func (d AttributeDb) GetAttributeOptions(ctx context.Context) (map[uuid.UUID][]metric.AttributeOptionDto, error) {
@@ -272,7 +272,7 @@ func (d AttributeDb) GetAttributeOptions(ctx context.Context) (map[uuid.UUID][]m
 	ORDER BY ao.ordering
 	`
 
-	models, err := localdb.Query(ctx, d.Db, query, localdb.StructScanner[AttributeOptionModel])
+	models, err := ldb.Query(ctx, d.Db, query, ldb.StructScanner[AttributeOptionModel])
 	if err != nil {
 		return nil, err
 	}
@@ -324,11 +324,11 @@ func (d AttributeDb) DeleteAttribute(ctx context.Context, name string) (uuid.UUI
 		FROM deleted_attribute
 	`
 
-	return localdb.QueryOne(
+	return ldb.QueryOne(
 		ctx,
 		d.Db,
 		query,
-		localdb.OneScanner[uuid.UUID],
+		ldb.OneScanner[uuid.UUID],
 		name,
 	)
 }
@@ -356,7 +356,7 @@ func (d *AttributeDb) attributeWithOptionModelsToDto(models []AttributeWithOptio
 	return metric.AttributeDto{
 		Id:   models[0].AttributeId,
 		Name: models[0].AttributeName,
-		Options: localslice.Map(models, func(model AttributeWithOptionModel) metric.AttributeOptionDto {
+		Options: lslice.Map(models, func(model AttributeWithOptionModel) metric.AttributeOptionDto {
 			return metric.AttributeOptionDto{
 				Id:       model.OptionId,
 				Name:     model.OptionName,

@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/player/cmd"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -23,12 +23,12 @@ type PostAttributeValueResponse struct {
 	OptionName    string `json:"option_name" example:"gold"`
 }
 
-func NewPostAttributeValue(createAttributeValueCommand UpsertAttributeValueCommand) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[PostAttributeValueRequest]) (PostAttributeValueResponse, error) {
+func NewPostAttributeValue(createAttributeValueCommand UpsertAttributeValueCommand) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[PostAttributeValueRequest]) (PostAttributeValueResponse, error) {
 		response, err := createAttributeValueCommand.Execute(
 			ctx,
 			cmd.UpsertAttributeValueInput{
-				PlayerId:      localendpoint.MustPathVariable[uuid.UUID](r.Params(), localendpoint.PlayerId),
+				PlayerId:      lendpoint.MustPathVariable[uuid.UUID](r.Params(), lendpoint.PlayerId),
 				AttributeName: r.Body.AttributeName,
 				OptionName:    r.Body.OptionName,
 			},
@@ -43,9 +43,9 @@ func NewPostAttributeValue(createAttributeValueCommand UpsertAttributeValueComma
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[PostAttributeValueRequest, PostAttributeValueResponse]{
-		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/player/{%s}/attribute_value", localendpoint.Tenant, localendpoint.PlayerId)),
-		Method:  localendpoint.POST,
+	return lendpoint.HandlerConfig[PostAttributeValueRequest, PostAttributeValueResponse]{
+		Path:    lendpoint.Path(fmt.Sprintf("/tenant/{%s}/player/{%s}/attribute_value", lendpoint.Tenant, lendpoint.PlayerId)),
+		Method:  lendpoint.POST,
 		Handler: handler,
 	}
 }

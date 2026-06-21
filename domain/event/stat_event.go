@@ -5,7 +5,7 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 
 	"github.com/google/uuid"
 )
@@ -31,7 +31,7 @@ type StatEvent struct {
 
 func NewStatEvent(dto NewStatEventDto) (StatEvent, error) {
 	if !dto.Stat.IsValidValue(generic.Number(dto.Value)) {
-		return StatEvent{}, localerr.Validationf(
+		return StatEvent{}, lerr.Validationf(
 			"invalid value for stat %q",
 			fmt.Sprintf("verify that value is between %f and %f",
 				dto.Stat.ValueRange().Min(),

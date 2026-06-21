@@ -1,8 +1,8 @@
 package ranking
 
-import "simpleforge/locallib/localendpoint"
+import "simpleforge/locallib/lendpoint"
 
-var _ = localendpoint.ErrorResponse{}
+var _ = lendpoint.ErrorResponse{}
 
 // docPostRankings godoc
 //
@@ -11,7 +11,7 @@ var _ = localendpoint.ErrorResponse{}
 //	@Param		tenant	path	string				true	"Tenant"
 //	@Param		request	body	PostRankingsRequest	true	"Request body"
 //	@Success	200		{object}	PostRankingsResponse
-//	@Failure	default	{object}	localendpoint.ErrorResponse
+//	@Failure	default	{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/ranking [post]
 func docPostRankings() {}

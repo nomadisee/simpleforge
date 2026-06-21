@@ -4,10 +4,10 @@ import (
 	"context"
 	"simpleforge/domain/metric"
 	"simpleforge/event"
-	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/localdispatch"
-	"simpleforge/locallib/locallog"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lctx"
+	"simpleforge/locallib/ldispatch"
+	"simpleforge/locallib/llog"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -39,11 +39,11 @@ type UpsertAttributeOutput struct {
 }
 
 type UpsertAttributeCmd struct {
-	dispatcher    localdispatch.Dispatcher
+	dispatcher    ldispatch.Dispatcher
 	attributeRepo AttributeRepo
 }
 
-func NewUpsertAttributeCmd(dispatcher localdispatch.Dispatcher, attributeRepo AttributeRepo) UpsertAttributeCmd {
+func NewUpsertAttributeCmd(dispatcher ldispatch.Dispatcher, attributeRepo AttributeRepo) UpsertAttributeCmd {
 	return UpsertAttributeCmd{
 		dispatcher:    dispatcher,
 		attributeRepo: attributeRepo,
@@ -51,18 +51,18 @@ func NewUpsertAttributeCmd(dispatcher localdispatch.Dispatcher, attributeRepo At
 }
 
 func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeInput) (UpsertAttributeOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "upsert_attribute")
+	logger := llog.AppLogger(ctx, domain, "upsert_attribute")
 	logger.Info("upsert attribute started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	var attribute metric.Attribute
 	var m metric.Metric
 	var err error
 
-	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err = lctx.WithinTx(ctx, func(ctx context.Context) error {
 		attribute, err = metric.NewAttribute(metric.AttributeDto{
 			Name: input.Name,
-			Options: localslice.Map(input.Options, func(a UpsertAttributeOptionInput) metric.AttributeOptionDto {
+			Options: lslice.Map(input.Options, func(a UpsertAttributeOptionInput) metric.AttributeOptionDto {
 				return metric.AttributeOptionDto{
 					Name:     a.Name,
 					Ordering: a.Ordering,
@@ -86,7 +86,7 @@ func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeIn
 			return err
 		}
 
-		err = localdispatch.Dispatch(ctx, c.dispatcher, event.MetricChangedEvent{
+		err = ldispatch.Dispatch(ctx, c.dispatcher, event.MetricChangedEvent{
 			OldMetric: m,
 			Attribute: &attribute,
 		})
@@ -103,7 +103,7 @@ func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeIn
 	output := UpsertAttributeOutput{
 		Id:   attribute.Id().UUID(),
 		Name: attribute.Name().String(),
-		Options: localslice.Map(
+		Options: lslice.Map(
 			attribute.Options(),
 			func(option metric.AttributeOption) UpsertAttributeOptionOutput {
 				return UpsertAttributeOptionOutput{
@@ -120,9 +120,9 @@ func (c UpsertAttributeCmd) Execute(ctx context.Context, input UpsertAttributeIn
 		"attribute_id", output.Id,
 		"attribute_name", output.Name,
 		"result_count", len(output.Options),
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

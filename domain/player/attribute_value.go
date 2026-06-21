@@ -2,7 +2,7 @@ package player
 
 import (
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 
 	"github.com/google/uuid"
 )
@@ -27,7 +27,7 @@ type AttributeValue struct {
 
 func NewAttributeValue(dto NewAttributeValueDto) (AttributeValue, error) {
 	if !dto.Attribute.Has(dto.Option.Id()) {
-		return AttributeValue{}, localerr.Validationf("selected option does not belong to attribute %q", "ensure option belongs to attribute", dto.Attribute.Name().String())
+		return AttributeValue{}, lerr.Validationf("selected option does not belong to attribute %q", "ensure option belongs to attribute", dto.Attribute.Name().String())
 	}
 
 	return AttributeValue{

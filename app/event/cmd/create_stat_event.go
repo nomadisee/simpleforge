@@ -5,8 +5,8 @@ import (
 	"simpleforge/domain/event"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/lctx"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -45,15 +45,15 @@ func NewCreateStatEventCmd(statRepo StatRepo, statEventRepo StatEventRepo) Creat
 }
 
 func (c CreateStatEventCmd) Execute(ctx context.Context, input CreateStatEventInput) (CreateStatEventOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "create_stat_event")
+	logger := llog.AppLogger(ctx, domain, "create_stat_event")
 	logger.Info("create stat event started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	var statEvent event.StatEvent
 	var stat metric.Stat
 	var err error
 
-	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err = lctx.WithinTx(ctx, func(ctx context.Context) error {
 		stat, err = c.statRepo.GetStatByName(ctx, generic.Name(input.StatName))
 		if err != nil {
 			return err
@@ -91,9 +91,9 @@ func (c CreateStatEventCmd) Execute(ctx context.Context, input CreateStatEventIn
 		"stat_event_id", output.Id,
 		"player_id", output.PlayerId,
 		"stat_name", output.StatName,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

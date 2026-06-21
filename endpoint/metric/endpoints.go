@@ -1,12 +1,12 @@
 package metric
 
 import (
-	"simpleforge/locallib/localdispatch"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/ldispatch"
+	"simpleforge/locallib/lendpoint"
 )
 
 func Endpoints(
-	dispatcher localdispatch.Dispatcher,
+	dispatcher ldispatch.Dispatcher,
 	createAttributeCommand UpsertAttributeCommand,
 	getAttributeQuery GetAttributeByNameQuery,
 	getAttributesQuery GetAttributesQuery,
@@ -15,8 +15,8 @@ func Endpoints(
 	getStatsQuery GetStatsQuery,
 	deleteAttributeCommand DeleteAttributeCommand,
 	deleteStatCommand DeleteStatCommand,
-) []localendpoint.Config {
-	return localendpoint.Endpoints(
+) []lendpoint.Config {
+	return lendpoint.Endpoints(
 		NewPostAttribute(createAttributeCommand),
 		NewGetAttributeByName(getAttributeQuery),
 		NewGetAttributes(getAttributesQuery),

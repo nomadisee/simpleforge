@@ -1,11 +1,11 @@
 package leaderboard
 
 import (
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 )
 
-func Endpoints(createBoardCommand CreateBoardCommand, getBoardQuery GetBoardQuery, deleteBoardCommand DeleteBoardCommand) []localendpoint.Config {
-	return localendpoint.Endpoints(
+func Endpoints(createBoardCommand CreateBoardCommand, getBoardQuery GetBoardQuery, deleteBoardCommand DeleteBoardCommand) []lendpoint.Config {
+	return lendpoint.Endpoints(
 		NewPostBoard(createBoardCommand),
 		NewGetBoard(getBoardQuery),
 		NewDeleteBoard(deleteBoardCommand),

@@ -1,13 +1,13 @@
 package ranking
 
 import (
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 )
 
 func Endpoints(
 	getRankingsQuery GetRankingsQuery,
-) []localendpoint.Config {
-	return localendpoint.Endpoints(
+) []lendpoint.Config {
+	return lendpoint.Endpoints(
 		NewPostRankings(getRankingsQuery),
 	)
 }

@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/event/cmd"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -19,12 +19,12 @@ type DeleteStatEventResponse struct {
 	Id uuid.UUID `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
 }
 
-func NewDeleteStatEvent(deleteStatEventCommand DeleteStatEventCommand) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[any]) (DeleteStatEventResponse, error) {
+func NewDeleteStatEvent(deleteStatEventCommand DeleteStatEventCommand) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[any]) (DeleteStatEventResponse, error) {
 		response, err := deleteStatEventCommand.Execute(
 			ctx,
 			cmd.DeleteStatEventInput{
-				Id: localendpoint.MustQueryParam[uuid.UUID](r.Params(), statEventId),
+				Id: lendpoint.MustQueryParam[uuid.UUID](r.Params(), statEventId),
 			},
 		)
 		if err != nil {
@@ -36,9 +36,9 @@ func NewDeleteStatEvent(deleteStatEventCommand DeleteStatEventCommand) localendp
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, DeleteStatEventResponse]{
-		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/stat_event", localendpoint.Tenant)),
-		Method:  localendpoint.DELETE,
+	return lendpoint.HandlerConfig[any, DeleteStatEventResponse]{
+		Path:    lendpoint.Path(fmt.Sprintf("/tenant/{%s}/stat_event", lendpoint.Tenant)),
+		Method:  lendpoint.DELETE,
 		Handler: handler,
 	}.WithQueryParams(statEventId)
 }

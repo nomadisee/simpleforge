@@ -5,9 +5,9 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/locallog"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/llog"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -34,14 +34,14 @@ func (c AttributeValueRepo) GetAttributeValue(
 	playerId player.PlayerId,
 	attributeId metric.AttributeId,
 ) (player.AttributeValue, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_attribute_value")
+	logger := llog.AppLogger(ctx, domain, "get_attribute_value")
 
 	dto, err := c.attributeValueDb.GetAttributeValue(ctx, playerId.UUID(), attributeId.UUID())
 	if err != nil {
-		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
-			logger.Warn("failed to get attribute value because attribute value was not found", "player_id", playerId.UUID(), "attribute_id", attributeId.UUID(), locallog.ErrorKey, err)
+		if lerr.IsNoRows(err) || lerr.Is(err, lerr.KindNotFound) {
+			logger.Warn("failed to get attribute value because attribute value was not found", "player_id", playerId.UUID(), "attribute_id", attributeId.UUID(), llog.ErrorKey, err)
 		} else {
-			logger.Error("failed to get attribute value", "player_id", playerId.UUID(), "attribute_id", attributeId.UUID(), locallog.ErrorKey, err)
+			logger.Error("failed to get attribute value", "player_id", playerId.UUID(), "attribute_id", attributeId.UUID(), llog.ErrorKey, err)
 		}
 		return player.AttributeValue{}, err
 	}
@@ -53,27 +53,27 @@ func (c AttributeValueRepo) GetAttributeValues(
 	ctx context.Context,
 	playerId player.PlayerId,
 ) ([]player.AttributeValue, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_attribute_values")
+	logger := llog.AppLogger(ctx, domain, "get_attribute_values")
 
 	dtos, err := c.attributeValueDb.GetAttributeValues(ctx, playerId.UUID())
 	if err != nil {
-		logger.Error("failed to get attribute values", locallog.ErrorKey, err)
+		logger.Error("failed to get attribute values", llog.ErrorKey, err)
 		return nil, err
 	}
 
-	return localslice.Map(dtos, player.ReconstituteAttributeValue), nil
+	return lslice.Map(dtos, player.ReconstituteAttributeValue), nil
 }
 
 func (r AttributeValueRepo) UpsertAttributeValue(ctx context.Context, attributeValue player.AttributeValue) (player.AttributeValue, error) {
-	logger := locallog.AppLogger(ctx, domain, "upsert_attribute_value")
+	logger := llog.AppLogger(ctx, domain, "upsert_attribute_value")
 
 	err := r.attributeValueDb.UpsertAttributeValue(ctx, attributeValue.Dto())
-	if localerr.IsUniqueViolation(err) {
-		logger.Warn("upsert attribute value rejected by unique constraint", locallog.ErrorKey, err)
-		return player.AttributeValue{}, localerr.Conflict("player already has a value for this attribute", "delete the existing value and try again")
+	if lerr.IsUniqueViolation(err) {
+		logger.Warn("upsert attribute value rejected by unique constraint", llog.ErrorKey, err)
+		return player.AttributeValue{}, lerr.Conflict("player already has a value for this attribute", "delete the existing value and try again")
 	}
 	if err != nil {
-		logger.Error("failed to upsert attribute value", locallog.ErrorKey, err)
+		logger.Error("failed to upsert attribute value", llog.ErrorKey, err)
 		return player.AttributeValue{}, err
 	}
 
@@ -89,7 +89,7 @@ func (r AttributeValueRepo) DeleteAttributeValue(
 	playerId player.PlayerId,
 	attributeName generic.Name,
 ) (player.PlayerId, generic.Name, error) {
-	logger := locallog.AppLogger(ctx, domain, "delete_attribute_value")
+	logger := llog.AppLogger(ctx, domain, "delete_attribute_value")
 
 	deletedPlayerId, deletedAttributeName, err := r.attributeValueDb.DeleteAttributeValue(
 		ctx,
@@ -97,10 +97,10 @@ func (r AttributeValueRepo) DeleteAttributeValue(
 		attributeName.String(),
 	)
 	if err != nil {
-		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
-			logger.Warn("failed to delete attribute value because attribute value was not found", "player_id", playerId.UUID(), "attribute_name", attributeName.String(), locallog.ErrorKey, err)
+		if lerr.IsNoRows(err) || lerr.Is(err, lerr.KindNotFound) {
+			logger.Warn("failed to delete attribute value because attribute value was not found", "player_id", playerId.UUID(), "attribute_name", attributeName.String(), llog.ErrorKey, err)
 		} else {
-			logger.Error("failed to delete attribute value", "player_id", playerId.UUID(), "attribute_name", attributeName.String(), locallog.ErrorKey, err)
+			logger.Error("failed to delete attribute value", "player_id", playerId.UUID(), "attribute_name", attributeName.String(), llog.ErrorKey, err)
 		}
 		return player.PlayerId{}, "", err
 	}

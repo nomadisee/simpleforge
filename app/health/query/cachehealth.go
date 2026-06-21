@@ -2,7 +2,7 @@ package query
 
 import (
 	"context"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/llog"
 )
 
 type CacheHealthRepo interface {
@@ -24,7 +24,7 @@ func NewCacheHealthQuery(cacheHealthRepo CacheHealthRepo) CacheHealthQuery {
 }
 
 func (q CacheHealthQuery) Execute(ctx context.Context) (CacheHealthResponse, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_cache_health")
+	logger := llog.AppLogger(ctx, domain, "get_cache_health")
 	logger.Info("get cache health started")
 
 	err := q.cacheHealthRepo.GetHealth(ctx)
@@ -39,9 +39,9 @@ func (q CacheHealthQuery) Execute(ctx context.Context) (CacheHealthResponse, err
 	logger.Info(
 		"get cache health completed",
 		"status", output.Status,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

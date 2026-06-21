@@ -2,7 +2,7 @@ package player
 
 import (
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"testing"
 
 	"github.com/google/uuid"
@@ -32,7 +32,7 @@ func TestNewAttributeValueRequiresOptionOwnedByAttribute(t *testing.T) {
 	}
 
 	_, err = NewAttributeValue(NewAttributeValueDto{PlayerId: playerID, Attribute: class, Option: region.Options()[0]})
-	if !localerr.Is(err, localerr.KindValidation) {
+	if !lerr.Is(err, lerr.KindValidation) {
 		t.Fatalf("NewAttributeValue() error = %v, want validation", err)
 	}
 }

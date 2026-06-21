@@ -1,8 +1,8 @@
 package metric
 
 import (
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/lslice"
 )
 
 type MetricType string
@@ -18,8 +18,8 @@ var (
 
 func NewMetricType(s string) (MetricType, error) {
 	metricType := MetricType(s)
-	if !localslice.Has(metricTypes, metricType) {
-		return "", localerr.Validationf("metric type %q is not supported", "use type attribute or stat", s)
+	if !lslice.Has(metricTypes, metricType) {
+		return "", lerr.Validationf("metric type %q is not supported", "use type attribute or stat", s)
 	}
 
 	return metricType, nil

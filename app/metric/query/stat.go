@@ -4,7 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -37,9 +37,9 @@ func NewGetStatByNameQuery(statRepo StatRepo) GetStatByNameQuery {
 }
 
 func (q GetStatByNameQuery) Execute(ctx context.Context, input GetStatByNameInput) (GetStatByNameOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_stat")
+	logger := llog.AppLogger(ctx, domain, "get_stat")
 	logger.Info("get stat started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	stat, err := q.statRepo.GetStatByName(ctx, generic.Name(input.Name))
 	if err != nil {
@@ -57,9 +57,9 @@ func (q GetStatByNameQuery) Execute(ctx context.Context, input GetStatByNameInpu
 		"get stat completed",
 		"stat_id", output.Id,
 		"stat_name", output.Name,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

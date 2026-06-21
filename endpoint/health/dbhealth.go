@@ -3,7 +3,7 @@ package health
 import (
 	"context"
 	"simpleforge/app/health/query"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 )
 
 type DbHealthQuery interface {
@@ -14,8 +14,8 @@ type DbResponse struct {
 	Status string `json:"status" example:"ok"`
 }
 
-func NewGetDbHealth(dbHealthQuery DbHealthQuery) localendpoint.Config {
-	handler := func(ctx context.Context, _ localendpoint.Request[any]) (DbResponse, error) {
+func NewGetDbHealth(dbHealthQuery DbHealthQuery) lendpoint.Config {
+	handler := func(ctx context.Context, _ lendpoint.Request[any]) (DbResponse, error) {
 		status, err := dbHealthQuery.Execute(ctx)
 		if err != nil {
 			return DbResponse{}, err
@@ -26,9 +26,9 @@ func NewGetDbHealth(dbHealthQuery DbHealthQuery) localendpoint.Config {
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, DbResponse]{
+	return lendpoint.HandlerConfig[any, DbResponse]{
 		Path:    "/db_health",
-		Method:  localendpoint.GET,
+		Method:  lendpoint.GET,
 		Handler: handler,
 	}
 }

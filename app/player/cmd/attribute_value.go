@@ -5,9 +5,9 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
-	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/lctx"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -45,15 +45,15 @@ func NewUpsertAttributeValueCmd(attributeRepo AttributeRepo, attributeValueRepo 
 }
 
 func (c UpsertAttributeValueCmd) Execute(ctx context.Context, input UpsertAttributeValueInput) (UpsertAttributeValueOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "upsert_attribute_value")
+	logger := llog.AppLogger(ctx, domain, "upsert_attribute_value")
 	logger.Info("upsert attribute value started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	var attributeValue player.AttributeValue
 	var option metric.AttributeOption
 	var ok bool
 
-	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err := lctx.WithinTx(ctx, func(ctx context.Context) error {
 		attribute, err := c.attributeRepo.GetAttributeByName(ctx, generic.Name(input.AttributeName))
 		if err != nil {
 			return err
@@ -61,7 +61,7 @@ func (c UpsertAttributeValueCmd) Execute(ctx context.Context, input UpsertAttrib
 
 		option, ok = attribute.GetOptionByName(generic.Name(input.OptionName))
 		if !ok {
-			return localerr.NotFoundf(
+			return lerr.NotFoundf(
 				"attribute option %q does not exist on attribute %q",
 				input.OptionName,
 				input.AttributeName,
@@ -100,9 +100,9 @@ func (c UpsertAttributeValueCmd) Execute(ctx context.Context, input UpsertAttrib
 		"player_id", output.PlayerId,
 		"attribute_name", output.AttributeName,
 		"option_name", output.OptionName,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

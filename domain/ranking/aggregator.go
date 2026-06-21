@@ -1,8 +1,8 @@
 package ranking
 
 import (
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/lslice"
 )
 
 type Aggregator string
@@ -25,8 +25,8 @@ var aggregators = []Aggregator{
 
 func NewAggregator(s string) (Aggregator, error) {
 	operator := Aggregator(s)
-	if !localslice.Has(aggregators, operator) {
-		return "", localerr.Validationf("ranking formula aggregator %q is not supported", "use one of sum, avg, min, or max", s)
+	if !lslice.Has(aggregators, operator) {
+		return "", lerr.Validationf("ranking formula aggregator %q is not supported", "use one of sum, avg, min, or max", s)
 	}
 
 	return operator, nil

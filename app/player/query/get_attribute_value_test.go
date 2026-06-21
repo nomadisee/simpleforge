@@ -6,7 +6,7 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
-	"simpleforge/locallib/localtest"
+	"simpleforge/locallib/ltest"
 	"testing"
 
 	"github.com/google/uuid"
@@ -57,7 +57,7 @@ func TestGetAttributeValueQueryExecuteMapsValueThroughOwningAttribute(t *testing
 	}
 	attrRepo := &getAttributeValueAttributeRepoFake{attr: attr}
 	valueRepo := &getAttributeValueRepoFake{value: av}
-	out, err := NewGetAttributeValueQuery(attrRepo, valueRepo).Execute(localtest.TxContext(t), GetAttributeValueInput{PlayerId: playerId, AttributeName: "class"})
+	out, err := NewGetAttributeValueQuery(attrRepo, valueRepo).Execute(ltest.TxContext(t), GetAttributeValueInput{PlayerId: playerId, AttributeName: "class"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +71,7 @@ func TestGetAttributeValueQueryExecuteMapsValueThroughOwningAttribute(t *testing
 func TestGetAttributeValueQueryExecutePropagatesLookupError(t *testing.T) {
 	want := errors.New("missing attribute")
 	valueRepo := &getAttributeValueRepoFake{}
-	_, err := NewGetAttributeValueQuery(&getAttributeValueAttributeRepoFake{err: want}, valueRepo).Execute(localtest.TxContext(t), GetAttributeValueInput{PlayerId: uuid.New(), AttributeName: "class"})
+	_, err := NewGetAttributeValueQuery(&getAttributeValueAttributeRepoFake{err: want}, valueRepo).Execute(ltest.TxContext(t), GetAttributeValueInput{PlayerId: uuid.New(), AttributeName: "class"})
 	if !errors.Is(err, want) {
 		t.Fatalf("got %v want %v", err, want)
 	}

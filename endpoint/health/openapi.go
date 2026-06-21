@@ -1,8 +1,8 @@
 package health
 
-import "simpleforge/locallib/localendpoint"
+import "simpleforge/locallib/lendpoint"
 
-var _ = localendpoint.ErrorResponse{}
+var _ = lendpoint.ErrorResponse{}
 
 // docGetServiceHealth godoc
 //
@@ -17,7 +17,7 @@ func docGetServiceHealth() {}
 //	@Summary	Get database health
 //	@Tags		Health
 //	@Success	200		{object}	DbResponse
-//	@Failure	default	{object}	localendpoint.ErrorResponse
+//	@Failure	default	{object}	lendpoint.ErrorResponse
 //	@Router		/db_health [get]
 func docGetDbHealth() {}
 
@@ -26,6 +26,6 @@ func docGetDbHealth() {}
 //	@Summary	Get cache health
 //	@Tags		Health
 //	@Success	200		{object}	CacheResponse
-//	@Failure	default	{object}	localendpoint.ErrorResponse
+//	@Failure	default	{object}	lendpoint.ErrorResponse
 //	@Router		/cache_health [get]
 func docGetCacheHealth() {}

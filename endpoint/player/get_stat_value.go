@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/player/query"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -19,13 +19,13 @@ type GetStatValueResponse struct {
 	Value    float64   `json:"value" example:"25"`
 }
 
-func NewGetStatValue(getStatValueQuery GetStatValueQuery) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetStatValueResponse, error) {
+func NewGetStatValue(getStatValueQuery GetStatValueQuery) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[any]) (GetStatValueResponse, error) {
 		response, err := getStatValueQuery.Execute(
 			ctx,
 			query.GetStatValueInput{
-				PlayerId: localendpoint.MustPathVariable[uuid.UUID](r.Params(), localendpoint.PlayerId),
-				StatName: localendpoint.MustQueryParam[string](r.Params(), localendpoint.StatName),
+				PlayerId: lendpoint.MustPathVariable[uuid.UUID](r.Params(), lendpoint.PlayerId),
+				StatName: lendpoint.MustQueryParam[string](r.Params(), lendpoint.StatName),
 			},
 		)
 		if err != nil {
@@ -39,13 +39,13 @@ func NewGetStatValue(getStatValueQuery GetStatValueQuery) localendpoint.Config {
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, GetStatValueResponse]{
-		Path: localendpoint.Path(
-			fmt.Sprintf("/tenant/{%s}/player/{%s}/stat_value", localendpoint.Tenant, localendpoint.PlayerId),
+	return lendpoint.HandlerConfig[any, GetStatValueResponse]{
+		Path: lendpoint.Path(
+			fmt.Sprintf("/tenant/{%s}/player/{%s}/stat_value", lendpoint.Tenant, lendpoint.PlayerId),
 		),
-		Method:  localendpoint.GET,
+		Method:  lendpoint.GET,
 		Handler: handler,
 	}.WithQueryParams(
-		localendpoint.StatName,
+		lendpoint.StatName,
 	)
 }

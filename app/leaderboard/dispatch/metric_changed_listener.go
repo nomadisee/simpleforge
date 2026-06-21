@@ -6,10 +6,10 @@ import (
 	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
 	"simpleforge/event"
-	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/localdispatch"
-	"simpleforge/locallib/locallog"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lctx"
+	"simpleforge/locallib/ldispatch"
+	"simpleforge/locallib/llog"
+	"simpleforge/locallib/lslice"
 )
 
 type StatsRepo interface {
@@ -32,7 +32,7 @@ type MetricChangedLeaderboardListener struct {
 }
 
 func RegisterMetricChangedLeaderboardListener(
-	registry localdispatch.Dispatcher,
+	registry ldispatch.Dispatcher,
 	statsRepo StatsRepo,
 	attributesRepo AttributesRepo,
 	boardRepo BoardRepo) {
@@ -42,20 +42,20 @@ func RegisterMetricChangedLeaderboardListener(
 		boardRepo:      boardRepo,
 	}
 
-	localdispatch.Register(registry, event.MetricChangedEvent{}.EventName(), listener.Execute)
+	ldispatch.Register(registry, event.MetricChangedEvent{}.EventName(), listener.Execute)
 }
 
 func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event event.MetricChangedEvent) error {
-	logger := locallog.AppLogger(ctx, domain, "metric_changed_leaderboard_listener")
+	logger := llog.AppLogger(ctx, domain, "metric_changed_leaderboard_listener")
 
 	logger.Info("leaderboard listener triggered for metric changed", "metric_name", event.OldMetric.Name().String())
-	logger.Debug("input", locallog.StructKey, event)
+	logger.Debug("input", llog.StructKey, event)
 
 	var boardsScanned int
 	var boardsUpdated int
 	var boardsDisabled int
 
-	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err := lctx.WithinTx(ctx, func(ctx context.Context) error {
 		boards, err := l.boardRepo.GetBoards(ctx)
 		if err != nil {
 			return err
@@ -97,7 +97,7 @@ func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event eve
 
 				if err != nil {
 					boardsDisabled++
-					logger.Warn("board disabled", "board_name", dto.Name, locallog.ErrorKey, err)
+					logger.Warn("board disabled", "board_name", dto.Name, llog.ErrorKey, err)
 					board.Disable()
 					validatedBoards = append(validatedBoards, board)
 				} else {
@@ -124,7 +124,7 @@ func (l MetricChangedLeaderboardListener) Execute(ctx context.Context, event eve
 		"boards_affected", boardsUpdated,
 		"boards_updated", boardsUpdated,
 		"boards_disabled", boardsDisabled,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
 
 	return nil
@@ -228,7 +228,7 @@ func (l MetricChangedLeaderboardListener) updateBoardStat(board leaderboard.Boar
 func (l MetricChangedLeaderboardListener) boardDtoToNewBoardDto(dto leaderboard.BoardDto) leaderboard.NewBoardDto {
 	return leaderboard.NewBoardDto{
 		Name: dto.Name,
-		Columns: localslice.Map(dto.Columns, func(column leaderboard.ColumnDto) leaderboard.NewColumnDto {
+		Columns: lslice.Map(dto.Columns, func(column leaderboard.ColumnDto) leaderboard.NewColumnDto {
 			return leaderboard.NewColumnDto{
 				Metric:     column.Metric,
 				Label:      &column.Label,
@@ -253,7 +253,7 @@ func (l MetricChangedLeaderboardListener) toRankingDto(dto ranking.ExpressionDto
 
 	return ranking.NewExpressionDto{
 		Operator: operator,
-		Args: localslice.Map(dto.Args, func(arg ranking.ExpressionDto) ranking.NewExpressionDto {
+		Args: lslice.Map(dto.Args, func(arg ranking.ExpressionDto) ranking.NewExpressionDto {
 			return l.toRankingDto(arg)
 		}),
 		Stat:           dto.Stat,

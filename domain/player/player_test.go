@@ -1,7 +1,7 @@
 package player
 
 import (
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"testing"
 
 	"github.com/google/uuid"
@@ -23,7 +23,7 @@ func TestNewPlayerRequiresDisplayName(t *testing.T) {
 				t.Fatalf("NewPlayer() error = %v, wantErr %v", err, tt.wantErr)
 			}
 			if tt.wantErr {
-				if !localerr.Is(err, localerr.KindValidation) {
+				if !lerr.Is(err, lerr.KindValidation) {
 					t.Fatalf("error kind = %v, want validation", err)
 				}
 				return

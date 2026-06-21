@@ -4,8 +4,9 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/leaderboard/cmd"
-	"simpleforge/locallib/localendpoint"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lendpoint"
+	"simpleforge/locallib/lpresenter"
+	"simpleforge/locallib/lslice"
 	"time"
 
 	"github.com/google/uuid"
@@ -16,11 +17,11 @@ type CreateBoardCommand interface {
 }
 
 type PostBoardExpressionRequest struct {
-	Operator       *string                      `json:"operator,omitempty"`
-	Args           []PostBoardExpressionRequest `json:"args,omitempty"`
-	Stat           *string                      `json:"stat,omitempty" example:"kills"`
-	StatAggregator *string                      `json:"stat_aggregator,omitempty" example:"avg"`
-	Constant       *float64                     `json:"constant,omitempty"`
+	Operator   *string                      `json:"operator,omitempty"`
+	Args       []PostBoardExpressionRequest `json:"args,omitempty"`
+	Stat       *string                      `json:"stat,omitempty" example:"kills"`
+	Aggregator *string                      `json:"aggregator,omitempty" example:"avg"`
+	Constant   *float64                     `json:"constant,omitempty"`
 }
 
 type PostBoardFormulaRequest struct {
@@ -44,11 +45,11 @@ type PostBoardRequest struct {
 }
 
 type PostBoardExpressionResponse struct {
-	Operator       *string                       `json:"operator,omitempty"`
-	Args           []PostBoardExpressionResponse `json:"args,omitempty"`
-	Stat           *string                       `json:"stat,omitempty" example:"kills"`
-	StatAggregator *string                       `json:"stat_aggregator,omitempty" example:"avg"`
-	Constant       *float64                      `json:"constant,omitempty"`
+	Operator   *string                       `json:"operator,omitempty"`
+	Args       []PostBoardExpressionResponse `json:"args,omitempty"`
+	Stat       *string                       `json:"stat,omitempty" example:"kills"`
+	Aggregator *string                       `json:"aggregator,omitempty" example:"avg"`
+	Constant   *float64                      `json:"constant,omitempty"`
 }
 
 type PostBoardFormulaResponse struct {
@@ -67,18 +68,18 @@ type PostBoardResponse struct {
 	Name       string                    `json:"name" example:"points"`
 	Columns    []PostBoardColumnResponse `json:"columns"`
 	Formula    PostBoardFormulaResponse  `json:"formula"`
-	StartDate  time.Time                 `json:"start_date" example:"2026-01-01T00:00:00Z"`
-	EndDate    *time.Time                `json:"end_date,omitempty" example:"2026-03-01T00:00:00Z"`
+	StartDate  string                    `json:"start_date" example:"2026-01-01T00:00:00Z"`
+	EndDate    *string                   `json:"end_date,omitempty" example:"2026-03-01T00:00:00Z"`
 	LowestWins bool                      `json:"lowest_wins" example:"false"`
 }
 
-func NewPostBoard(createBoardCommand CreateBoardCommand) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[PostBoardRequest]) (PostBoardResponse, error) {
+func NewPostBoard(createBoardCommand CreateBoardCommand) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[PostBoardRequest]) (PostBoardResponse, error) {
 		response, err := createBoardCommand.Execute(
 			ctx,
 			cmd.CreateBoardInput{
 				Name: r.Body.Name,
-				Columns: localslice.Map(r.Body.Columns, func(c PostBoardColumnRequest) cmd.CreateBoardColumnInput {
+				Columns: lslice.Map(r.Body.Columns, func(c PostBoardColumnRequest) cmd.CreateBoardColumnInput {
 					return cmd.CreateBoardColumnInput{
 						Type:       c.Type,
 						Name:       c.Name,
@@ -99,9 +100,9 @@ func NewPostBoard(createBoardCommand CreateBoardCommand) localendpoint.Config {
 		return postBoardResponseFromCmdOutput(response), nil
 	}
 
-	return localendpoint.HandlerConfig[PostBoardRequest, PostBoardResponse]{
-		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/leaderboard", localendpoint.Tenant)),
-		Method:  localendpoint.POST,
+	return lendpoint.HandlerConfig[PostBoardRequest, PostBoardResponse]{
+		Path:    lendpoint.Path(fmt.Sprintf("/tenant/{%s}/leaderboard", lendpoint.Tenant)),
+		Method:  lendpoint.POST,
 		Handler: handler,
 	}
 }
@@ -115,11 +116,12 @@ func (r PostBoardFormulaRequest) toCmdInput() cmd.CreateBoardFormulaInput {
 func (r PostBoardExpressionRequest) toCmdInput() cmd.CreateBoardExpressionInput {
 	return cmd.CreateBoardExpressionInput{
 		Operator: r.Operator,
-		Args: localslice.Map(r.Args, func(arg PostBoardExpressionRequest) cmd.CreateBoardExpressionInput {
+		Args: lslice.Map(r.Args, func(arg PostBoardExpressionRequest) cmd.CreateBoardExpressionInput {
 			return arg.toCmdInput()
 		}),
-		Stat:     r.Stat,
-		Constant: r.Constant,
+		Stat:           r.Stat,
+		StatAggregator: r.Aggregator,
+		Constant:       r.Constant,
 	}
 }
 
@@ -127,7 +129,7 @@ func postBoardResponseFromCmdOutput(output cmd.CreateBoardOutput) PostBoardRespo
 	return PostBoardResponse{
 		Id:   output.Id,
 		Name: output.Name,
-		Columns: localslice.Map(output.Columns, func(c cmd.CreateBoardColumnOutput) PostBoardColumnResponse {
+		Columns: lslice.Map(output.Columns, func(c cmd.CreateBoardColumnOutput) PostBoardColumnResponse {
 			return PostBoardColumnResponse{
 				Type:       c.Type,
 				Name:       c.Name,
@@ -136,8 +138,8 @@ func postBoardResponseFromCmdOutput(output cmd.CreateBoardOutput) PostBoardRespo
 			}
 		}),
 		Formula:    postBoardFormulaResponseFromCmdOutput(output.Formula),
-		StartDate:  output.StartDate,
-		EndDate:    output.EndDate,
+		StartDate:  lpresenter.TimeToStr(output.StartDate),
+		EndDate:    lpresenter.TimeToStrPtr(output.EndDate),
 		LowestWins: output.LowestWins,
 	}
 }
@@ -151,10 +153,11 @@ func postBoardFormulaResponseFromCmdOutput(output cmd.CreateBoardFormulaOutput) 
 func postBoardExpressionResponseFromCmdOutput(output cmd.CreateBoardExpressionOutput) PostBoardExpressionResponse {
 	return PostBoardExpressionResponse{
 		Operator: output.Operator,
-		Args: localslice.Map(output.Args, func(arg cmd.CreateBoardExpressionOutput) PostBoardExpressionResponse {
+		Args: lslice.Map(output.Args, func(arg cmd.CreateBoardExpressionOutput) PostBoardExpressionResponse {
 			return postBoardExpressionResponseFromCmdOutput(arg)
 		}),
-		Stat:     output.Stat,
-		Constant: output.Constant,
+		Stat:       output.Stat,
+		Aggregator: output.StatAggregator,
+		Constant:   output.Constant,
 	}
 }

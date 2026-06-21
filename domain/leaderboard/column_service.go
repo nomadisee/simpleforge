@@ -1,8 +1,8 @@
 package leaderboard
 
 import (
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/lslice"
 )
 
 func NewColumns(dtos []NewColumnDto) ([]Column, error) {
@@ -25,12 +25,12 @@ func NewColumns(dtos []NewColumnDto) ([]Column, error) {
 		}
 	}
 
-	labels := localslice.Map(columns, func(column Column) string {
+	labels := lslice.Map(columns, func(column Column) string {
 		return column.Label().String()
 	})
 
-	if len(localslice.Deduplicate(labels)) != len(labels) {
-		return nil, localerr.Validation("leaderboard must have unique labels", "inspect your columns for duplicate labels")
+	if len(lslice.Deduplicate(labels)) != len(labels) {
+		return nil, lerr.Validation("leaderboard must have unique labels", "inspect your columns for duplicate labels")
 	}
 
 	return columns, nil

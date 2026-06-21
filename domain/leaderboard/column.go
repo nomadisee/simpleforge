@@ -4,7 +4,7 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"strings"
 )
 
@@ -46,7 +46,7 @@ func NewColumn(dto NewColumnDto) (Column, error) {
 	label := dto.Metric.Name
 	if dto.Label != nil {
 		if strings.TrimSpace(*dto.Label) == "" {
-			return Column{}, localerr.Validation("leaderboard column label cannot be empty", "use a label that is neither spaces nor \"\"")
+			return Column{}, lerr.Validation("leaderboard column label cannot be empty", "use a label that is neither spaces nor \"\"")
 		}
 
 		label = *dto.Label

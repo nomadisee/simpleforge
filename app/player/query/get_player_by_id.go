@@ -3,7 +3,7 @@ package query
 import (
 	"context"
 	"simpleforge/domain/player"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -32,9 +32,9 @@ func NewGetPlayerByIdQuery(playerRepo PlayerRepo) GetPlayerByIdQuery {
 }
 
 func (q GetPlayerByIdQuery) Execute(ctx context.Context, input GetPlayerByIdInput) (GetPlayerByIdOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_player_by_id")
+	logger := llog.AppLogger(ctx, domain, "get_player_by_id")
 	logger.Info("get player by id started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	player, err := q.playerRepo.GetPlayerById(ctx, player.PlayerId(input.Id))
 	if err != nil {
@@ -50,9 +50,9 @@ func (q GetPlayerByIdQuery) Execute(ctx context.Context, input GetPlayerByIdInpu
 		"get player by id completed",
 		"player_id", output.Id,
 		"player_name", output.Name,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

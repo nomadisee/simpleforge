@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/metric/query"
-	"simpleforge/locallib/localendpoint"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lendpoint"
+	"simpleforge/locallib/lslice"
 )
 
 type GetStatsQuery interface {
@@ -16,15 +16,15 @@ type GetStatsResponse struct {
 	Stats []GetStatByNameResponse `json:"stats"`
 }
 
-func NewGetStats(getStatsQuery GetStatsQuery) localendpoint.Config {
-	handler := func(ctx context.Context, _ localendpoint.Request[any]) (GetStatsResponse, error) {
+func NewGetStats(getStatsQuery GetStatsQuery) lendpoint.Config {
+	handler := func(ctx context.Context, _ lendpoint.Request[any]) (GetStatsResponse, error) {
 		response, err := getStatsQuery.Execute(ctx)
 		if err != nil {
 			return GetStatsResponse{}, err
 		}
 
 		return GetStatsResponse{
-			Stats: localslice.Map(
+			Stats: lslice.Map(
 				response.Stats,
 				func(output query.GetStatByNameOutput) GetStatByNameResponse {
 					return GetStatOutputToGetStatResponse(output)
@@ -33,9 +33,9 @@ func NewGetStats(getStatsQuery GetStatsQuery) localendpoint.Config {
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, GetStatsResponse]{
-		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/stats", localendpoint.Tenant)),
-		Method:  localendpoint.GET,
+	return lendpoint.HandlerConfig[any, GetStatsResponse]{
+		Path:    lendpoint.Path(fmt.Sprintf("/tenant/{%s}/stats", lendpoint.Tenant)),
+		Method:  lendpoint.GET,
 		Handler: handler,
 	}
 }

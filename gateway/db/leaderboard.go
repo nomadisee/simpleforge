@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/ranking"
-	"simpleforge/locallib/localdb"
+	"simpleforge/locallib/ldb"
 	"time"
 
 	"github.com/google/uuid"
@@ -25,10 +25,10 @@ type BoardModel struct {
 }
 
 type LeaderboardDb struct {
-	Db *localdb.DB
+	Db *ldb.DB
 }
 
-func NewLeaderboardDb(db *localdb.DB) LeaderboardDb {
+func NewLeaderboardDb(db *ldb.DB) LeaderboardDb {
 	return LeaderboardDb{
 		Db: db,
 	}
@@ -56,11 +56,11 @@ func (db LeaderboardDb) UpsertBoard(ctx context.Context, dto leaderboard.BoardDt
 		return uuid.UUID{}, err
 	}
 
-	id, err := localdb.QueryOne(
+	id, err := ldb.QueryOne(
 		ctx,
 		db.Db,
 		query,
-		localdb.OneScanner[uuid.UUID],
+		ldb.OneScanner[uuid.UUID],
 		model.Id,
 		model.Disabeled,
 		model.Name,
@@ -90,7 +90,7 @@ func (db LeaderboardDb) UpsertBoards(ctx context.Context, dtos []leaderboard.Boa
 		lowest_wins = EXCLUDED.lowest_wins
 	`
 
-	return db.Db.Batch(ctx, func(batch *localdb.Batch) error {
+	return db.Db.Batch(ctx, func(batch *ldb.Batch) error {
 		for _, dto := range dtos {
 			model, err := db.boardDtoToModel(dto)
 			if err != nil {
@@ -122,7 +122,7 @@ func (db LeaderboardDb) GetBoard(ctx context.Context, name string) (leaderboard.
 	AND lb.deleted = false
 	`
 
-	model, err := localdb.QueryOne(
+	model, err := ldb.QueryOne(
 		ctx,
 		db.Db,
 		query,
@@ -157,7 +157,7 @@ func (db LeaderboardDb) GetBoards(ctx context.Context) ([]leaderboard.BoardDto, 
 	ORDER BY lb.name
 	`
 
-	models, err := localdb.Query(
+	models, err := ldb.Query(
 		ctx,
 		db.Db,
 		query,
@@ -203,11 +203,11 @@ func (db LeaderboardDb) DeleteBoard(ctx context.Context, name string) (uuid.UUID
 		RETURNING id
 	`
 
-	return localdb.QueryOne(
+	return ldb.QueryOne(
 		ctx,
 		db.Db,
 		query,
-		localdb.OneScanner[uuid.UUID],
+		ldb.OneScanner[uuid.UUID],
 		name,
 	)
 }

@@ -1,7 +1,7 @@
 package event
 
 import (
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"strings"
 )
 
@@ -30,6 +30,6 @@ func NewInvalidEventBehavior(str string) (InvalidEventBehavior, error) {
 		InvalidEventBehaviorRetire:
 		return behavior, nil
 	default:
-		return "", localerr.Validation("invalid invalid_event_behavior", "use expected reject, clamp, or retire")
+		return "", lerr.Validation("invalid invalid_event_behavior", "use expected reject, clamp, or retire")
 	}
 }

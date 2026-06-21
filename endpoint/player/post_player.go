@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/player/cmd"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -22,8 +22,8 @@ type PostPlayerResponse struct {
 	Name string    `json:"name" example:"Zec"`
 }
 
-func NewPostPlayer(createPlayerCommand CreatePlayerCommand) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[PostPlayerRequest]) (PostPlayerResponse, error) {
+func NewPostPlayer(createPlayerCommand CreatePlayerCommand) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[PostPlayerRequest]) (PostPlayerResponse, error) {
 		response, err := createPlayerCommand.Execute(
 			ctx,
 			cmd.CreatePlayerInput{
@@ -40,9 +40,9 @@ func NewPostPlayer(createPlayerCommand CreatePlayerCommand) localendpoint.Config
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[PostPlayerRequest, PostPlayerResponse]{
-		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/player", localendpoint.Tenant)),
-		Method:  localendpoint.POST,
+	return lendpoint.HandlerConfig[PostPlayerRequest, PostPlayerResponse]{
+		Path:    lendpoint.Path(fmt.Sprintf("/tenant/{%s}/player", lendpoint.Tenant)),
+		Method:  lendpoint.POST,
 		Handler: handler,
 	}
 }

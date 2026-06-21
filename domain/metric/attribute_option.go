@@ -2,7 +2,7 @@ package metric
 
 import (
 	"simpleforge/domain/generic"
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"strings"
 
 	"github.com/google/uuid"
@@ -23,11 +23,11 @@ type AttributeOption struct {
 // private as it is owned by Attribute which ensures data integrity
 func newAttributeOption(dto AttributeOptionDto) (AttributeOption, error) {
 	if strings.TrimSpace(dto.Name) == "" {
-		return AttributeOption{}, localerr.Validation("attribute option name cannot be empty", "use a name that is neither spaces nor \"\"")
+		return AttributeOption{}, lerr.Validation("attribute option name cannot be empty", "use a name that is neither spaces nor \"\"")
 	}
 
 	if dto.Ordering < 1 {
-		return AttributeOption{}, localerr.Validation("attribute ordering must be greater than 0", "use an integer that is 1 or greater")
+		return AttributeOption{}, lerr.Validation("attribute ordering must be greater than 0", "use an integer that is 1 or greater")
 	}
 
 	return AttributeOption{

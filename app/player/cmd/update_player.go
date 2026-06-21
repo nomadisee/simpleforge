@@ -3,7 +3,7 @@ package cmd
 import (
 	"context"
 	player_domain "simpleforge/domain/player"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -33,9 +33,9 @@ func NewUpdatePlayerCmd(playerRepo UpdatePlayerRepo) UpdatePlayerCmd {
 }
 
 func (c UpdatePlayerCmd) Execute(ctx context.Context, input UpdatePlayerInput) (UpdatePlayerOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "update_player")
+	logger := llog.AppLogger(ctx, domain, "update_player")
 	logger.Info("update player started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	player, err := player_domain.NewPlayer(player_domain.PlayerDto{
 		Name: input.Name,
@@ -60,9 +60,9 @@ func (c UpdatePlayerCmd) Execute(ctx context.Context, input UpdatePlayerInput) (
 		"update player completed",
 		"player_id", output.Id,
 		"player_name", output.Name,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

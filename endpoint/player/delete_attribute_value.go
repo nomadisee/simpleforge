@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/player/cmd"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -18,13 +18,13 @@ type DeleteAttributeValueResponse struct {
 	AttributeName string    `json:"attribute_name" example:"rank"`
 }
 
-func NewDeleteAttributeValue(deleteAttributeValueCommand DeleteAttributeValueCommand) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[any]) (DeleteAttributeValueResponse, error) {
+func NewDeleteAttributeValue(deleteAttributeValueCommand DeleteAttributeValueCommand) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[any]) (DeleteAttributeValueResponse, error) {
 		response, err := deleteAttributeValueCommand.Execute(
 			ctx,
 			cmd.DeleteAttributeValueInput{
-				PlayerId:      localendpoint.MustPathVariable[uuid.UUID](r.Params(), localendpoint.PlayerId),
-				AttributeName: localendpoint.MustQueryParam[string](r.Params(), localendpoint.AttributeName),
+				PlayerId:      lendpoint.MustPathVariable[uuid.UUID](r.Params(), lendpoint.PlayerId),
+				AttributeName: lendpoint.MustQueryParam[string](r.Params(), lendpoint.AttributeName),
 			},
 		)
 		if err != nil {
@@ -37,11 +37,11 @@ func NewDeleteAttributeValue(deleteAttributeValueCommand DeleteAttributeValueCom
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, DeleteAttributeValueResponse]{
-		Path: localendpoint.Path(
-			fmt.Sprintf("/tenant/{%s}/player/{%s}/attribute_value", localendpoint.Tenant, localendpoint.PlayerId),
+	return lendpoint.HandlerConfig[any, DeleteAttributeValueResponse]{
+		Path: lendpoint.Path(
+			fmt.Sprintf("/tenant/{%s}/player/{%s}/attribute_value", lendpoint.Tenant, lendpoint.PlayerId),
 		),
-		Method:  localendpoint.DELETE,
+		Method:  lendpoint.DELETE,
 		Handler: handler,
-	}.WithQueryParams(localendpoint.AttributeName)
+	}.WithQueryParams(lendpoint.AttributeName)
 }

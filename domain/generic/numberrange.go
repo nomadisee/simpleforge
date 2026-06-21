@@ -1,6 +1,6 @@
 package generic
 
-import "simpleforge/locallib/localerr"
+import "simpleforge/locallib/lerr"
 
 type NumberRange struct {
 	min float64
@@ -9,7 +9,7 @@ type NumberRange struct {
 
 func NewNumberRange(min, max float64) (NumberRange, error) {
 	if min > max {
-		return NumberRange{}, localerr.Validation(
+		return NumberRange{}, lerr.Validation(
 			"min must be less than or equal to max",
 			"verify your min is less than or equal to your max",
 		)

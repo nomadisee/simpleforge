@@ -1,7 +1,7 @@
 package filter
 
 import (
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"testing"
 )
 
@@ -25,7 +25,7 @@ func TestNewSortOrder(t *testing.T) {
 				t.Fatalf("NewSortOrder() error = %v, wantErr %v", err, tt.wantErr)
 			}
 
-			if tt.wantErr && !localerr.Is(err, localerr.KindValidation) {
+			if tt.wantErr && !lerr.Is(err, lerr.KindValidation) {
 				t.Fatalf("NewSortOrder() error kind = %v, want validation", err)
 			}
 

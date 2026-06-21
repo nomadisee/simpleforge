@@ -4,7 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/generic"
 	player_domain "simpleforge/domain/player"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -41,9 +41,9 @@ func (c DeleteAttributeValueCmd) Execute(
 	ctx context.Context,
 	input DeleteAttributeValueInput,
 ) (DeleteAttributeValueOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "delete_attribute_value")
+	logger := llog.AppLogger(ctx, domain, "delete_attribute_value")
 	logger.Info("delete attribute value started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	playerId, attributeName, err := c.deleteAttributeValueRepo.DeleteAttributeValue(
 		ctx,
@@ -63,9 +63,9 @@ func (c DeleteAttributeValueCmd) Execute(
 		"delete attribute value completed",
 		"player_id", output.PlayerId,
 		"attribute_name", output.AttributeName,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

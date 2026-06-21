@@ -1,7 +1,7 @@
 package leaderboard
 
 import (
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"testing"
 )
 
@@ -38,7 +38,7 @@ func TestNewColumnsRejectsDuplicateColumnsWithinSameMetricType(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			_, err := NewColumns(tt.columns)
-			if !localerr.Is(err, localerr.KindValidation) {
+			if !lerr.Is(err, lerr.KindValidation) {
 				t.Fatalf("NewColumns() error = %v, want validation", err)
 			}
 		})

@@ -3,8 +3,8 @@ package query
 import (
 	"context"
 	"simpleforge/domain/player"
-	"simpleforge/locallib/locallog"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/llog"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -33,9 +33,9 @@ func NewGetAttributeValuesQuery(attributeValueRepo AttributeValuesRepo) GetAttri
 }
 
 func (q GetAttributeValuesQuery) Execute(ctx context.Context, input GetAttributeValuesInput) (GetAttributeValuesOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_attribute_values")
+	logger := llog.AppLogger(ctx, domain, "get_attribute_values")
 	logger.Info("get attribute values started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	attributeValues, err := q.attributeValuesRepo.GetAttributeValues(ctx, player.PlayerId(input.PlayerId))
 	if err != nil {
@@ -44,7 +44,7 @@ func (q GetAttributeValuesQuery) Execute(ctx context.Context, input GetAttribute
 
 	output := GetAttributeValuesOutput{
 		PlayerId: input.PlayerId,
-		AttributeValues: localslice.Map(attributeValues, func(attributeValue player.AttributeValue) GetAttributeValueOutput {
+		AttributeValues: lslice.Map(attributeValues, func(attributeValue player.AttributeValue) GetAttributeValueOutput {
 			attribute := attributeValue.Attribute()
 			return GetAttributeValueOutput{
 				AttributeName:       attribute.Name().String(),
@@ -57,9 +57,9 @@ func (q GetAttributeValuesQuery) Execute(ctx context.Context, input GetAttribute
 		"get attribute values completed",
 		"player_id", output.PlayerId,
 		"result_count", len(output.AttributeValues),
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

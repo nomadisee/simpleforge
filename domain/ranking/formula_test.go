@@ -4,7 +4,7 @@ import (
 	"math"
 	"reflect"
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"testing"
 )
 
@@ -89,7 +89,7 @@ func assertValidationError(t *testing.T, err error) {
 		t.Fatalf("error = nil, want validation error")
 	}
 
-	if !localerr.Is(err, localerr.KindValidation) {
+	if !lerr.Is(err, lerr.KindValidation) {
 		t.Fatalf("error = %v, want validation error", err)
 	}
 }

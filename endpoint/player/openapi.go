@@ -1,8 +1,8 @@
 package player
 
-import "simpleforge/locallib/localendpoint"
+import "simpleforge/locallib/lendpoint"
 
-var _ = localendpoint.ErrorResponse{}
+var _ = lendpoint.ErrorResponse{}
 
 // docPostPlayer godoc
 //
@@ -11,7 +11,7 @@ var _ = localendpoint.ErrorResponse{}
 //	@Param		tenant	path	string			true	"Tenant"
 //	@Param		request	body	PostPlayerRequest	true	"Request body"
 //	@Success	200		{object}	PostPlayerResponse
-//	@Failure	default	{object}	localendpoint.ErrorResponse
+//	@Failure	default	{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player [post]
 func docPostPlayer() {}
@@ -23,7 +23,7 @@ func docPostPlayer() {}
 //	@Param		tenant		path	string	true	"Tenant"
 //	@Param		player_id	path	string	true	"Player ID"
 //	@Success	200			{object}	GetPlayerByIdResponse
-//	@Failure	default		{object}	localendpoint.ErrorResponse
+//	@Failure	default		{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player/{player_id} [get]
 func docGetPlayerById() {}
@@ -36,7 +36,7 @@ func docGetPlayerById() {}
 //	@Param		player_id	path	string			true	"Player ID"
 //	@Param		request		body	PutPlayerRequest	true	"Request body"
 //	@Success	200			{object}	PutPlayerResponse
-//	@Failure	default		{object}	localendpoint.ErrorResponse
+//	@Failure	default		{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player/{player_id} [put]
 func docPutPlayer() {}
@@ -48,7 +48,7 @@ func docPutPlayer() {}
 //	@Param		tenant		path	string	true	"Tenant"
 //	@Param		player_id	path	string	true	"Player ID"
 //	@Success	200			{object}	DeletePlayerResponse
-//	@Failure	default		{object}	localendpoint.ErrorResponse
+//	@Failure	default		{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player/{player_id} [delete]
 func docDeletePlayer() {}
@@ -61,7 +61,7 @@ func docDeletePlayer() {}
 //	@Param		player_id	path	string				true	"Player ID"
 //	@Param		request		body	PostStatEventRequest	true	"Request body"
 //	@Success	200			{object}	PostStatEventResponse
-//	@Failure	default		{object}	localendpoint.ErrorResponse
+//	@Failure	default		{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player/{player_id}/stat_event [post]
 func docPostStatEvent() {}
@@ -74,7 +74,7 @@ func docPostStatEvent() {}
 //	@Param		player_id	path	string	true	"Player ID"
 //	@Param		stat_name	query	string	true	"Stat name"
 //	@Success	200			{object}	GetStatValueResponse
-//	@Failure	default		{object}	localendpoint.ErrorResponse
+//	@Failure	default		{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player/{player_id}/stat_value [get]
 func docGetStatValue() {}
@@ -86,7 +86,7 @@ func docGetStatValue() {}
 //	@Param		tenant		path	string	true	"Tenant"
 //	@Param		player_id	path	string	true	"Player ID"
 //	@Success	200			{object}	GetStatValuesResponse
-//	@Failure	default		{object}	localendpoint.ErrorResponse
+//	@Failure	default		{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player/{player_id}/stat_values [get]
 func docGetStatValues() {}
@@ -99,7 +99,7 @@ func docGetStatValues() {}
 //	@Param		player_id	path	string					true	"Player ID"
 //	@Param		request		body	PostAttributeValueRequest	true	"Request body"
 //	@Success	200			{object}	PostAttributeValueResponse
-//	@Failure	default		{object}	localendpoint.ErrorResponse
+//	@Failure	default		{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player/{player_id}/attribute_value [post]
 func docPostAttributeValue() {}
@@ -112,7 +112,7 @@ func docPostAttributeValue() {}
 //	@Param		player_id		path	string	true	"Player ID"
 //	@Param		attribute_name	query	string	true	"Attribute name"
 //	@Success	200				{object}	GetAttributeValueResponse
-//	@Failure	default			{object}	localendpoint.ErrorResponse
+//	@Failure	default			{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player/{player_id}/attribute_value [get]
 func docGetAttributeValue() {}
@@ -124,7 +124,7 @@ func docGetAttributeValue() {}
 //	@Param		tenant		path	string	true	"Tenant"
 //	@Param		player_id	path	string	true	"Player ID"
 //	@Success	200			{object}	GetAttributeValuesResponse
-//	@Failure	default		{object}	localendpoint.ErrorResponse
+//	@Failure	default		{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player/{player_id}/attribute_values [get]
 func docGetAttributeValues() {}
@@ -137,7 +137,7 @@ func docGetAttributeValues() {}
 //	@Param		player_id		path	string	true	"Player ID"
 //	@Param		attribute_name	query	string	true	"Attribute name"
 //	@Success	200				{object}	DeleteAttributeValueResponse
-//	@Failure	default			{object}	localendpoint.ErrorResponse
+//	@Failure	default			{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player/{player_id}/attribute_value [delete]
 func docDeleteAttributeValue() {}

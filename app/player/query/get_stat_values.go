@@ -3,8 +3,8 @@ package query
 import (
 	"context"
 	"simpleforge/domain/player"
-	"simpleforge/locallib/locallog"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/llog"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -38,9 +38,9 @@ func NewGetStatValuesQuery(statValueRepo StatValuesRepo) GetStatValuesQuery {
 }
 
 func (q GetStatValuesQuery) Execute(ctx context.Context, input GetStatValuesInput) (GetStatValuesOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_stat_values")
+	logger := llog.AppLogger(ctx, domain, "get_stat_values")
 	logger.Info("get stat values started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	statValues, err := q.statValueRepo.GetStatValues(ctx, player.PlayerId(input.PlayerId))
 	if err != nil {
@@ -49,7 +49,7 @@ func (q GetStatValuesQuery) Execute(ctx context.Context, input GetStatValuesInpu
 
 	output := GetStatValuesOutput{
 		PlayerId: input.PlayerId,
-		Values: localslice.Map(statValues, func(value player.StatValueDto) GetStatValuesValueOutput {
+		Values: lslice.Map(statValues, func(value player.StatValueDto) GetStatValuesValueOutput {
 			return GetStatValuesValueOutput{
 				Name:  value.Name,
 				Value: value.Value,
@@ -61,9 +61,9 @@ func (q GetStatValuesQuery) Execute(ctx context.Context, input GetStatValuesInpu
 		"get stat values completed",
 		"player_id", output.PlayerId,
 		"result_count", len(output.Values),
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

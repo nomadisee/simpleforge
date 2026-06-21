@@ -2,7 +2,7 @@ package query
 
 import (
 	"context"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/llog"
 )
 
 type DbHealthRepo interface {
@@ -24,7 +24,7 @@ func NewDbHealthQuery(dbHealthRepo DbHealthRepo) DbHealthQuery {
 }
 
 func (q DbHealthQuery) Execute(ctx context.Context) (DbHealthResponse, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_db_health")
+	logger := llog.AppLogger(ctx, domain, "get_db_health")
 	logger.Info("get db health started")
 
 	err := q.dbHealthRepo.GetHealth(ctx)
@@ -39,9 +39,9 @@ func (q DbHealthQuery) Execute(ctx context.Context) (DbHealthResponse, error) {
 	logger.Info(
 		"get db health completed",
 		"status", output.Status,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

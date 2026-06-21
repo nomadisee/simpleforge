@@ -3,9 +3,9 @@ package db
 import (
 	"context"
 	"simpleforge/domain/player"
-	"simpleforge/locallib/localdb"
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/ldb"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -16,10 +16,10 @@ type PlayerModel struct {
 }
 
 type PlayerDb struct {
-	Db *localdb.DB
+	Db *ldb.DB
 }
 
-func NewPlayerDb(db *localdb.DB) PlayerDb {
+func NewPlayerDb(db *ldb.DB) PlayerDb {
 	return PlayerDb{Db: db}
 }
 
@@ -63,7 +63,7 @@ func (d PlayerDb) UpdatePlayer(
 	}
 
 	if result.RowsAffected() == 0 {
-		return localerr.NotFoundf(
+		return lerr.NotFoundf(
 			"player %s not found",
 			"inspect player name",
 			model.Id,
@@ -81,7 +81,7 @@ func (d PlayerDb) GetPlayerById(ctx context.Context, id uuid.UUID) (player.Playe
 	AND s.deleted = false
 	`
 
-	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[PlayerModel], id)
+	model, err := ldb.QueryOne(ctx, d.Db, query, ldb.StructScanner[PlayerModel], id)
 	if err != nil {
 		return player.PlayerDto{}, err
 	}
@@ -96,12 +96,12 @@ func (d PlayerDb) GetPlayers(ctx context.Context) ([]player.PlayerDto, error) {
 	WHERE s.deleted = false
 	`
 
-	models, err := localdb.Query(ctx, d.Db, query, localdb.StructScanner[PlayerModel])
+	models, err := ldb.Query(ctx, d.Db, query, ldb.StructScanner[PlayerModel])
 	if err != nil {
 		return nil, err
 	}
 
-	return localslice.Map(models, d.modelToPlayer), nil
+	return lslice.Map(models, d.modelToPlayer), nil
 }
 
 func (d PlayerDb) DeletePlayer(ctx context.Context, id uuid.UUID) (uuid.UUID, error) {
@@ -136,11 +136,11 @@ func (d PlayerDb) DeletePlayer(ctx context.Context, id uuid.UUID) (uuid.UUID, er
 		FROM deleted_player
 	`
 
-	return localdb.QueryOne(
+	return ldb.QueryOne(
 		ctx,
 		d.Db,
 		query,
-		localdb.OneScanner[uuid.UUID],
+		ldb.OneScanner[uuid.UUID],
 		id,
 	)
 }

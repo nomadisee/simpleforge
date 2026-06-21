@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/player/cmd"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -22,9 +22,9 @@ type PutPlayerResponse struct {
 	Name string    `json:"name" example:"Kaede"`
 }
 
-func NewPutPlayer(createPlayerCommand UpdatePlayerCommand) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[PutPlayerRequest]) (PutPlayerResponse, error) {
-		playerId := localendpoint.MustPathVariable[uuid.UUID](r.Params(), localendpoint.PlayerId)
+func NewPutPlayer(createPlayerCommand UpdatePlayerCommand) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[PutPlayerRequest]) (PutPlayerResponse, error) {
+		playerId := lendpoint.MustPathVariable[uuid.UUID](r.Params(), lendpoint.PlayerId)
 
 		response, err := createPlayerCommand.Execute(
 			ctx,
@@ -43,9 +43,9 @@ func NewPutPlayer(createPlayerCommand UpdatePlayerCommand) localendpoint.Config 
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[PutPlayerRequest, PutPlayerResponse]{
-		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/player/{%s}", localendpoint.Tenant, localendpoint.PlayerId)),
-		Method:  localendpoint.PUT,
+	return lendpoint.HandlerConfig[PutPlayerRequest, PutPlayerResponse]{
+		Path:    lendpoint.Path(fmt.Sprintf("/tenant/{%s}/player/{%s}", lendpoint.Tenant, lendpoint.PlayerId)),
+		Method:  lendpoint.PUT,
 		Handler: handler,
 	}
 }

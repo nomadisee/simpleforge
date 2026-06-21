@@ -5,9 +5,9 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
-	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/lctx"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -44,15 +44,15 @@ func NewGetAttributeValueQuery(attributeRepo AttributeRepo, attributeValueRepo A
 }
 
 func (q GetAttributeValueQuery) Execute(ctx context.Context, input GetAttributeValueInput) (GetAttributeValueOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_attribute_value")
+	logger := llog.AppLogger(ctx, domain, "get_attribute_value")
 	logger.Info("get attribute value started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	var attributeValue player.AttributeValue
 	var option metric.AttributeOption
 	var ok bool
 
-	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err := lctx.WithinTx(ctx, func(ctx context.Context) error {
 		attribute, err := q.attributeRepo.GetAttributeByName(ctx, generic.Name(input.AttributeName))
 		if err != nil {
 			return err
@@ -65,7 +65,7 @@ func (q GetAttributeValueQuery) Execute(ctx context.Context, input GetAttributeV
 
 		option, ok = attribute.GetOptionById(attributeValue.Option().Id())
 		if !ok {
-			return localerr.NotFoundf("player does not have a value for attribute %q", input.AttributeName)
+			return lerr.NotFoundf("player does not have a value for attribute %q", input.AttributeName)
 		}
 
 		return nil
@@ -86,9 +86,9 @@ func (q GetAttributeValueQuery) Execute(ctx context.Context, input GetAttributeV
 		"player_id", output.PlayerId,
 		"attribute_name", output.AttributeName,
 		"option_name", output.AttributeOptionName,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

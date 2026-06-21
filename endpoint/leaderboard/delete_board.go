@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/leaderboard/cmd"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -18,12 +18,12 @@ type DeleteBoardResponse struct {
 	Name string    `json:"name" example:"points"`
 }
 
-func NewDeleteBoard(deleteBoardCommand DeleteBoardCommand) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[any]) (DeleteBoardResponse, error) {
+func NewDeleteBoard(deleteBoardCommand DeleteBoardCommand) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[any]) (DeleteBoardResponse, error) {
 		response, err := deleteBoardCommand.Execute(
 			ctx,
 			cmd.DeleteBoardInput{
-				Name: localendpoint.MustQueryParam[string](r.Params(), localendpoint.BoardName),
+				Name: lendpoint.MustQueryParam[string](r.Params(), lendpoint.BoardName),
 			},
 		)
 		if err != nil {
@@ -36,9 +36,9 @@ func NewDeleteBoard(deleteBoardCommand DeleteBoardCommand) localendpoint.Config 
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, DeleteBoardResponse]{
-		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/leaderboard", localendpoint.Tenant)),
-		Method:  localendpoint.DELETE,
+	return lendpoint.HandlerConfig[any, DeleteBoardResponse]{
+		Path:    lendpoint.Path(fmt.Sprintf("/tenant/{%s}/leaderboard", lendpoint.Tenant)),
+		Method:  lendpoint.DELETE,
 		Handler: handler,
-	}.WithQueryParams(localendpoint.BoardName)
+	}.WithQueryParams(lendpoint.BoardName)
 }

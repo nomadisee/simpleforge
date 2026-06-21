@@ -4,8 +4,8 @@ import (
 	"context"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/player"
-	"simpleforge/locallib/localdb"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/ldb"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -20,10 +20,10 @@ type AttributeValueModel struct {
 }
 
 type AttributeValueDb struct {
-	Db *localdb.DB
+	Db *ldb.DB
 }
 
-func NewAttributeValueDb(db *localdb.DB) AttributeValueDb {
+func NewAttributeValueDb(db *ldb.DB) AttributeValueDb {
 	return AttributeValueDb{Db: db}
 }
 
@@ -57,11 +57,11 @@ func (d AttributeValueDb) GetAttributeValue(ctx context.Context, playerId uuid.U
 		AND pav.deleted = false
 	`
 
-	model, err := localdb.QueryOne(
+	model, err := ldb.QueryOne(
 		ctx,
 		d.Db,
 		query,
-		localdb.StructScanner[AttributeValueModel],
+		ldb.StructScanner[AttributeValueModel],
 		playerId,
 		attributeId,
 	)
@@ -85,18 +85,18 @@ func (d AttributeValueDb) GetAttributeValues(ctx context.Context, playerId uuid.
 		AND pav.deleted = false
 	`
 
-	models, err := localdb.Query(
+	models, err := ldb.Query(
 		ctx,
 		d.Db,
 		query,
-		localdb.StructScanner[AttributeValueModel],
+		ldb.StructScanner[AttributeValueModel],
 		playerId,
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	return localslice.Map(models, d.modelToAttributeValueDto), nil
+	return lslice.Map(models, d.modelToAttributeValueDto), nil
 }
 
 func (d AttributeValueDb) modelToAttributeValueDto(model AttributeValueModel) player.AttributeValueDto {
@@ -136,11 +136,11 @@ SELECT player_id, attribute_name
 FROM deleted_player_attribute_value
 	`
 
-	model, err := localdb.QueryOne(
+	model, err := ldb.QueryOne(
 		ctx,
 		d.Db,
 		query,
-		localdb.StructScanner[DeletedAttributeValueModel],
+		ldb.StructScanner[DeletedAttributeValueModel],
 		playerId,
 		attributeName,
 	)

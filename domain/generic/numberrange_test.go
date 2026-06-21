@@ -1,7 +1,7 @@
 package generic
 
 import (
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"testing"
 )
 
@@ -24,7 +24,7 @@ func TestNewNumberRange(t *testing.T) {
 				t.Fatalf("NewNumberRange() error = %v, wantErr %v", err, tt.wantErr)
 			}
 
-			if tt.wantErr && !localerr.Is(err, localerr.KindValidation) {
+			if tt.wantErr && !lerr.Is(err, lerr.KindValidation) {
 				t.Fatalf("NewNumberRange() error kind = %v, want validation", err)
 			}
 

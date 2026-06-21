@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/player/query"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -18,12 +18,12 @@ type GetPlayerByIdResponse struct {
 	Name string    `json:"name" example:"Zec"`
 }
 
-func NewGetPlayerById(getPlayerByIdQuery GetPlayerByIdQuery) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetPlayerByIdResponse, error) {
+func NewGetPlayerById(getPlayerByIdQuery GetPlayerByIdQuery) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[any]) (GetPlayerByIdResponse, error) {
 		response, err := getPlayerByIdQuery.Execute(
 			ctx,
 			query.GetPlayerByIdInput{
-				Id: localendpoint.MustPathVariable[uuid.UUID](r.Params(), localendpoint.PlayerId),
+				Id: lendpoint.MustPathVariable[uuid.UUID](r.Params(), lendpoint.PlayerId),
 			},
 		)
 		if err != nil {
@@ -36,11 +36,11 @@ func NewGetPlayerById(getPlayerByIdQuery GetPlayerByIdQuery) localendpoint.Confi
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, GetPlayerByIdResponse]{
-		Path: localendpoint.Path(
-			fmt.Sprintf("/tenant/{%s}/player/{%s}", localendpoint.Tenant, localendpoint.PlayerId),
+	return lendpoint.HandlerConfig[any, GetPlayerByIdResponse]{
+		Path: lendpoint.Path(
+			fmt.Sprintf("/tenant/{%s}/player/{%s}", lendpoint.Tenant, lendpoint.PlayerId),
 		),
-		Method:  localendpoint.GET,
+		Method:  lendpoint.GET,
 		Handler: handler,
 	}
 }

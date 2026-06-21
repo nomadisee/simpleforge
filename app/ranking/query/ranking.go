@@ -5,9 +5,9 @@ import (
 	"simpleforge/domain/filter"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/leaderboard"
-	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/locallog"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lctx"
+	"simpleforge/locallib/llog"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -86,9 +86,9 @@ func (q GetRankingsQuery) Execute(
 	ctx context.Context,
 	input GetRankingsInput,
 ) (GetRankingsOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_rankings")
+	logger := llog.AppLogger(ctx, domain, "get_rankings")
 	logger.Info("get rankings started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	var board leaderboard.Board
 	var rankings []leaderboard.RankingDto
@@ -98,7 +98,7 @@ func (q GetRankingsQuery) Execute(
 		return GetRankingsOutput{}, err
 	}
 
-	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err = lctx.WithinTx(ctx, func(ctx context.Context) error {
 		board, err = q.boardRepo.GetBoard(ctx, generic.Name(input.Name))
 		if err != nil {
 			return err
@@ -129,9 +129,9 @@ func (q GetRankingsQuery) Execute(
 		"offset", offset,
 		"percentile", percentile,
 		"lowest_wins", board.LowestWins(),
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }
@@ -256,7 +256,7 @@ func (q GetRankingsQuery) rankingDtoToOutput(
 		PlayerId:    ranking.PlayerId,
 		PlayerName:  ranking.PlayerName,
 		RankScore:   ranking.RankScore,
-		Columns:     localslice.Map(ranking.Columns, q.rankingColumnDtoToOutput),
+		Columns:     lslice.Map(ranking.Columns, q.rankingColumnDtoToOutput),
 	}
 }
 

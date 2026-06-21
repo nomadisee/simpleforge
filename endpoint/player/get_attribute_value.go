@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/player/query"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -19,13 +19,13 @@ type GetAttributeValueResponse struct {
 	AttributeOptionName string    `json:"attribute_option_name" example:"gold"`
 }
 
-func NewGetAttributeValue(getAttributeValueQuery GetAttributeValueQuery) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetAttributeValueResponse, error) {
+func NewGetAttributeValue(getAttributeValueQuery GetAttributeValueQuery) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[any]) (GetAttributeValueResponse, error) {
 		response, err := getAttributeValueQuery.Execute(
 			ctx,
 			query.GetAttributeValueInput{
-				PlayerId:      localendpoint.MustPathVariable[uuid.UUID](r.Params(), localendpoint.PlayerId),
-				AttributeName: localendpoint.MustQueryParam[string](r.Params(), localendpoint.AttributeName),
+				PlayerId:      lendpoint.MustPathVariable[uuid.UUID](r.Params(), lendpoint.PlayerId),
+				AttributeName: lendpoint.MustQueryParam[string](r.Params(), lendpoint.AttributeName),
 			},
 		)
 		if err != nil {
@@ -39,13 +39,13 @@ func NewGetAttributeValue(getAttributeValueQuery GetAttributeValueQuery) localen
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, GetAttributeValueResponse]{
-		Path: localendpoint.Path(
-			fmt.Sprintf("/tenant/{%s}/player/{%s}/attribute_value", localendpoint.Tenant, localendpoint.PlayerId),
+	return lendpoint.HandlerConfig[any, GetAttributeValueResponse]{
+		Path: lendpoint.Path(
+			fmt.Sprintf("/tenant/{%s}/player/{%s}/attribute_value", lendpoint.Tenant, lendpoint.PlayerId),
 		),
-		Method:  localendpoint.GET,
+		Method:  lendpoint.GET,
 		Handler: handler,
 	}.WithQueryParams(
-		localendpoint.AttributeName,
+		lendpoint.AttributeName,
 	)
 }

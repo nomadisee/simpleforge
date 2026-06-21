@@ -3,8 +3,8 @@ package query
 import (
 	"context"
 	"simpleforge/domain/event"
-	"simpleforge/locallib/locallog"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/llog"
+	"simpleforge/locallib/lslice"
 	"time"
 
 	"github.com/google/uuid"
@@ -44,9 +44,9 @@ func NewStatEventsQuery(statsRepo StatEventsRepo) StatEventsQuery {
 }
 
 func (q StatEventsQuery) Execute(ctx context.Context, input GetStatEventsInput) (GetStatEventsOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "stat_events")
+	logger := llog.AppLogger(ctx, domain, "stat_events")
 	logger.Info("stat events started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	stats, err := q.statEventsRepo.GetStatEventsByPlayer(ctx, input.PlayerId, input.StatName, input.Limit, input.Offset)
 	if err != nil {
@@ -55,7 +55,7 @@ func (q StatEventsQuery) Execute(ctx context.Context, input GetStatEventsInput) 
 
 	output := GetStatEventsOutput{
 		PlayerId:   input.PlayerId,
-		StatEvents: localslice.Map(stats, q.statToGetStatEventsByNameOutput),
+		StatEvents: lslice.Map(stats, q.statToGetStatEventsByNameOutput),
 	}
 
 	logger.Info(
@@ -65,9 +65,9 @@ func (q StatEventsQuery) Execute(ctx context.Context, input GetStatEventsInput) 
 		"limit", input.Limit,
 		"offset", input.Offset,
 		"result_count", len(output.StatEvents),
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

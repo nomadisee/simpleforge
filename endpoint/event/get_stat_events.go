@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/event/query"
-	"simpleforge/locallib/localendpoint"
-	"simpleforge/locallib/localslice"
-	"time"
+	"simpleforge/locallib/lendpoint"
+	"simpleforge/locallib/lpresenter"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -30,15 +30,15 @@ type GetStatEventResponse struct {
 	Id        uuid.UUID `json:"id" example:"018f3f7e-3c8e-7a4a-9d34-2b7f06e8c9aa"`
 	StatName  string    `json:"stat_name" example:"points"`
 	Value     float64   `json:"value" example:"25"`
-	CreatedAt time.Time `json:"created_at" example:"2026-01-01T00:00:00Z"`
+	CreatedAt string    `json:"created_at" example:"2026-01-01T00:00:00Z"`
 }
 
-func NewGetStatEvents(getStatEventsQuery GetStatEventsQuery) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[GetStatEventsRequest]) (GetStatEventsResponse, error) {
+func NewGetStatEvents(getStatEventsQuery GetStatEventsQuery) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[GetStatEventsRequest]) (GetStatEventsResponse, error) {
 		response, err := getStatEventsQuery.Execute(
 			ctx,
 			query.GetStatEventsInput{
-				PlayerId: localendpoint.MustPathVariable[uuid.UUID](r.Params(), localendpoint.PlayerId),
+				PlayerId: lendpoint.MustPathVariable[uuid.UUID](r.Params(), lendpoint.PlayerId),
 				StatName: r.Body.StatName,
 				Limit:    r.Body.Limit,
 				Offset:   r.Body.Offset,
@@ -50,7 +50,7 @@ func NewGetStatEvents(getStatEventsQuery GetStatEventsQuery) localendpoint.Confi
 
 		return GetStatEventsResponse{
 			PlayerId: response.PlayerId,
-			StatEvents: localslice.Map(
+			StatEvents: lslice.Map(
 				response.StatEvents,
 				func(output query.GetStatEventOutput) GetStatEventResponse {
 					return GetStatEventOutputToGetStatEventResponse(output)
@@ -59,11 +59,11 @@ func NewGetStatEvents(getStatEventsQuery GetStatEventsQuery) localendpoint.Confi
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[GetStatEventsRequest, GetStatEventsResponse]{
-		Path: localendpoint.Path(
-			fmt.Sprintf("/tenant/{%s}/player/{%s}/stat_events", localendpoint.Tenant, localendpoint.PlayerId),
+	return lendpoint.HandlerConfig[GetStatEventsRequest, GetStatEventsResponse]{
+		Path: lendpoint.Path(
+			fmt.Sprintf("/tenant/{%s}/player/{%s}/stat_events", lendpoint.Tenant, lendpoint.PlayerId),
 		),
-		Method:  localendpoint.POST,
+		Method:  lendpoint.POST,
 		Handler: handler,
 	}
 }
@@ -73,6 +73,6 @@ func GetStatEventOutputToGetStatEventResponse(output query.GetStatEventOutput) G
 		Id:        output.Id,
 		StatName:  output.StatName,
 		Value:     output.Value,
-		CreatedAt: output.CreatedAt,
+		CreatedAt: lpresenter.TimeToStr(output.CreatedAt),
 	}
 }

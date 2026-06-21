@@ -1,8 +1,8 @@
 package ranking
 
 import (
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/lslice"
 )
 
 type Operator string
@@ -31,8 +31,8 @@ var operators = []Operator{
 
 func NewOperator(s string) (Operator, error) {
 	operator := Operator(s)
-	if !localslice.Has(operators, operator) {
-		return "", localerr.Validationf("ranking formula operator %q is not supported", "use one of add, subtract, multiply, divide, power, min, or max", s)
+	if !lslice.Has(operators, operator) {
+		return "", lerr.Validationf("ranking formula operator %q is not supported", "use one of add, subtract, multiply, divide, power, min, or max", s)
 	}
 
 	return operator, nil

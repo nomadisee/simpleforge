@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/event/cmd"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -25,12 +25,12 @@ type PostStatEventResponse struct {
 	Value    float64   `json:"value" example:"25"`
 }
 
-func NewPostStatEvent(createStatEventCommand CreateStatEventCommand) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[PostStatEventRequest]) (PostStatEventResponse, error) {
+func NewPostStatEvent(createStatEventCommand CreateStatEventCommand) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[PostStatEventRequest]) (PostStatEventResponse, error) {
 		response, err := createStatEventCommand.Execute(
 			ctx,
 			cmd.CreateStatEventInput{
-				PlayerId: localendpoint.MustPathVariable[uuid.UUID](r.Params(), localendpoint.PlayerId),
+				PlayerId: lendpoint.MustPathVariable[uuid.UUID](r.Params(), lendpoint.PlayerId),
 				StatName: r.Body.StatName,
 				Value:    r.Body.Value,
 			},
@@ -47,9 +47,9 @@ func NewPostStatEvent(createStatEventCommand CreateStatEventCommand) localendpoi
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[PostStatEventRequest, PostStatEventResponse]{
-		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/player/{%s}/stat_event", localendpoint.Tenant, localendpoint.PlayerId)),
-		Method:  localendpoint.POST,
+	return lendpoint.HandlerConfig[PostStatEventRequest, PostStatEventResponse]{
+		Path:    lendpoint.Path(fmt.Sprintf("/tenant/{%s}/player/{%s}/stat_event", lendpoint.Tenant, lendpoint.PlayerId)),
+		Method:  lendpoint.POST,
 		Handler: handler,
 	}
 }

@@ -2,14 +2,14 @@ package db
 
 import (
 	"context"
-	"simpleforge/locallib/localdb"
+	"simpleforge/locallib/ldb"
 )
 
 type HealthDb struct {
-	db *localdb.DB
+	db *ldb.DB
 }
 
-func NewHealthDb(db *localdb.DB) HealthDb {
+func NewHealthDb(db *ldb.DB) HealthDb {
 	return HealthDb{db: db}
 }
 

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/player/query"
-	"simpleforge/locallib/localendpoint"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lendpoint"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -24,12 +24,12 @@ type GetStatValuesResponse struct {
 	Values   []GetStatValuesValueResponse `json:"values"`
 }
 
-func NewGetStatValues(getStatValuesQuery GetStatValuesQuery) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetStatValuesResponse, error) {
+func NewGetStatValues(getStatValuesQuery GetStatValuesQuery) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[any]) (GetStatValuesResponse, error) {
 		response, err := getStatValuesQuery.Execute(
 			ctx,
 			query.GetStatValuesInput{
-				PlayerId: localendpoint.MustPathVariable[uuid.UUID](r.Params(), localendpoint.PlayerId),
+				PlayerId: lendpoint.MustPathVariable[uuid.UUID](r.Params(), lendpoint.PlayerId),
 			},
 		)
 		if err != nil {
@@ -38,7 +38,7 @@ func NewGetStatValues(getStatValuesQuery GetStatValuesQuery) localendpoint.Confi
 
 		return GetStatValuesResponse{
 			PlayerId: response.PlayerId,
-			Values: localslice.Map(response.Values, func(value query.GetStatValuesValueOutput) GetStatValuesValueResponse {
+			Values: lslice.Map(response.Values, func(value query.GetStatValuesValueOutput) GetStatValuesValueResponse {
 				return GetStatValuesValueResponse{
 					Name:  value.Name,
 					Value: value.Value,
@@ -47,11 +47,11 @@ func NewGetStatValues(getStatValuesQuery GetStatValuesQuery) localendpoint.Confi
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, GetStatValuesResponse]{
-		Path: localendpoint.Path(
-			fmt.Sprintf("/tenant/{%s}/player/{%s}/stat_values", localendpoint.Tenant, localendpoint.PlayerId),
+	return lendpoint.HandlerConfig[any, GetStatValuesResponse]{
+		Path: lendpoint.Path(
+			fmt.Sprintf("/tenant/{%s}/player/{%s}/stat_values", lendpoint.Tenant, lendpoint.PlayerId),
 		),
-		Method:  localendpoint.GET,
+		Method:  lendpoint.GET,
 		Handler: handler,
 	}
 }

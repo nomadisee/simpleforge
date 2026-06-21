@@ -27,8 +27,8 @@ import (
 	"simpleforge/endpoint/player"
 	"simpleforge/endpoint/ranking"
 	"simpleforge/gateway/db"
-	"simpleforge/locallib/localdb"
-	"simpleforge/locallib/localdispatch"
+	"simpleforge/locallib/ldb"
+	"simpleforge/locallib/ldispatch"
 )
 
 func Build() (App, error) {
@@ -39,14 +39,14 @@ func Build() (App, error) {
 
 	ctx := context.Background()
 
-	database, err := localdb.NewDb(ctx, cfg.Database)
+	database, err := ldb.NewDb(ctx, cfg.Database)
 	if err != nil {
 		return App{}, err
 	}
 
 	// DISPATCHER
 
-	dispatcher := localdispatch.NewDispatcher()
+	dispatcher := ldispatch.NewDispatcher()
 
 	// DB
 	dbHealthDb := db.NewHealthDb(database)

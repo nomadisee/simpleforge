@@ -1,7 +1,7 @@
 package player
 
 import (
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 )
 
 func Endpoints(
@@ -16,8 +16,8 @@ func Endpoints(
 	updatePlayerCommand UpdatePlayerCommand,
 	deletePlayerCommand DeletePlayerCommand,
 	deleteAttributeValueCommand DeleteAttributeValueCommand,
-) []localendpoint.Config {
-	return localendpoint.Endpoints(
+) []lendpoint.Config {
+	return lendpoint.Endpoints(
 		NewPostStatEvent(createStatEventCommand),
 		NewGetStatValue(getStatValueQuery),
 		NewGetPlayerById(getPlayerByIdQuery),

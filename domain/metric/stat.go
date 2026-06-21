@@ -3,7 +3,7 @@ package metric
 import (
 	"math"
 	"simpleforge/domain/generic"
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"strings"
 
 	"github.com/google/uuid"
@@ -30,7 +30,7 @@ type Stat struct {
 
 func NewStat(dto NewStatDto) (Stat, error) {
 	if strings.TrimSpace(dto.Name) == "" {
-		return Stat{}, localerr.Validation("stat name cannot be empty", "use a name that is neither spaces nor \"\"")
+		return Stat{}, lerr.Validation("stat name cannot be empty", "use a name that is neither spaces nor \"\"")
 	}
 
 	if dto.MinValue == nil {

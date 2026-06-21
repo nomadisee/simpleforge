@@ -6,7 +6,7 @@ import (
 	"simpleforge/domain/event"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/localtest"
+	"simpleforge/locallib/ltest"
 	"testing"
 
 	"github.com/google/uuid"
@@ -94,7 +94,7 @@ func newTestStat(t *testing.T, name string, min, max float64) metric.Stat {
 func TestStatRepoUpsertStatInsertsWhenStatDoesNotExist(t *testing.T) {
 	stat := newTestStat(t, "kills", 0, 100)
 	db := &statDbFake{found: false, inserted: stat.Dto()}
-	got, err := NewStatRepo(db).UpsertStat(localtest.TxContext(t), stat, event.InvalidEventBehaviorReject)
+	got, err := NewStatRepo(db).UpsertStat(ltest.TxContext(t), stat, event.InvalidEventBehaviorReject)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +109,7 @@ func TestStatRepoUpsertStatRejectsRangeChangeWhenExistingEventsWouldBecomeInvali
 	stat := newTestStat(t, "kills", 0, 10)
 	existing := metric.StatDto{Id: uuid.New(), Name: "kills", MinValue: 0, MaxValue: 100}
 	db := &statDbFake{found: true, existing: existing, invalidCount: 2}
-	_, err := NewStatRepo(db).UpsertStat(localtest.TxContext(t), stat, event.InvalidEventBehaviorReject)
+	_, err := NewStatRepo(db).UpsertStat(ltest.TxContext(t), stat, event.InvalidEventBehaviorReject)
 	if err == nil {
 		t.Fatal("want conflict")
 	}
@@ -121,7 +121,7 @@ func TestStatRepoUpsertStatClampUpdatesRangeBeforeClampingEvents(t *testing.T) {
 	stat := newTestStat(t, "kills", 100, 200)
 	existing := metric.StatDto{Id: uuid.New(), Name: "kills", MinValue: 0, MaxValue: 100}
 	db := &statDbFake{found: true, existing: existing}
-	_, err := NewStatRepo(db).UpsertStat(localtest.TxContext(t), stat, event.InvalidEventBehaviorClamp)
+	_, err := NewStatRepo(db).UpsertStat(ltest.TxContext(t), stat, event.InvalidEventBehaviorClamp)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +133,7 @@ func TestStatRepoUpsertStatRetireRetiresEventsBeforeUpdatingRange(t *testing.T) 
 	stat := newTestStat(t, "kills", 100, 200)
 	existing := metric.StatDto{Id: uuid.New(), Name: "kills", MinValue: 0, MaxValue: 100}
 	db := &statDbFake{found: true, existing: existing}
-	_, err := NewStatRepo(db).UpsertStat(localtest.TxContext(t), stat, event.InvalidEventBehaviorRetire)
+	_, err := NewStatRepo(db).UpsertStat(ltest.TxContext(t), stat, event.InvalidEventBehaviorRetire)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -144,7 +144,7 @@ func TestStatRepoUpsertStatRetireRetiresEventsBeforeUpdatingRange(t *testing.T) 
 func TestStatRepoUpsertStatRejectsUnsupportedInvalidEventBehavior(t *testing.T) {
 	stat := newTestStat(t, "kills", 0, 10)
 	db := &statDbFake{found: true, existing: metric.StatDto{Id: uuid.New(), Name: "kills", MinValue: 0, MaxValue: 100}}
-	_, err := NewStatRepo(db).UpsertStat(localtest.TxContext(t), stat, event.InvalidEventBehavior("explode"))
+	_, err := NewStatRepo(db).UpsertStat(ltest.TxContext(t), stat, event.InvalidEventBehavior("explode"))
 	if err == nil {
 		t.Fatal("want validation")
 	}

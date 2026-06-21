@@ -3,7 +3,7 @@ package health
 import (
 	"context"
 	"simpleforge/app/health/query"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 )
 
 type CacheHealthQuery interface {
@@ -14,11 +14,11 @@ type CacheResponse struct {
 	Status string `json:"status" example:"ok"`
 }
 
-func NewGetCacheHealth(cacheHealthQuery CacheHealthQuery) localendpoint.Config {
-	return localendpoint.HandlerConfig[any, CacheResponse]{
+func NewGetCacheHealth(cacheHealthQuery CacheHealthQuery) lendpoint.Config {
+	return lendpoint.HandlerConfig[any, CacheResponse]{
 		Path:   "/cache_health",
-		Method: localendpoint.GET,
-		Handler: func(ctx context.Context, request localendpoint.Request[any]) (CacheResponse, error) {
+		Method: lendpoint.GET,
+		Handler: func(ctx context.Context, request lendpoint.Request[any]) (CacheResponse, error) {
 			status, err := cacheHealthQuery.Execute(ctx)
 			if err != nil {
 				return CacheResponse{}, err

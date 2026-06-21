@@ -3,7 +3,7 @@ package leaderboard
 import (
 	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"testing"
 	"time"
 
@@ -105,7 +105,7 @@ func TestNewBoardRejectsInvalidConfigurationReferences(t *testing.T) {
 			dto := validBoardDto()
 			tt.mutate(&dto)
 			_, err := NewBoard(dto, tt.stats, tt.attrs)
-			if !localerr.Is(err, localerr.KindValidation) {
+			if !lerr.Is(err, lerr.KindValidation) {
 				t.Fatalf("NewBoard() error = %v, want validation", err)
 			}
 		})

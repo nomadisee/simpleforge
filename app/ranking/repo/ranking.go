@@ -4,7 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/filter"
 	"simpleforge/domain/leaderboard"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/llog"
 )
 
 type rankingDb interface {
@@ -26,11 +26,11 @@ func (r RankingRepo) GetRankings(
 	board leaderboard.Board,
 	filter *filter.Filter,
 ) ([]leaderboard.RankingDto, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_rankings")
+	logger := llog.AppLogger(ctx, domain, "get_rankings")
 
 	rankings, err := r.rankingDb.GetRankings(ctx, board, filter)
 	if err != nil {
-		logger.Error("failed to get rankings", locallog.ErrorKey, err)
+		logger.Error("failed to get rankings", llog.ErrorKey, err)
 		return nil, err
 	}
 

@@ -2,8 +2,8 @@ package metric
 
 import (
 	"simpleforge/domain/generic"
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/lslice"
 	"slices"
 	"strings"
 
@@ -24,19 +24,19 @@ type Attribute struct {
 
 func NewAttribute(dto AttributeDto) (Attribute, error) {
 	if strings.TrimSpace(dto.Name) == "" {
-		return Attribute{}, localerr.Validation("attribute name cannot be empty", "use a name that is neither spaces nor \"\"")
+		return Attribute{}, lerr.Validation("attribute name cannot be empty", "use a name that is neither spaces nor \"\"")
 	}
 
 	if len(dto.Options) == 0 {
-		return Attribute{}, localerr.Validation("attribute must have at least one option", "ensure your attribute has at least one option")
+		return Attribute{}, lerr.Validation("attribute must have at least one option", "ensure your attribute has at least one option")
 	}
 
-	if localslice.HasDuplicate(localslice.Map(dto.Options, func(a AttributeOptionDto) string { return a.Name })) {
-		return Attribute{}, localerr.Validation("attribute cannot contain duplicate options", "inspect your options for duplicate names")
+	if lslice.HasDuplicate(lslice.Map(dto.Options, func(a AttributeOptionDto) string { return a.Name })) {
+		return Attribute{}, lerr.Validation("attribute cannot contain duplicate options", "inspect your options for duplicate names")
 	}
 
-	if localslice.HasDuplicate(localslice.Map(dto.Options, func(a AttributeOptionDto) int { return a.Ordering })) {
-		return Attribute{}, localerr.Validation("attribute cannot contain duplicate orderings", "use an ordering like 1, 2, 3, etc. that is unique for each option")
+	if lslice.HasDuplicate(lslice.Map(dto.Options, func(a AttributeOptionDto) int { return a.Ordering })) {
+		return Attribute{}, lerr.Validation("attribute cannot contain duplicate orderings", "use an ordering like 1, 2, 3, etc. that is unique for each option")
 	}
 
 	options := make([]AttributeOption, 0, len(dto.Options))
@@ -103,7 +103,7 @@ func (a *Attribute) Dto() AttributeDto {
 	return AttributeDto{
 		Id:      a.id.UUID(),
 		Name:    a.name.String(),
-		Options: localslice.Map(a.options, func(a AttributeOption) AttributeOptionDto { return a.Dto() }),
+		Options: lslice.Map(a.options, func(a AttributeOption) AttributeOptionDto { return a.Dto() }),
 	}
 }
 
@@ -111,6 +111,6 @@ func ReconstituteAttribute(attributeDto AttributeDto) Attribute {
 	return Attribute{
 		id:      AttributeId(attributeDto.Id),
 		name:    generic.Name(attributeDto.Name),
-		options: localslice.Map(attributeDto.Options, ReconstituteAttributeOption),
+		options: lslice.Map(attributeDto.Options, ReconstituteAttributeOption),
 	}
 }

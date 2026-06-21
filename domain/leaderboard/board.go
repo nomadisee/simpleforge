@@ -4,9 +4,9 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/localslice"
-	"simpleforge/locallib/localtime"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/lslice"
+	"simpleforge/locallib/ltime"
 	"strings"
 	"time"
 
@@ -39,7 +39,7 @@ type Board struct {
 	name           generic.Name
 	columns        []Column
 	rankingFormula ranking.Formula
-	timeRange      localtime.TimeRange
+	timeRange      ltime.TimeRange
 	lowestWins     bool
 }
 
@@ -50,7 +50,7 @@ func NewBoard(
 ) (Board, error) {
 	trimmedBoardName := strings.TrimSpace(dto.Name)
 	if trimmedBoardName == "" {
-		return Board{}, localerr.Validation("leaderboard name cannot be empty", "use a name that is neither spaces nor \"\"")
+		return Board{}, lerr.Validation("leaderboard name cannot be empty", "use a name that is neither spaces nor \"\"")
 	}
 
 	columns, err := NewColumns(dto.Columns)
@@ -67,7 +67,7 @@ func NewBoard(
 		return Board{}, err
 	}
 
-	dateRange, err := localtime.NewTimeRange(dto.StartDate, dto.EndDate)
+	dateRange, err := ltime.NewTimeRange(dto.StartDate, dto.EndDate)
 	if err != nil {
 		return Board{}, err
 	}
@@ -93,19 +93,19 @@ func validateColumnReferences(
 
 		if column.IsStat() {
 			if _, ok := statsByName[name]; !ok {
-				return localerr.Validationf("stat column %q does not exist", "verify stat has been created", name)
+				return lerr.Validationf("stat column %q does not exist", "verify stat has been created", name)
 			}
 			continue
 		}
 
 		if column.IsAttribute() {
 			if _, ok := attributesByName[name]; !ok {
-				return localerr.Validationf("attribute column %q does not exist", "verify attribute has been created", name)
+				return lerr.Validationf("attribute column %q does not exist", "verify attribute has been created", name)
 			}
 			continue
 		}
 
-		return localerr.Validationf("unknown column type for %q", "use type attribute or stat", column.MetricType().String())
+		return lerr.Validationf("unknown column type for %q", "use type attribute or stat", column.MetricType().String())
 	}
 
 	return nil
@@ -167,7 +167,7 @@ func (b *Board) FormulaStatNames() []string {
 	return b.rankingFormula.StatNames()
 }
 
-func (b *Board) TimeRange() localtime.TimeRange {
+func (b *Board) TimeRange() ltime.TimeRange {
 	return b.timeRange
 }
 
@@ -180,7 +180,7 @@ func (b *Board) Dto() BoardDto {
 		Id:         b.id.UUID(),
 		Disabled:   b.disabled,
 		Name:       b.name.String(),
-		Columns:    localslice.Map(b.columns, func(column Column) ColumnDto { return column.Dto() }),
+		Columns:    lslice.Map(b.columns, func(column Column) ColumnDto { return column.Dto() }),
 		Formula:    b.rankingFormula.Dto(),
 		StartDate:  b.timeRange.StartTime(),
 		EndDate:    b.timeRange.EndTime(),
@@ -193,9 +193,9 @@ func ReconstituteBoard(dto BoardDto) Board {
 		id:             BoardID(dto.Id),
 		disabled:       dto.Disabled,
 		name:           generic.Name(dto.Name),
-		columns:        localslice.Map(dto.Columns, func(column ColumnDto) Column { return ReconstituteColumn(column) }),
+		columns:        lslice.Map(dto.Columns, func(column ColumnDto) Column { return ReconstituteColumn(column) }),
 		rankingFormula: ranking.ReconstituteFormula(dto.Formula),
-		timeRange:      localtime.ReconstituteTimeRange(dto.StartDate, dto.EndDate),
+		timeRange:      ltime.ReconstituteTimeRange(dto.StartDate, dto.EndDate),
 		lowestWins:     dto.LowestWins,
 	}
 }

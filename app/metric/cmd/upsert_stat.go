@@ -5,9 +5,9 @@ import (
 	"simpleforge/domain/event"
 	"simpleforge/domain/metric"
 	event2 "simpleforge/event"
-	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/localdispatch"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/lctx"
+	"simpleforge/locallib/ldispatch"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -35,11 +35,11 @@ type UpsertStatOutput struct {
 }
 
 type UpsertStatCmd struct {
-	dispatcher localdispatch.Dispatcher
+	dispatcher ldispatch.Dispatcher
 	statRepo   StatRepo
 }
 
-func NewUpsertStatCmd(dispatcher localdispatch.Dispatcher, statRepo StatRepo) UpsertStatCmd {
+func NewUpsertStatCmd(dispatcher ldispatch.Dispatcher, statRepo StatRepo) UpsertStatCmd {
 	return UpsertStatCmd{
 		dispatcher: dispatcher,
 		statRepo:   statRepo,
@@ -52,14 +52,14 @@ func (c UpsertStatCmd) Execute(ctx context.Context, input UpsertStatInput) (Upse
 	var invalidEventBehavior event.InvalidEventBehavior
 	var err error
 
-	logger := locallog.AppLogger(ctx, domain, "upsert_stat")
+	logger := llog.AppLogger(ctx, domain, "upsert_stat")
 
 	logger.Info("upserting stat", "stat_name", input.Name)
-	logger.Debug("input", locallog.StructKey, input)
-	err = localctx.WithinTx(ctx, func(ctx context.Context) error {
+	logger.Debug("input", llog.StructKey, input)
+	err = lctx.WithinTx(ctx, func(ctx context.Context) error {
 		invalidEventBehavior, err = event.NewInvalidEventBehavior(input.InvalidEventBehavior)
 		if err != nil {
-			logger.Warn("invalid invalid-event-behavior", locallog.ErrorKey, err)
+			logger.Warn("invalid invalid-event-behavior", llog.ErrorKey, err)
 			return err
 		}
 
@@ -69,7 +69,7 @@ func (c UpsertStatCmd) Execute(ctx context.Context, input UpsertStatInput) (Upse
 			MaxValue: input.Max,
 		})
 		if err != nil {
-			logger.Warn("invalid stat", locallog.ErrorKey, err)
+			logger.Warn("invalid stat", llog.ErrorKey, err)
 			return err
 		}
 
@@ -83,11 +83,11 @@ func (c UpsertStatCmd) Execute(ctx context.Context, input UpsertStatInput) (Upse
 			Name:       stat.Name().String(),
 		})
 		if err != nil {
-			logger.Warn("invalid metric", locallog.ErrorKey, err)
+			logger.Warn("invalid metric", llog.ErrorKey, err)
 			return err
 		}
 
-		err = localdispatch.Dispatch(ctx, c.dispatcher, event2.MetricChangedEvent{
+		err = ldispatch.Dispatch(ctx, c.dispatcher, event2.MetricChangedEvent{
 			OldMetric: m,
 			Stat:      &stat,
 		})
@@ -110,8 +110,8 @@ func (c UpsertStatCmd) Execute(ctx context.Context, input UpsertStatInput) (Upse
 		Max:  valueRange.Max(),
 	}
 
-	logger.Info("upserted stat", "stat_id", output.Id, "stat_name", output.Name, locallog.DurationMsKey, locallog.RequestDurationMs(ctx))
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Info("upserted stat", "stat_id", output.Id, "stat_name", output.Name, llog.DurationMsKey, llog.RequestDurationMs(ctx))
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

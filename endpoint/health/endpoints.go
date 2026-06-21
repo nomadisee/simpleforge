@@ -1,11 +1,11 @@
 package health
 
 import (
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 )
 
-func Endpoints(dbHealthRepo DbHealthQuery) []localendpoint.Config {
-	return localendpoint.Endpoints(
+func Endpoints(dbHealthRepo DbHealthQuery) []lendpoint.Config {
+	return lendpoint.Endpoints(
 		NewGetServiceHealth(),
 		NewGetDbHealth(dbHealthRepo),
 	)

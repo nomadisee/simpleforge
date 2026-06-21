@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/metric/query"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -20,9 +20,9 @@ type GetStatByNameResponse struct {
 	Max  float64   `json:"max" example:"100"`
 }
 
-func NewGetStatByName(getStatQuery GetStatByNameQuery) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetStatByNameResponse, error) {
-		name := localendpoint.MustQueryParam[string](r.Params(), localendpoint.StatName)
+func NewGetStatByName(getStatQuery GetStatByNameQuery) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[any]) (GetStatByNameResponse, error) {
+		name := lendpoint.MustQueryParam[string](r.Params(), lendpoint.StatName)
 
 		response, err := getStatQuery.Execute(
 			ctx,
@@ -42,13 +42,13 @@ func NewGetStatByName(getStatQuery GetStatByNameQuery) localendpoint.Config {
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, GetStatByNameResponse]{
-		Path: localendpoint.Path(
-			fmt.Sprintf("/tenant/{%s}/stat", localendpoint.Tenant),
+	return lendpoint.HandlerConfig[any, GetStatByNameResponse]{
+		Path: lendpoint.Path(
+			fmt.Sprintf("/tenant/{%s}/stat", lendpoint.Tenant),
 		),
-		Method:  localendpoint.GET,
+		Method:  lendpoint.GET,
 		Handler: handler,
 	}.WithQueryParams(
-		localendpoint.StatName,
+		lendpoint.StatName,
 	)
 }

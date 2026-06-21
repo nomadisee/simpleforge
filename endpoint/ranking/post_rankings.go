@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/ranking/query"
-	"simpleforge/locallib/localendpoint"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lendpoint"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -61,8 +61,8 @@ type PostRankingsResponse struct {
 	Rankings []PostRankingResponse `json:"rankings"`
 }
 
-func NewPostRankings(getRankingsQuery GetRankingsQuery) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[PostRankingsRequest]) (PostRankingsResponse, error) {
+func NewPostRankings(getRankingsQuery GetRankingsQuery) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[PostRankingsRequest]) (PostRankingsResponse, error) {
 		response, err := getRankingsQuery.Execute(
 			ctx,
 			query.GetRankingsInput{
@@ -77,11 +77,11 @@ func NewPostRankings(getRankingsQuery GetRankingsQuery) localendpoint.Config {
 		return pgetRankingsOutputToResponse(response), nil
 	}
 
-	return localendpoint.HandlerConfig[PostRankingsRequest, PostRankingsResponse]{
-		Path: localendpoint.Path(
-			fmt.Sprintf("/tenant/{%s}/ranking", localendpoint.Tenant),
+	return lendpoint.HandlerConfig[PostRankingsRequest, PostRankingsResponse]{
+		Path: lendpoint.Path(
+			fmt.Sprintf("/tenant/{%s}/ranking", lendpoint.Tenant),
 		),
-		Method:  localendpoint.POST,
+		Method:  lendpoint.POST,
 		Handler: handler,
 	}
 }
@@ -95,7 +95,7 @@ func postRankingsFilterRequestToInput(
 
 	return &query.GetRankingsFilterInput{
 		AttributeFilters: postRankingsAttributeFilterRequestsToInputs(request.AttributeFilters),
-		StatFilters:      localslice.Map(request.StatFilters, postRankingsStatFilterRequestToInput),
+		StatFilters:      lslice.Map(request.StatFilters, postRankingsStatFilterRequestToInput),
 		Pagination:       postRankingsPaginationRequestToInput(request.Pagination),
 		Percentile:       request.Percentile,
 	}
@@ -112,7 +112,7 @@ func postRankingsAttributeFilterRequestsToInputs(
 	for _, requestGroup := range requests {
 		attributeFilters = append(
 			attributeFilters,
-			localslice.Map(requestGroup, postRankingsAttributeFilterRequestToInput),
+			lslice.Map(requestGroup, postRankingsAttributeFilterRequestToInput),
 		)
 	}
 
@@ -153,7 +153,7 @@ func postRankingsPaginationRequestToInput(
 
 func pgetRankingsOutputToResponse(output query.GetRankingsOutput) PostRankingsResponse {
 	return PostRankingsResponse{
-		Rankings: localslice.Map(output.Rankings, getRankingOutputToResponse),
+		Rankings: lslice.Map(output.Rankings, getRankingOutputToResponse),
 	}
 }
 
@@ -164,7 +164,7 @@ func getRankingOutputToResponse(output query.GetRankingOutput) PostRankingRespon
 		PlayerId:    output.PlayerId,
 		PlayerName:  output.PlayerName,
 		RankScore:   output.RankScore,
-		Columns:     localslice.Map(output.Columns, getRankingColumnOutputToResponse),
+		Columns:     lslice.Map(output.Columns, getRankingColumnOutputToResponse),
 	}
 }
 

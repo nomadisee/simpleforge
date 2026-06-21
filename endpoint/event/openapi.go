@@ -1,8 +1,8 @@
 package event
 
-import "simpleforge/locallib/localendpoint"
+import "simpleforge/locallib/lendpoint"
 
-var _ = localendpoint.ErrorResponse{}
+var _ = lendpoint.ErrorResponse{}
 
 // docGetStatEvents godoc
 //
@@ -12,7 +12,7 @@ var _ = localendpoint.ErrorResponse{}
 //	@Param		player_id	path	string				true	"Player ID"
 //	@Param		request		body	GetStatEventsRequest	true	"Request body"
 //	@Success	200			{object}	GetStatEventsResponse
-//	@Failure	default		{object}	localendpoint.ErrorResponse
+//	@Failure	default		{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/player/{player_id}/stat_events [post]
 func docGetStatEvents() {}
@@ -24,7 +24,7 @@ func docGetStatEvents() {}
 //	@Param		tenant			path	string	true	"Tenant"
 //	@Param		stat_event_id	query	string	true	"Stat event ID"
 //	@Success	200				{object}	DeleteStatEventResponse
-//	@Failure	default			{object}	localendpoint.ErrorResponse
+//	@Failure	default			{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/stat_event [delete]
 func docDeleteStatEvent() {}

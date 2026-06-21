@@ -3,8 +3,8 @@ package ranking
 import (
 	"math"
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/lslice"
 	"strings"
 )
 
@@ -49,7 +49,7 @@ func NewStatExpression(name string, aggregator *string) (Expression, error) {
 
 	trimmedName := strings.TrimSpace(name)
 	if trimmedName == "" {
-		return Expression{}, localerr.Validation("ranking formula stat name cannot be empty", "use a name that is neither spaces nor \"\"")
+		return Expression{}, lerr.Validation("ranking formula stat name cannot be empty", "use a name that is neither spaces nor \"\"")
 	}
 
 	agg := SumAggregator
@@ -66,7 +66,7 @@ func NewStatExpression(name string, aggregator *string) (Expression, error) {
 
 func NewConstantExpression(value float64) (Expression, error) {
 	if math.IsNaN(value) || math.IsInf(value, 0) {
-		return Expression{}, localerr.Validation("ranking formula constant must be a finite number", "use an integer or floating point number")
+		return Expression{}, lerr.Validation("ranking formula constant must be a finite number", "use an integer or floating point number")
 	}
 
 	return Expression{constant: &value}, nil
@@ -97,7 +97,7 @@ func newExpression(dto NewExpressionDto) (Expression, error) {
 	}
 
 	if present != 1 {
-		return Expression{}, localerr.Validation(
+		return Expression{}, lerr.Validation(
 			"ranking formula expression must contain exactly one of stat, constant, or operator expression",
 			"inspect your formula expressions for an expression using of more than one of stat, constant, or operator expression")
 	}
@@ -111,7 +111,7 @@ func newExpression(dto NewExpressionDto) (Expression, error) {
 	}
 
 	if dto.Operator == nil {
-		return Expression{}, localerr.Validation(
+		return Expression{}, lerr.Validation(
 			"ranking formula operator expression must include an operator",
 			"use an operator like add, subtract, multiply, divide, power, min, or max",
 		)
@@ -189,11 +189,11 @@ func (e Expression) Stats() []Stat {
 		stats = append(stats, arg.Stats()...)
 	}
 
-	return localslice.Deduplicate(stats)
+	return lslice.Deduplicate(stats)
 }
 
 func (e Expression) StatNames() []string {
-	return localslice.Map(e.Stats(), func(stat Stat) string {
+	return lslice.Map(e.Stats(), func(stat Stat) string {
 		return stat.String()
 	})
 }
@@ -229,7 +229,7 @@ func (e Expression) Dto() ExpressionDto {
 	operator := e.operator.Dto()
 	return ExpressionDto{
 		Operator: &operator,
-		Args: localslice.Map(e.args, func(arg Expression) ExpressionDto {
+		Args: lslice.Map(e.args, func(arg Expression) ExpressionDto {
 			return arg.Dto()
 		}),
 	}
@@ -241,13 +241,13 @@ func (e Expression) validate(statsByName map[string]metric.Stat) error {
 
 func validateExpression(e Expression, statsByName map[string]metric.Stat, depth int) error {
 	if depth > maxFormulaDepth {
-		return localerr.Validationf("ranking formula cannot exceed depth %d", "do some algebra to simplify your formula", maxFormulaDepth)
+		return lerr.Validationf("ranking formula cannot exceed depth %d", "do some algebra to simplify your formula", maxFormulaDepth)
 	}
 
 	if e.IsStat() {
 		name := e.Stat().String()
 		if _, ok := statsByName[name]; !ok {
-			return localerr.Validationf("ranking formula stat %q does not exist", "verify stat name exists", name)
+			return lerr.Validationf("ranking formula stat %q does not exist", "verify stat name exists", name)
 		}
 
 		return nil
@@ -255,14 +255,14 @@ func validateExpression(e Expression, statsByName map[string]metric.Stat, depth 
 
 	if e.IsConstant() {
 		if math.IsNaN(e.Constant()) || math.IsInf(e.Constant(), 0) {
-			return localerr.Validation("ranking formula constant must be a finite number", "use an integer or floating point number instead of")
+			return lerr.Validation("ranking formula constant must be a finite number", "use an integer or floating point number instead of")
 		}
 
 		return nil
 	}
 
 	if !e.IsOperator() {
-		return localerr.Validation(
+		return lerr.Validation(
 			"ranking formula expression must contain exactly one of stat, constant, or operator expression",
 			"inspect your formula for usage of more than one of stat, constant, or operator expression",
 		)
@@ -291,11 +291,11 @@ func validateExpression(e Expression, statsByName map[string]metric.Stat, depth 
 
 func validateOperatorArity(operator Operator, argCount int) error {
 	if operator.IsVariadic() && argCount < 2 {
-		return localerr.Validationf("ranking formula %s expression requires at least two arguments", operator.String())
+		return lerr.Validationf("ranking formula %s expression requires at least two arguments", operator.String())
 	}
 
 	if operator.IsBinary() && argCount != 2 {
-		return localerr.Validationf("ranking formula %s expression requires exactly two arguments", operator.String())
+		return lerr.Validationf("ranking formula %s expression requires exactly two arguments", operator.String())
 	}
 
 	return nil
@@ -306,7 +306,7 @@ func validateDivideExpression(e Expression, statsByName map[string]metric.Stat) 
 	denominatorRange := inferExpressionRange(denominator, statsByName)
 
 	if denominatorRange.mayContainZero() {
-		return localerr.Validation("ranking formula divide denominator cannot allow zero values", "use algebra to insulate the denominator from zero or consider changing your stat to disallow 0")
+		return lerr.Validation("ranking formula divide denominator cannot allow zero values", "use algebra to insulate the denominator from zero or consider changing your stat to disallow 0")
 	}
 
 	return nil
@@ -317,18 +317,18 @@ func validatePowerExpression(e Expression, statsByName map[string]metric.Stat) e
 	exponent := e.args[1]
 
 	if !exponent.IsConstant() {
-		return localerr.Validation("ranking formula power exponent must be a constant", "use a power that is an integer or algebra to simplify your formula")
+		return lerr.Validation("ranking formula power exponent must be a constant", "use a power that is an integer or algebra to simplify your formula")
 	}
 
 	exponentValue := exponent.Constant()
 	baseRange := inferExpressionRange(base, statsByName)
 
 	if exponentValue < 0 && !baseRange.isStrictlyPositive() {
-		return localerr.Validation("ranking formula power base must be strictly positive with a negative exponent", "consider changing your stat to disallow negative values or using algebra to simplify your formula")
+		return lerr.Validation("ranking formula power base must be strictly positive with a negative exponent", "consider changing your stat to disallow negative values or using algebra to simplify your formula")
 	}
 
 	if isFractional(exponentValue) && baseRange.mayBeNegative() {
-		return localerr.Validation("ranking formula power base cannot allow negative values with a fractional exponent", "consider changing your stat to disallow negative values or using algebra to simplify your formula")
+		return lerr.Validation("ranking formula power base cannot allow negative values with a fractional exponent", "consider changing your stat to disallow negative values or using algebra to simplify your formula")
 	}
 
 	return nil
@@ -347,7 +347,7 @@ func ReconstituteExpression(dto ExpressionDto) Expression {
 	}
 
 	operator := ReconstituteOperator(*dto.Operator)
-	args := localslice.Map(dto.Args, func(arg ExpressionDto) Expression {
+	args := lslice.Map(dto.Args, func(arg ExpressionDto) Expression {
 		return ReconstituteExpression(arg)
 	})
 

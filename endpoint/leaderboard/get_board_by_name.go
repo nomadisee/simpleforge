@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/leaderboard/query"
-	"simpleforge/locallib/localendpoint"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lendpoint"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -26,8 +26,10 @@ type GetBoardResponse struct {
 }
 
 type GetBoardColumnResponse struct {
-	ColumnType string `json:"column_type" example:"stat"`
-	Name       string `json:"name" example:"points"`
+	ColumnType string  `json:"column_type" example:"stat"`
+	Name       string  `json:"name" example:"points"`
+	Label      string  `json:"label,omitempty" example:"Points"`
+	Aggregator *string `json:"aggregator,omitempty" example:"avg"`
 }
 
 type GetBoardFormulaResponse struct {
@@ -35,15 +37,16 @@ type GetBoardFormulaResponse struct {
 }
 
 type GetBoardExpressionResponse struct {
-	Operator *string                      `json:"operator,omitempty" example:"add"`
-	Args     []GetBoardExpressionResponse `json:"args,omitempty"`
-	Stat     *string                      `json:"stat,omitempty" example:"kills"`
-	Constant *float64                     `json:"constant,omitempty" example:"1"`
+	Operator   *string                      `json:"operator,omitempty" example:"add"`
+	Args       []GetBoardExpressionResponse `json:"args,omitempty"`
+	Stat       *string                      `json:"stat,omitempty" example:"kills"`
+	Aggregator *string                      `json:"aggregator,omitempty" example:"avg"`
+	Constant   *float64                     `json:"constant,omitempty" example:"1"`
 }
 
-func NewGetBoard(getBoardQuery GetBoardQuery) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetBoardResponse, error) {
-		name := localendpoint.MustQueryParam[string](r.Params(), localendpoint.BoardName)
+func NewGetBoard(getBoardQuery GetBoardQuery) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[any]) (GetBoardResponse, error) {
+		name := lendpoint.MustQueryParam[string](r.Params(), lendpoint.BoardName)
 
 		response, err := getBoardQuery.Execute(
 			ctx,
@@ -58,14 +61,14 @@ func NewGetBoard(getBoardQuery GetBoardQuery) localendpoint.Config {
 		return getBoardOutputToResponse(response), nil
 	}
 
-	return localendpoint.HandlerConfig[any, GetBoardResponse]{
-		Path: localendpoint.Path(
-			fmt.Sprintf("/tenant/{%s}/leaderboard", localendpoint.Tenant),
+	return lendpoint.HandlerConfig[any, GetBoardResponse]{
+		Path: lendpoint.Path(
+			fmt.Sprintf("/tenant/{%s}/leaderboard", lendpoint.Tenant),
 		),
-		Method:  localendpoint.GET,
+		Method:  lendpoint.GET,
 		Handler: handler,
 	}.WithQueryParams(
-		localendpoint.BoardName,
+		lendpoint.BoardName,
 	)
 }
 
@@ -83,13 +86,15 @@ func getBoardOutputToResponse(output query.GetBoardOutput) GetBoardResponse {
 }
 
 func getBoardColumnOutputsToResponses(outputs []query.GetBoardColumnOutput) []GetBoardColumnResponse {
-	return localslice.Map(outputs, getBoardColumnOutputToResponse)
+	return lslice.Map(outputs, getBoardColumnOutputToResponse)
 }
 
 func getBoardColumnOutputToResponse(output query.GetBoardColumnOutput) GetBoardColumnResponse {
 	return GetBoardColumnResponse{
 		ColumnType: output.ColumnType,
 		Name:       output.Name,
+		Label:      output.Label,
+		Aggregator: output.Aggregator,
 	}
 }
 
@@ -102,7 +107,8 @@ func getBoardFormulaOutputToResponse(output query.GetBoardFormulaOutput) GetBoar
 func getBoardExpressionOutputToResponse(output query.GetBoardExpressionOutput) GetBoardExpressionResponse {
 	if output.Stat != nil {
 		return GetBoardExpressionResponse{
-			Stat: output.Stat,
+			Stat:       output.Stat,
+			Aggregator: output.StatAggregator,
 		}
 	}
 
@@ -114,7 +120,7 @@ func getBoardExpressionOutputToResponse(output query.GetBoardExpressionOutput) G
 
 	return GetBoardExpressionResponse{
 		Operator: output.Operator,
-		Args: localslice.Map(output.Args, func(arg query.GetBoardExpressionOutput) GetBoardExpressionResponse {
+		Args: lslice.Map(output.Args, func(arg query.GetBoardExpressionOutput) GetBoardExpressionResponse {
 			return getBoardExpressionOutputToResponse(arg)
 		}),
 	}

@@ -6,7 +6,7 @@ import (
 	"simpleforge/domain/filter"
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/ranking"
-	"simpleforge/locallib/localdb"
+	"simpleforge/locallib/ldb"
 	"strconv"
 	"strings"
 
@@ -24,12 +24,12 @@ const (
 )
 
 type RankingDb struct {
-	db      *localdb.DB
+	db      *ldb.DB
 	dialect goqu.DialectWrapper
 }
 
 func NewRankingDb(
-	db *localdb.DB,
+	db *ldb.DB,
 ) RankingDb {
 	return RankingDb{
 		db:      db,
@@ -45,7 +45,7 @@ func (d RankingDb) GetRankings(ctx context.Context, board leaderboard.Board, fil
 
 	sql = d.useTenantTokens(sql)
 
-	return localdb.Query(ctx, d.db, sql, scanRankingDto(board.Columns()), args...)
+	return ldb.Query(ctx, d.db, sql, scanRankingDto(board.Columns()), args...)
 }
 
 func (s RankingDb) BuildSelect(board leaderboard.Board, filter *filter.Filter) *goqu.SelectDataset {

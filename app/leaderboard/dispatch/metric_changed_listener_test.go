@@ -10,7 +10,7 @@ import (
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
-	"simpleforge/locallib/localtest"
+	"simpleforge/locallib/ltest"
 )
 
 type fakeStatsRepo struct {
@@ -76,7 +76,7 @@ func TestMetricChangedLeaderboardListenerExecute_DoesNotPersistWhenNoBoardRefere
 	attributes := &fakeAttributesRepo{attributes: []metric.Attribute{region, platform}}
 	listener := MetricChangedLeaderboardListener{statsRepo: stats, attributesRepo: attributes, boardRepo: boards}
 
-	err := listener.Execute(localtest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "assists"), Stat: statPtr(deaths)})
+	err := listener.Execute(ltest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "assists"), Stat: statPtr(deaths)})
 	if err != nil {
 		t.Fatalf("Execute returned error: %v", err)
 	}
@@ -97,7 +97,7 @@ func TestMetricChangedLeaderboardListenerExecute_RenamesStatColumnsAndFormulaRef
 	attributes := &fakeAttributesRepo{attributes: []metric.Attribute{region}}
 	listener := MetricChangedLeaderboardListener{statsRepo: stats, attributesRepo: attributes, boardRepo: boards}
 
-	err := listener.Execute(localtest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "kills"), Stat: statPtr(eliminations)})
+	err := listener.Execute(ltest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "kills"), Stat: statPtr(eliminations)})
 	if err != nil {
 		t.Fatalf("Execute returned error: %v", err)
 	}
@@ -124,7 +124,7 @@ func TestMetricChangedLeaderboardListenerExecute_RenamesAttributeColumns(t *test
 	attributes := &fakeAttributesRepo{attributes: []metric.Attribute{shard}}
 	listener := MetricChangedLeaderboardListener{statsRepo: stats, attributesRepo: attributes, boardRepo: boards}
 
-	err := listener.Execute(localtest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.AttributeMetric, "region"), Attribute: attributePtr(shard)})
+	err := listener.Execute(ltest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.AttributeMetric, "region"), Attribute: attributePtr(shard)})
 	if err != nil {
 		t.Fatalf("Execute returned error: %v", err)
 	}
@@ -146,7 +146,7 @@ func TestMetricChangedLeaderboardListenerExecute_RemovesDeletedAttributeColumn(t
 	attributes := &fakeAttributesRepo{attributes: nil}
 	listener := MetricChangedLeaderboardListener{statsRepo: stats, attributesRepo: attributes, boardRepo: boards}
 
-	err := listener.Execute(localtest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.AttributeMetric, "region")})
+	err := listener.Execute(ltest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.AttributeMetric, "region")})
 	if err != nil {
 		t.Fatalf("Execute returned error: %v", err)
 	}
@@ -168,7 +168,7 @@ func TestMetricChangedLeaderboardListenerExecute_DisablesBoardWhenDeletedStatIsU
 	attributes := &fakeAttributesRepo{}
 	listener := MetricChangedLeaderboardListener{statsRepo: stats, attributesRepo: attributes, boardRepo: boards}
 
-	err := listener.Execute(localtest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "kills")})
+	err := listener.Execute(ltest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "kills")})
 	if err != nil {
 		t.Fatalf("Execute returned error: %v", err)
 	}
@@ -191,7 +191,7 @@ func TestMetricChangedLeaderboardListenerExecute_DisablesBoardWhenChangedBoardNo
 	attributes := &fakeAttributesRepo{}
 	listener := MetricChangedLeaderboardListener{statsRepo: stats, attributesRepo: attributes, boardRepo: boards}
 
-	err := listener.Execute(localtest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "deaths"), Stat: statPtr(mustStat(t, "deaths", ptrFloat(0), nil))})
+	err := listener.Execute(ltest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "deaths"), Stat: statPtr(mustStat(t, "deaths", ptrFloat(0), nil))})
 	if err != nil {
 		t.Fatalf("Execute returned error: %v", err)
 	}
@@ -209,7 +209,7 @@ func TestMetricChangedLeaderboardListenerExecute_PropagatesRepositoryErrorsAndDo
 	attributes := &fakeAttributesRepo{}
 	listener := MetricChangedLeaderboardListener{statsRepo: stats, attributesRepo: attributes, boardRepo: boards}
 
-	err := listener.Execute(localtest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "kills")})
+	err := listener.Execute(ltest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "kills")})
 	if !errors.Is(err, getBoardsErr) {
 		t.Fatalf("Execute error = %v, want %v", err, getBoardsErr)
 	}
@@ -235,7 +235,7 @@ func TestMetricChangedLeaderboardListenerExecute_PropagatesUpsertError(t *testin
 	attributes := &fakeAttributesRepo{}
 	listener := MetricChangedLeaderboardListener{statsRepo: stats, attributesRepo: attributes, boardRepo: boards}
 
-	err := listener.Execute(localtest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "kills"), Stat: statPtr(eliminations)})
+	err := listener.Execute(ltest.TxContext(t), event.MetricChangedEvent{OldMetric: mustMetric(t, metric.StatMetric, "kills"), Stat: statPtr(eliminations)})
 	if !errors.Is(err, upsertErr) {
 		t.Fatalf("Execute error = %v, want %v", err, upsertErr)
 	}

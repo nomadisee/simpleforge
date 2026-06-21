@@ -1,11 +1,11 @@
 package leaderboard
 
 import (
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 	"time"
 )
 
-var _ = localendpoint.ErrorResponse{}
+var _ = lendpoint.ErrorResponse{}
 
 type DocPostBoardRequest struct {
 	Name       string                   `json:"name" example:"points"`
@@ -23,7 +23,7 @@ type DocPostBoardRequest struct {
 //	@Param		tenant	path	string			true	"Tenant"
 //	@Param		request	body	DocPostBoardRequest	true	"Request body"
 //	@Success	200		{object}	PostBoardResponse
-//	@Failure	default	{object}	localendpoint.ErrorResponse
+//	@Failure	default	{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/leaderboard [post]
 func docPostBoard() {}
@@ -35,7 +35,7 @@ func docPostBoard() {}
 //	@Param		tenant		path	string	true	"Tenant"
 //	@Param		board_name	query	string	true	"Leaderboard name"
 //	@Success	200			{object}	GetBoardResponse
-//	@Failure	default		{object}	localendpoint.ErrorResponse
+//	@Failure	default		{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/leaderboard [get]
 func docGetBoard() {}
@@ -47,7 +47,7 @@ func docGetBoard() {}
 //	@Param		tenant		path	string	true	"Tenant"
 //	@Param		board_name	query	string	true	"Leaderboard name"
 //	@Success	200			{object}	DeleteBoardResponse
-//	@Failure	default		{object}	localendpoint.ErrorResponse
+//	@Failure	default		{object}	lendpoint.ErrorResponse
 //	@Security	BearerAuth
 //	@Router		/tenant/{tenant}/leaderboard [delete]
 func docDeleteBoard() {}

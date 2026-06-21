@@ -1,7 +1,7 @@
 package filter
 
 import (
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"testing"
 )
 
@@ -23,7 +23,7 @@ func TestNewPaginationRequiresExplicitPositiveLimitAndNonNegativeOffset(t *testi
 				t.Fatalf("NewPagination() error = %v, wantErr %v", err, tt.wantErr)
 			}
 			if tt.wantErr {
-				if !localerr.Is(err, localerr.KindValidation) {
+				if !lerr.Is(err, lerr.KindValidation) {
 					t.Fatalf("error kind = %v, want validation", err)
 				}
 				return

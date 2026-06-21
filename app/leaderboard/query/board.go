@@ -5,8 +5,8 @@ import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/ranking"
-	"simpleforge/locallib/locallog"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/llog"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -33,6 +33,8 @@ type GetBoardOutput struct {
 type GetBoardColumnOutput struct {
 	ColumnType string
 	Name       string
+	Label      string
+	Aggregator *string
 }
 
 type GetBoardFormulaOutput struct {
@@ -40,10 +42,11 @@ type GetBoardFormulaOutput struct {
 }
 
 type GetBoardExpressionOutput struct {
-	Operator *string
-	Args     []GetBoardExpressionOutput
-	Stat     *string
-	Constant *float64
+	Operator       *string
+	Args           []GetBoardExpressionOutput
+	Stat           *string
+	StatAggregator *string
+	Constant       *float64
 }
 
 type GetBoardQuery struct {
@@ -57,9 +60,9 @@ func NewGetBoardQuery(boardRepo BoardRepo) GetBoardQuery {
 }
 
 func (q GetBoardQuery) Execute(ctx context.Context, input GetBoardInput) (GetBoardOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_board")
+	logger := llog.AppLogger(ctx, domain, "get_board")
 	logger.Info("get board started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	board, err := q.boardRepo.GetBoard(ctx, generic.Name(input.Name))
 	if err != nil {
@@ -73,9 +76,9 @@ func (q GetBoardQuery) Execute(ctx context.Context, input GetBoardInput) (GetBoa
 		"board_id", output.Id,
 		"board_name", output.Name,
 		"result_count", len(output.Columns),
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }
@@ -101,13 +104,22 @@ func (q GetBoardQuery) boardToGetBoardOutput(board leaderboard.Board) GetBoardOu
 }
 
 func (q GetBoardQuery) columnsToGetBoardColumnOutputs(columns []leaderboard.Column) []GetBoardColumnOutput {
-	return localslice.Map(columns, q.columnToGetBoardColumnOutput)
+	return lslice.Map(columns, q.columnToGetBoardColumnOutput)
 }
 
 func (q GetBoardQuery) columnToGetBoardColumnOutput(column leaderboard.Column) GetBoardColumnOutput {
+	var aggregator *string
+
+	if agg := column.Aggregator(); agg != nil {
+		str := agg.String()
+		aggregator = &str
+	}
+
 	return GetBoardColumnOutput{
 		ColumnType: column.MetricType().String(),
 		Name:       column.Name().String(),
+		Label:      column.Label().String(),
+		Aggregator: aggregator,
 	}
 }
 
@@ -120,8 +132,11 @@ func (q GetBoardQuery) formulaToGetBoardFormulaOutput(formula ranking.Formula) G
 func (q GetBoardQuery) expressionToGetBoardExpressionOutput(expression ranking.Expression) GetBoardExpressionOutput {
 	if expression.IsStat() {
 		stat := expression.Stat().String()
+		aggregator := expression.Aggregator().String()
+
 		return GetBoardExpressionOutput{
-			Stat: &stat,
+			Stat:           &stat,
+			StatAggregator: &aggregator,
 		}
 	}
 
@@ -135,7 +150,7 @@ func (q GetBoardQuery) expressionToGetBoardExpressionOutput(expression ranking.E
 	operator := expression.Operator().String()
 	return GetBoardExpressionOutput{
 		Operator: &operator,
-		Args: localslice.Map(expression.Args(), func(arg ranking.Expression) GetBoardExpressionOutput {
+		Args: lslice.Map(expression.Args(), func(arg ranking.Expression) GetBoardExpressionOutput {
 			return q.expressionToGetBoardExpressionOutput(arg)
 		}),
 	}

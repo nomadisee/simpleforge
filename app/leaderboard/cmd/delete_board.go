@@ -4,7 +4,7 @@ import (
 	"context"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/leaderboard"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -33,9 +33,9 @@ func NewDeleteBoardCmd(deleteBoardRepo DeleteBoardRepo) DeleteBoardCmd {
 }
 
 func (c DeleteBoardCmd) Execute(ctx context.Context, input DeleteBoardInput) (DeleteBoardOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "delete_board")
+	logger := llog.AppLogger(ctx, domain, "delete_board")
 	logger.Info("delete board started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	id, err := c.deleteBoardRepo.DeleteBoard(ctx, generic.Name(input.Name))
 	if err != nil {
@@ -51,9 +51,9 @@ func (c DeleteBoardCmd) Execute(ctx context.Context, input DeleteBoardInput) (De
 		"delete board completed",
 		"board_id", output.Id,
 		"board_name", output.Name,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

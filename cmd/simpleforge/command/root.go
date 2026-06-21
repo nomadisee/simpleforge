@@ -11,7 +11,7 @@ func Execute() error {
 	root.AddCommand(tenantCommand())
 	root.AddCommand(publicCommand())
 	root.AddCommand(apiKeyCommand())
-	root.AddCommand(createCommand())
+	//root.AddCommand(createCommand()) // Enable for dev only
 	root.AddCommand(serveCommand())
 
 	return root.Execute()

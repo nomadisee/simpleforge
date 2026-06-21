@@ -3,7 +3,7 @@ package cmd
 import (
 	"context"
 	"simpleforge/domain/event"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -31,9 +31,9 @@ func NewDeleteStatEventCmd(deleteStatEventRepo DeleteStatEventRepo) DeleteStatEv
 }
 
 func (c DeleteStatEventCmd) Execute(ctx context.Context, input DeleteStatEventInput) (DeleteStatEventOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "delete_stat_event")
+	logger := llog.AppLogger(ctx, domain, "delete_stat_event")
 	logger.Info("delete stat event started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	id, err := c.deleteStatEventRepo.DeleteStatEvent(ctx, event.StatEventId(input.Id))
 	if err != nil {
@@ -47,9 +47,9 @@ func (c DeleteStatEventCmd) Execute(ctx context.Context, input DeleteStatEventIn
 	logger.Info(
 		"delete stat event completed",
 		"stat_event_id", output.Id,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

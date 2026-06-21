@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/metric/cmd"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/lendpoint"
 
 	"github.com/google/uuid"
 )
@@ -27,8 +27,8 @@ type PostStatResponse struct {
 	Max  float64   `json:"max" example:"100"`
 }
 
-func NewPostStat(upsertStatCommand UpsertStatCommand) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[PostStatRequest]) (PostStatResponse, error) {
+func NewPostStat(upsertStatCommand UpsertStatCommand) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[PostStatRequest]) (PostStatResponse, error) {
 		response, err := upsertStatCommand.Execute(
 			ctx,
 			cmd.UpsertStatInput{
@@ -50,9 +50,9 @@ func NewPostStat(upsertStatCommand UpsertStatCommand) localendpoint.Config {
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[PostStatRequest, PostStatResponse]{
-		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/stat", localendpoint.Tenant)),
-		Method:  localendpoint.POST,
+	return lendpoint.HandlerConfig[PostStatRequest, PostStatResponse]{
+		Path:    lendpoint.Path(fmt.Sprintf("/tenant/{%s}/stat", lendpoint.Tenant)),
+		Method:  lendpoint.POST,
 		Handler: handler,
 	}
 }

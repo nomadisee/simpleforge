@@ -3,8 +3,8 @@ package query
 import (
 	"context"
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/locallog"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/llog"
+	"simpleforge/locallib/lslice"
 )
 
 type AttributesRepo interface {
@@ -26,7 +26,7 @@ func NewAttributesQuery(attributesRepo AttributesRepo) AttributesQuery {
 }
 
 func (c AttributesQuery) Execute(ctx context.Context) (GetAttributesOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_attributes")
+	logger := llog.AppLogger(ctx, domain, "get_attributes")
 	logger.Info("get attributes started")
 
 	attributes, err := c.attributeRepo.GetAttributes(ctx)
@@ -35,15 +35,15 @@ func (c AttributesQuery) Execute(ctx context.Context) (GetAttributesOutput, erro
 	}
 
 	output := GetAttributesOutput{
-		Attributes: localslice.Map(attributes, c.AttributeToGetAttributeOutput),
+		Attributes: lslice.Map(attributes, c.AttributeToGetAttributeOutput),
 	}
 
 	logger.Info(
 		"get attributes completed",
 		"result_count", len(output.Attributes),
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }
@@ -52,7 +52,7 @@ func (c AttributesQuery) AttributeToGetAttributeOutput(attribute metric.Attribut
 	return GetAttributeByNameOutput{
 		Id:   attribute.Id().UUID(),
 		Name: attribute.Name().String(),
-		Options: localslice.Map(
+		Options: lslice.Map(
 			attribute.Options(),
 			func(o metric.AttributeOption) GetAttributeByNameOptionOutput {
 				return GetAttributeByNameOptionOutput{

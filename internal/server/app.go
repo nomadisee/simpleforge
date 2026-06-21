@@ -2,12 +2,12 @@ package server
 
 import (
 	"simpleforge/config"
-	"simpleforge/locallib/localdb"
-	"simpleforge/locallib/localendpoint"
+	"simpleforge/locallib/ldb"
+	"simpleforge/locallib/lendpoint"
 )
 
 type App struct {
-	Db              *localdb.DB
+	Db              *ldb.DB
 	Cfg             config.Config
-	EndpointConfigs []localendpoint.Config
+	EndpointConfigs []lendpoint.Config
 }

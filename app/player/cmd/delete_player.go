@@ -3,7 +3,7 @@ package cmd
 import (
 	"context"
 	player_domain "simpleforge/domain/player"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -31,9 +31,9 @@ func NewDeletePlayerCmd(deletePlayerRepo DeletePlayerRepo) DeletePlayerCmd {
 }
 
 func (c DeletePlayerCmd) Execute(ctx context.Context, input DeletePlayerInput) (DeletePlayerOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "delete_player")
+	logger := llog.AppLogger(ctx, domain, "delete_player")
 	logger.Info("delete player started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	id, err := c.deletePlayerRepo.DeletePlayer(ctx, player_domain.PlayerId(input.Id))
 	if err != nil {
@@ -47,9 +47,9 @@ func (c DeletePlayerCmd) Execute(ctx context.Context, input DeletePlayerInput) (
 	logger.Info(
 		"delete player completed",
 		"player_id", output.Id,
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }

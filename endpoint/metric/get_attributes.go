@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/metric/query"
-	"simpleforge/locallib/localendpoint"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lendpoint"
+	"simpleforge/locallib/lslice"
 )
 
 type GetAttributesQuery interface {
@@ -16,15 +16,15 @@ type GetAttributesResponse struct {
 	Attributes []GetAttributeByNameResponse `json:"attributes"`
 }
 
-func NewGetAttributes(getAttributesQuery GetAttributesQuery) localendpoint.Config {
-	handler := func(ctx context.Context, _ localendpoint.Request[any]) (GetAttributesResponse, error) {
+func NewGetAttributes(getAttributesQuery GetAttributesQuery) lendpoint.Config {
+	handler := func(ctx context.Context, _ lendpoint.Request[any]) (GetAttributesResponse, error) {
 		response, err := getAttributesQuery.Execute(ctx)
 		if err != nil {
 			return GetAttributesResponse{}, err
 		}
 
 		return GetAttributesResponse{
-			Attributes: localslice.Map(
+			Attributes: lslice.Map(
 				response.Attributes,
 				func(output query.GetAttributeByNameOutput) GetAttributeByNameResponse {
 					return GetAttributeOutputToGetAttributeResponse(output)
@@ -33,9 +33,9 @@ func NewGetAttributes(getAttributesQuery GetAttributesQuery) localendpoint.Confi
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, GetAttributesResponse]{
-		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attributes", localendpoint.Tenant)),
-		Method:  localendpoint.GET,
+	return lendpoint.HandlerConfig[any, GetAttributesResponse]{
+		Path:    lendpoint.Path(fmt.Sprintf("/tenant/{%s}/attributes", lendpoint.Tenant)),
+		Method:  lendpoint.GET,
 		Handler: handler,
 	}
 }
@@ -44,7 +44,7 @@ func GetAttributeOutputToGetAttributeResponse(response query.GetAttributeByNameO
 	return GetAttributeByNameResponse{
 		Id:   response.Id,
 		Name: response.Name,
-		Options: localslice.Map(
+		Options: lslice.Map(
 			response.Options,
 			func(option query.GetAttributeByNameOptionOutput) GetAttributeByIdOptionResponse {
 				return GetAttributeByIdOptionResponse{

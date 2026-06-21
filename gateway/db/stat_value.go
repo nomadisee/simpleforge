@@ -3,7 +3,7 @@ package db
 import (
 	"context"
 	"simpleforge/domain/player"
-	"simpleforge/locallib/localdb"
+	"simpleforge/locallib/ldb"
 
 	"github.com/google/uuid"
 )
@@ -14,10 +14,10 @@ type StatValueModel struct {
 }
 
 type StatValueDb struct {
-	Db *localdb.DB
+	Db *ldb.DB
 }
 
-func NewStatValueDb(db *localdb.DB) StatValueDb {
+func NewStatValueDb(db *ldb.DB) StatValueDb {
 	return StatValueDb{Db: db}
 }
 
@@ -37,11 +37,11 @@ func (d StatValueDb) GetStatValues(
 	GROUP BY s.name
 	`
 
-	models, err := localdb.Query(
+	models, err := ldb.Query(
 		ctx,
 		d.Db,
 		query,
-		localdb.StructScanner[StatValueModel],
+		ldb.StructScanner[StatValueModel],
 		playerId,
 	)
 	if err != nil {
@@ -74,11 +74,11 @@ func (d StatValueDb) GetStatValue(
 	GROUP BY s.name
 	`
 
-	model, err := localdb.QueryOne(
+	model, err := ldb.QueryOne(
 		ctx,
 		d.Db,
 		query,
-		localdb.StructScanner[StatValueModel],
+		ldb.StructScanner[StatValueModel],
 		playerId,
 		statName,
 	)

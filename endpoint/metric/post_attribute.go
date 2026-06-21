@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/metric/cmd"
-	"simpleforge/locallib/localendpoint"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lendpoint"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -35,11 +35,11 @@ type PostAttributeResponse struct {
 	Options []PostAttributeOptionResponse `json:"options"`
 }
 
-func NewPostAttribute(UpsertAttributeCommand UpsertAttributeCommand) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[PostAttributeRequest]) (PostAttributeResponse, error) {
+func NewPostAttribute(UpsertAttributeCommand UpsertAttributeCommand) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[PostAttributeRequest]) (PostAttributeResponse, error) {
 		input := cmd.UpsertAttributeInput{
 			Name: r.Body.Name,
-			Options: localslice.Map(r.Body.Options, func(attribute PostAttributeOptionRequest) cmd.UpsertAttributeOptionInput {
+			Options: lslice.Map(r.Body.Options, func(attribute PostAttributeOptionRequest) cmd.UpsertAttributeOptionInput {
 				return cmd.UpsertAttributeOptionInput{
 					Name:     attribute.Name,
 					Ordering: attribute.Ordering,
@@ -55,7 +55,7 @@ func NewPostAttribute(UpsertAttributeCommand UpsertAttributeCommand) localendpoi
 		return PostAttributeResponse{
 			Id:   response.Id,
 			Name: response.Name,
-			Options: localslice.Map(
+			Options: lslice.Map(
 				response.Options,
 				func(option cmd.UpsertAttributeOptionOutput) PostAttributeOptionResponse {
 					return PostAttributeOptionResponse{
@@ -68,9 +68,9 @@ func NewPostAttribute(UpsertAttributeCommand UpsertAttributeCommand) localendpoi
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[PostAttributeRequest, PostAttributeResponse]{
-		Path:    localendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute", localendpoint.Tenant)),
-		Method:  localendpoint.POST,
+	return lendpoint.HandlerConfig[PostAttributeRequest, PostAttributeResponse]{
+		Path:    lendpoint.Path(fmt.Sprintf("/tenant/{%s}/attribute", lendpoint.Tenant)),
+		Method:  lendpoint.POST,
 		Handler: handler,
 	}
 }

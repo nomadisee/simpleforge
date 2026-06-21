@@ -4,8 +4,8 @@ import (
 	"context"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/leaderboard"
-	"simpleforge/locallib/localerr"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/lerr"
+	"simpleforge/locallib/llog"
 
 	"github.com/google/uuid"
 )
@@ -29,11 +29,11 @@ func NewBoardRepo(boardDb BoardDb) BoardRepo {
 }
 
 func (r BoardRepo) UpsertBoard(ctx context.Context, board leaderboard.Board) (leaderboard.Board, error) {
-	logger := locallog.AppLogger(ctx, domain, "upsert_board")
+	logger := llog.AppLogger(ctx, domain, "upsert_board")
 
 	id, err := r.boardDb.UpsertBoard(ctx, board.Dto())
 	if err != nil {
-		logger.Error("failed to upsert board", locallog.ErrorKey, err)
+		logger.Error("failed to upsert board", llog.ErrorKey, err)
 		return leaderboard.Board{}, err
 	}
 
@@ -43,7 +43,7 @@ func (r BoardRepo) UpsertBoard(ctx context.Context, board leaderboard.Board) (le
 }
 
 func (r BoardRepo) UpsertBoards(ctx context.Context, boards []leaderboard.Board) error {
-	logger := locallog.AppLogger(ctx, domain, "upsert_boards")
+	logger := llog.AppLogger(ctx, domain, "upsert_boards")
 
 	dtos := make([]leaderboard.BoardDto, 0, len(boards))
 	for _, board := range boards {
@@ -52,7 +52,7 @@ func (r BoardRepo) UpsertBoards(ctx context.Context, boards []leaderboard.Board)
 
 	err := r.boardDb.UpsertBoards(ctx, dtos)
 	if err != nil {
-		logger.Error("failed to upsert boards", locallog.ErrorKey, err)
+		logger.Error("failed to upsert boards", llog.ErrorKey, err)
 		return err
 	}
 
@@ -60,14 +60,14 @@ func (r BoardRepo) UpsertBoards(ctx context.Context, boards []leaderboard.Board)
 }
 
 func (c BoardRepo) GetBoard(ctx context.Context, name generic.Name) (leaderboard.Board, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_board")
+	logger := llog.AppLogger(ctx, domain, "get_board")
 
 	boardDto, err := c.boardDb.GetBoard(ctx, name.String())
 	if err != nil {
-		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
-			logger.Warn("failed to get board because board was not found", "board_name", name.String(), locallog.ErrorKey, err)
+		if lerr.IsNoRows(err) || lerr.Is(err, lerr.KindNotFound) {
+			logger.Warn("failed to get board because board was not found", "board_name", name.String(), llog.ErrorKey, err)
 		} else {
-			logger.Error("failed to get board", "board_name", name.String(), locallog.ErrorKey, err)
+			logger.Error("failed to get board", "board_name", name.String(), llog.ErrorKey, err)
 		}
 		return leaderboard.Board{}, err
 	}
@@ -76,11 +76,11 @@ func (c BoardRepo) GetBoard(ctx context.Context, name generic.Name) (leaderboard
 }
 
 func (r BoardRepo) GetBoards(ctx context.Context) ([]leaderboard.Board, error) {
-	logger := locallog.AppLogger(ctx, domain, "get_boards")
+	logger := llog.AppLogger(ctx, domain, "get_boards")
 
 	dtos, err := r.boardDb.GetBoards(ctx)
 	if err != nil {
-		logger.Error("failed to get boards", locallog.ErrorKey, err)
+		logger.Error("failed to get boards", llog.ErrorKey, err)
 		return nil, err
 	}
 
@@ -93,14 +93,14 @@ func (r BoardRepo) GetBoards(ctx context.Context) ([]leaderboard.Board, error) {
 }
 
 func (r BoardRepo) DeleteBoard(ctx context.Context, name generic.Name) (leaderboard.BoardID, error) {
-	logger := locallog.AppLogger(ctx, domain, "delete_board")
+	logger := llog.AppLogger(ctx, domain, "delete_board")
 
 	id, err := r.boardDb.DeleteBoard(ctx, name.String())
 	if err != nil {
-		if localerr.IsNoRows(err) || localerr.Is(err, localerr.KindNotFound) {
-			logger.Warn("failed to delete board because board was not found", "board_name", name.String(), locallog.ErrorKey, err)
+		if lerr.IsNoRows(err) || lerr.Is(err, lerr.KindNotFound) {
+			logger.Warn("failed to delete board because board was not found", "board_name", name.String(), llog.ErrorKey, err)
 		} else {
-			logger.Error("failed to delete board", "board_name", name.String(), locallog.ErrorKey, err)
+			logger.Error("failed to delete board", "board_name", name.String(), llog.ErrorKey, err)
 		}
 		return leaderboard.BoardID{}, err
 	}

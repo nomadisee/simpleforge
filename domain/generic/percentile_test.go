@@ -1,7 +1,7 @@
 package generic
 
 import (
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 	"testing"
 )
 
@@ -24,7 +24,7 @@ func TestNewPercentileAcceptsInclusiveRankingBounds(t *testing.T) {
 				t.Fatalf("NewPercentile() error = %v, wantErr %v", err, tt.wantErr)
 			}
 			if tt.wantErr {
-				if !localerr.Is(err, localerr.KindValidation) {
+				if !lerr.Is(err, lerr.KindValidation) {
 					t.Fatalf("error kind = %v, want validation", err)
 				}
 				return

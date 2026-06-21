@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"simpleforge/app/player/query"
-	"simpleforge/locallib/localendpoint"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lendpoint"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -24,12 +24,12 @@ type GetAttributeValuesValueResponse struct {
 	AttributeOptionName string `json:"attribute_option_name" example:"gold"`
 }
 
-func NewGetAttributeValues(getAttributeValuesQuery GetAttributeValuesQuery) localendpoint.Config {
-	handler := func(ctx context.Context, r localendpoint.Request[any]) (GetAttributeValuesResponse, error) {
+func NewGetAttributeValues(getAttributeValuesQuery GetAttributeValuesQuery) lendpoint.Config {
+	handler := func(ctx context.Context, r lendpoint.Request[any]) (GetAttributeValuesResponse, error) {
 		response, err := getAttributeValuesQuery.Execute(
 			ctx,
 			query.GetAttributeValuesInput{
-				PlayerId: localendpoint.MustPathVariable[uuid.UUID](r.Params(), localendpoint.PlayerId),
+				PlayerId: lendpoint.MustPathVariable[uuid.UUID](r.Params(), lendpoint.PlayerId),
 			},
 		)
 		if err != nil {
@@ -38,7 +38,7 @@ func NewGetAttributeValues(getAttributeValuesQuery GetAttributeValuesQuery) loca
 
 		return GetAttributeValuesResponse{
 			PlayerId: response.PlayerId,
-			AttributeValues: localslice.Map(response.AttributeValues, func(attributeValue query.GetAttributeValueOutput) GetAttributeValuesValueResponse {
+			AttributeValues: lslice.Map(response.AttributeValues, func(attributeValue query.GetAttributeValueOutput) GetAttributeValuesValueResponse {
 				return GetAttributeValuesValueResponse{
 					AttributeName:       attributeValue.AttributeName,
 					AttributeOptionName: attributeValue.AttributeOptionName,
@@ -47,11 +47,11 @@ func NewGetAttributeValues(getAttributeValuesQuery GetAttributeValuesQuery) loca
 		}, nil
 	}
 
-	return localendpoint.HandlerConfig[any, GetAttributeValuesResponse]{
-		Path: localendpoint.Path(
-			fmt.Sprintf("/tenant/{%s}/player/{%s}/attribute_values", localendpoint.Tenant, localendpoint.PlayerId),
+	return lendpoint.HandlerConfig[any, GetAttributeValuesResponse]{
+		Path: lendpoint.Path(
+			fmt.Sprintf("/tenant/{%s}/player/{%s}/attribute_values", lendpoint.Tenant, lendpoint.PlayerId),
 		),
-		Method:  localendpoint.GET,
+		Method:  lendpoint.GET,
 		Handler: handler,
 	}
 }

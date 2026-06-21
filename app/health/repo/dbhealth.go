@@ -2,7 +2,7 @@ package repo
 
 import (
 	"context"
-	"simpleforge/locallib/locallog"
+	"simpleforge/locallib/llog"
 )
 
 type DbHealthDb interface {
@@ -18,11 +18,11 @@ func NewDbHealthRepo(db DbHealthDb) DbHealthRepo {
 }
 
 func (r DbHealthRepo) GetHealth(ctx context.Context) error {
-	logger := locallog.AppLogger(ctx, domain, "get_health")
+	logger := llog.AppLogger(ctx, domain, "get_health")
 
 	err := r.db.GetHealth(ctx)
 	if err != nil {
-		logger.Error("failed to get db health", locallog.ErrorKey, err)
+		logger.Error("failed to get db health", llog.ErrorKey, err)
 		return err
 	}
 

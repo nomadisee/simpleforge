@@ -3,8 +3,8 @@ package db
 import (
 	"context"
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/localdb"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/ldb"
+	"simpleforge/locallib/lslice"
 
 	"github.com/google/uuid"
 )
@@ -17,10 +17,10 @@ type StatModel struct {
 }
 
 type StatDb struct {
-	Db *localdb.DB
+	Db *ldb.DB
 }
 
-func NewStatDb(db *localdb.DB) StatDb {
+func NewStatDb(db *ldb.DB) StatDb {
 	return StatDb{Db: db}
 }
 
@@ -32,7 +32,7 @@ func (d StatDb) GetStatByName(ctx context.Context, name string) (metric.StatDto,
 	AND s.deleted = false
 	`
 
-	model, err := localdb.QueryOne(ctx, d.Db, query, localdb.StructScanner[StatModel], name)
+	model, err := ldb.QueryOne(ctx, d.Db, query, ldb.StructScanner[StatModel], name)
 	if err != nil {
 		return metric.StatDto{}, err
 	}
@@ -47,12 +47,12 @@ func (d StatDb) GetStats(ctx context.Context) ([]metric.StatDto, error) {
 	WHERE s.deleted = false
 	`
 
-	models, err := localdb.Query(ctx, d.Db, query, localdb.StructScanner[StatModel])
+	models, err := ldb.Query(ctx, d.Db, query, ldb.StructScanner[StatModel])
 	if err != nil {
 		return nil, err
 	}
 
-	return localslice.Map(models, d.modelToStat), nil
+	return lslice.Map(models, d.modelToStat), nil
 }
 
 func (d StatDb) GetActiveStatByNameForUpdate(
@@ -67,7 +67,7 @@ func (d StatDb) GetActiveStatByNameForUpdate(
 	FOR UPDATE
 	`
 
-	model, found, err := localdb.QueryOptional(ctx, d.Db, query, localdb.StructScanner[StatModel], name)
+	model, found, err := ldb.QueryOptional(ctx, d.Db, query, ldb.StructScanner[StatModel], name)
 	if err != nil {
 		return metric.StatDto{}, false, err
 	}
@@ -88,11 +88,11 @@ func (d StatDb) InsertStat(ctx context.Context, dto metric.StatDto) (metric.Stat
 
 	model := d.statToModel(dto)
 
-	inserted, err := localdb.QueryOne(
+	inserted, err := ldb.QueryOne(
 		ctx,
 		d.Db,
 		query,
-		localdb.StructScanner[StatModel],
+		ldb.StructScanner[StatModel],
 		model.Id,
 		model.Name,
 		model.MinValue,
@@ -120,11 +120,11 @@ func (d StatDb) UpdateStatRange(
 	RETURNING id, name, min_value, max_value
 	`
 
-	updated, err := localdb.QueryOne(
+	updated, err := ldb.QueryOne(
 		ctx,
 		d.Db,
 		query,
-		localdb.StructScanner[StatModel],
+		ldb.StructScanner[StatModel],
 		id,
 		min,
 		max,
@@ -150,7 +150,7 @@ func (d StatDb) CountInvalidStatEvents(
 	AND (value < $2 OR value > $3)
 	`
 
-	return localdb.QueryOne(ctx, d.Db, query, localdb.OneScanner[int64], statId, min, max)
+	return ldb.QueryOne(ctx, d.Db, query, ldb.OneScanner[int64], statId, min, max)
 }
 
 func (d StatDb) ClampInvalidStatEvents(
@@ -213,11 +213,11 @@ SELECT ds.id
 FROM deleted_stat ds
 	`
 
-	return localdb.QueryOne(
+	return ldb.QueryOne(
 		ctx,
 		d.Db,
 		query,
-		localdb.OneScanner[uuid.UUID],
+		ldb.OneScanner[uuid.UUID],
 		name,
 	)
 }

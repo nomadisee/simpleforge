@@ -3,7 +3,7 @@ package cmd
 import (
 	"context"
 	"errors"
-	"simpleforge/locallib/localtest"
+	"simpleforge/locallib/ltest"
 	"testing"
 
 	"simpleforge/domain/event"
@@ -47,7 +47,7 @@ func TestCreateStatEventCmdExecuteCreatesEventForNamedStat(t *testing.T) {
 	eventRepo := &createStatEventRepoFake{}
 	playerId := uuid.New()
 
-	out, err := NewCreateStatEventCmd(statRepo, eventRepo).Execute(localtest.TxContext(t), CreateStatEventInput{PlayerId: playerId, StatName: "kills", Value: 7})
+	out, err := NewCreateStatEventCmd(statRepo, eventRepo).Execute(ltest.TxContext(t), CreateStatEventInput{PlayerId: playerId, StatName: "kills", Value: 7})
 	if err != nil {
 		t.Fatalf("Execute() error = %v", err)
 	}
@@ -69,7 +69,7 @@ func TestCreateStatEventCmdExecuteDoesNotInsertWhenStatLookupFails(t *testing.T)
 	wantErr := errors.New("stat lookup failed")
 	statRepo := &createStatEventStatRepoFake{err: wantErr}
 	eventRepo := &createStatEventRepoFake{}
-	_, err := NewCreateStatEventCmd(statRepo, eventRepo).Execute(localtest.TxContext(t), CreateStatEventInput{PlayerId: uuid.New(), StatName: "kills", Value: 1})
+	_, err := NewCreateStatEventCmd(statRepo, eventRepo).Execute(ltest.TxContext(t), CreateStatEventInput{PlayerId: uuid.New(), StatName: "kills", Value: 1})
 	if !errors.Is(err, wantErr) {
 		t.Fatalf("Execute() error = %v, want %v", err, wantErr)
 	}
@@ -86,7 +86,7 @@ func TestCreateStatEventCmdExecuteRejectsValueOutsideStatRangeBeforeInsert(t *te
 	}
 	statRepo := &createStatEventStatRepoFake{stat: stat}
 	eventRepo := &createStatEventRepoFake{}
-	_, err = NewCreateStatEventCmd(statRepo, eventRepo).Execute(localtest.TxContext(t), CreateStatEventInput{PlayerId: uuid.New(), StatName: "kills", Value: 11})
+	_, err = NewCreateStatEventCmd(statRepo, eventRepo).Execute(ltest.TxContext(t), CreateStatEventInput{PlayerId: uuid.New(), StatName: "kills", Value: 11})
 	if err == nil {
 		t.Fatalf("Execute() error = nil, want validation error")
 	}

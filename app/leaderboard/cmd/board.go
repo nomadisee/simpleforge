@@ -5,9 +5,9 @@ import (
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
-	"simpleforge/locallib/localctx"
-	"simpleforge/locallib/locallog"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/lctx"
+	"simpleforge/locallib/llog"
+	"simpleforge/locallib/lslice"
 	"time"
 
 	"github.com/google/uuid"
@@ -100,13 +100,13 @@ func NewUpsertBoardCmd(statsRepo StatsRepo, attributesRepo AttributesRepo, board
 }
 
 func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (CreateBoardOutput, error) {
-	logger := locallog.AppLogger(ctx, domain, "upsert_board")
+	logger := llog.AppLogger(ctx, domain, "upsert_board")
 	logger.Info("upsert board started")
-	logger.Debug("input", locallog.StructKey, input)
+	logger.Debug("input", llog.StructKey, input)
 
 	var board leaderboard.Board
 
-	err := localctx.WithinTx(ctx, func(ctx context.Context) error {
+	err := lctx.WithinTx(ctx, func(ctx context.Context) error {
 		allStats, err := c.statsRepo.GetStats(ctx)
 		if err != nil {
 			return err
@@ -124,7 +124,7 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 		board, err = leaderboard.NewBoard(
 			leaderboard.NewBoardDto{
 				Name: input.Name,
-				Columns: localslice.Map(input.Columns, func(c CreateBoardColumnInput) leaderboard.NewColumnDto {
+				Columns: lslice.Map(input.Columns, func(c CreateBoardColumnInput) leaderboard.NewColumnDto {
 					return leaderboard.NewColumnDto{
 						Metric: metric.MetricDto{
 							MetricType: c.Type,
@@ -162,7 +162,7 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 	output := CreateBoardOutput{
 		Id:   board.Id().UUID(),
 		Name: board.Name().String(),
-		Columns: localslice.Map(
+		Columns: lslice.Map(
 			board.Columns(), func(column leaderboard.Column) CreateBoardColumnOutput {
 				var aggregator string
 
@@ -189,9 +189,9 @@ func (c CreateBoardCmd) Execute(ctx context.Context, input CreateBoardInput) (Cr
 		"board_id", output.Id,
 		"board_name", output.Name,
 		"result_count", len(output.Columns),
-		locallog.DurationMsKey, locallog.RequestDurationMs(ctx),
+		llog.DurationMsKey, llog.RequestDurationMs(ctx),
 	)
-	logger.Debug("output", locallog.StructKey, output)
+	logger.Debug("output", llog.StructKey, output)
 
 	return output, nil
 }
@@ -211,7 +211,7 @@ func (i CreateBoardExpressionInput) toRankingDto() ranking.NewExpressionDto {
 
 	return ranking.NewExpressionDto{
 		Operator: operator,
-		Args: localslice.Map(i.Args, func(arg CreateBoardExpressionInput) ranking.NewExpressionDto {
+		Args: lslice.Map(i.Args, func(arg CreateBoardExpressionInput) ranking.NewExpressionDto {
 			return arg.toRankingDto()
 		}),
 		Stat:           i.Stat,
@@ -235,7 +235,7 @@ func createBoardExpressionOutputFromDto(dto ranking.ExpressionDto) CreateBoardEx
 
 	return CreateBoardExpressionOutput{
 		Operator: operator,
-		Args: localslice.Map(dto.Args, func(arg ranking.ExpressionDto) CreateBoardExpressionOutput {
+		Args: lslice.Map(dto.Args, func(arg ranking.ExpressionDto) CreateBoardExpressionOutput {
 			return createBoardExpressionOutputFromDto(arg)
 		}),
 		Stat:           dto.Stat,

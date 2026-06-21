@@ -3,7 +3,7 @@ package ranking
 import (
 	"simpleforge/domain/generic"
 	"simpleforge/domain/metric"
-	"simpleforge/locallib/localerr"
+	"simpleforge/locallib/lerr"
 )
 
 const (
@@ -34,7 +34,7 @@ type Formula struct {
 
 func NewFormula(dto NewFormulaDto, statsByName map[string]metric.Stat) (Formula, error) {
 	if statsByName == nil {
-		return Formula{}, localerr.Validation("ranking formula requires stat name", "use a name that is neither spaces nor \"\"")
+		return Formula{}, lerr.Validation("ranking formula requires stat name", "use a name that is neither spaces nor \"\"")
 	}
 
 	root, err := newExpression(dto.Root)
@@ -68,11 +68,11 @@ func (f *Formula) StatNames() []string {
 
 func (f *Formula) Validate(statsByName map[string]metric.Stat) error {
 	if statsByName == nil {
-		return localerr.Validation("ranking formula requires stat name", "use a stat name that is neither spaces nor \"\"")
+		return lerr.Validation("ranking formula requires stat name", "use a stat name that is neither spaces nor \"\"")
 	}
 
 	if f.root.nodeCount() > maxFormulaNodes {
-		return localerr.Validationf("ranking formula cannot exceed %d expressions", "do some algebra to simplify your formula", maxFormulaNodes)
+		return lerr.Validationf("ranking formula cannot exceed %d expressions", "do some algebra to simplify your formula", maxFormulaNodes)
 	}
 
 	return f.root.validate(statsByName)

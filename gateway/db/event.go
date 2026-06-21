@@ -3,8 +3,8 @@ package db
 import (
 	"context"
 	"simpleforge/domain/event"
-	"simpleforge/locallib/localdb"
-	"simpleforge/locallib/localslice"
+	"simpleforge/locallib/ldb"
+	"simpleforge/locallib/lslice"
 	"time"
 
 	"github.com/google/uuid"
@@ -26,10 +26,10 @@ type StatEventModel struct {
 }
 
 type StatEventDb struct {
-	Db *localdb.DB
+	Db *ldb.DB
 }
 
-func NewStatEventDb(db *localdb.DB) StatEventDb {
+func NewStatEventDb(db *ldb.DB) StatEventDb {
 	return StatEventDb{Db: db}
 }
 
@@ -59,11 +59,11 @@ func (d StatEventDb) GetStatEventsByPlayer(
 	OFFSET $4
 	`
 
-	models, err := localdb.Query(
+	models, err := ldb.Query(
 		ctx,
 		d.Db,
 		query,
-		localdb.StructScanner[StatEventSearchModel],
+		ldb.StructScanner[StatEventSearchModel],
 		playerId,
 		statName,
 		limit,
@@ -73,7 +73,7 @@ func (d StatEventDb) GetStatEventsByPlayer(
 		return nil, err
 	}
 
-	return localslice.Map(models, d.statEventModelToDto), nil
+	return lslice.Map(models, d.statEventModelToDto), nil
 }
 
 func (d StatEventDb) InsertStatEvent(
@@ -101,11 +101,11 @@ func (d StatEventDb) DeleteStatEvent(ctx context.Context, id uuid.UUID) (uuid.UU
 		RETURNING id
 	`
 
-	return localdb.QueryOne(
+	return ldb.QueryOne(
 		ctx,
 		d.Db,
 		query,
-		localdb.OneScanner[uuid.UUID],
+		ldb.OneScanner[uuid.UUID],
 		id,
 	)
 }

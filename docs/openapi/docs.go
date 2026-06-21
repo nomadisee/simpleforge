@@ -31,7 +31,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -53,7 +53,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -112,7 +112,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -155,7 +155,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -196,7 +196,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -232,7 +232,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -275,7 +275,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -318,7 +318,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -359,7 +359,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -404,7 +404,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -447,7 +447,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -497,7 +497,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -538,7 +538,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -588,7 +588,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -638,7 +638,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -686,7 +686,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -729,7 +729,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -781,7 +781,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -833,7 +833,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -883,7 +883,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -926,7 +926,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -971,7 +971,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -1014,7 +1014,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -1057,7 +1057,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -1098,7 +1098,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -1141,7 +1141,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -1177,7 +1177,7 @@ const docTemplate = `{
                     "default": {
                         "description": "",
                         "schema": {
-                            "$ref": "#/definitions/localendpoint.ErrorResponse"
+                            "$ref": "#/definitions/lendpoint.ErrorResponse"
                         }
                     }
                 }
@@ -1489,7 +1489,7 @@ const docTemplate = `{
                 }
             }
         },
-        "localendpoint.ErrorBody": {
+        "lendpoint.ErrorBody": {
             "type": "object",
             "properties": {
                 "kind": {
@@ -1510,11 +1510,11 @@ const docTemplate = `{
                 }
             }
         },
-        "localendpoint.ErrorResponse": {
+        "lendpoint.ErrorResponse": {
             "type": "object",
             "properties": {
                 "error": {
-                    "$ref": "#/definitions/localendpoint.ErrorBody"
+                    "$ref": "#/definitions/lendpoint.ErrorBody"
                 }
             }
         },
