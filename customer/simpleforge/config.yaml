@@ -1,0 +1,14 @@
+name: simpleforge
+port: 8080
+database:
+  host: host.docker.internal
+  port: 5433
+  user: forger
+  password: forger
+  name: simpleforge
+  sslmode: disable
+log_pretty: true
+log_levels:
+  - info
+  - warn
+  - error

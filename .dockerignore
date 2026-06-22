@@ -1,0 +1,20 @@
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+
+# Local/editor/test artifacts
+*.log
+*.tmp
+coverage.out
+bin/
+dist/
+build/
+
+# Local configuration and secrets
+.env
+*.env
+config.yaml
+*.local.yaml
+customer/

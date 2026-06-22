@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: simpleforge
+      POSTGRES_USER: forger
+      POSTGRES_PASSWORD: forger
+    volumes:
+      - customer_pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+volumes:
+  customer_pgdata:

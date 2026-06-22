@@ -1,0 +1,10 @@
+services:
+  simpleforge:
+    image: simpleforge:latest
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./config.yaml:/home/simpleforge/.config/simpleforge/config.yaml:ro
+    ports:
+      - "8080:8080"
