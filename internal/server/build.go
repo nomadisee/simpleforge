@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"simpleforge/app/event/cmd"
 	event_query "simpleforge/app/event/query"
 	"simpleforge/app/event/repo"
@@ -29,9 +30,12 @@ import (
 	"simpleforge/gateway/db"
 	"simpleforge/locallib/ldb"
 	"simpleforge/locallib/ldispatch"
+	"time"
 )
 
 func Build() (App, error) {
+	startTime := time.Now()
+
 	cfg, err := config.LoadDefault()
 	if err != nil {
 		return App{}, err
@@ -40,6 +44,8 @@ func Build() (App, error) {
 	ctx := context.Background()
 
 	database, err := ldb.NewDb(ctx, cfg.Database)
+	database.Ping(ctx)
+	fmt.Println("database pinged")
 	if err != nil {
 		return App{}, err
 	}
@@ -174,6 +180,7 @@ func Build() (App, error) {
 	)
 
 	return App{
+		StartTime:       startTime,
 		Db:              database,
 		Cfg:             cfg,
 		EndpointConfigs: endpointConfigs,
