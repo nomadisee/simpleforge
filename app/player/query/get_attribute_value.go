@@ -65,7 +65,12 @@ func (q GetAttributeValueQuery) Execute(ctx context.Context, input GetAttributeV
 
 		option, ok = attribute.GetOptionById(attributeValue.Option().Id())
 		if !ok {
-			return lerr.NotFoundf("player does not have a value for attribute %q", input.AttributeName)
+			return lerr.NotFoundf(
+				"player does not have value for attribute",
+				"ensure attribute option %q exists on attribute %q",
+				option.Name().String(),
+				attribute.Name().String(),
+			)
 		}
 
 		return nil

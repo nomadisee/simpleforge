@@ -33,13 +33,13 @@ func TestHelperConstructorsSetExpectedKindsAndMessages(t *testing.T) {
 }
 
 func TestFormattedHelpersFormatMessages(t *testing.T) {
-	if got := NotFoundf("missing %s", "", "player").Message; got != "missing player" {
+	if got := NotFoundf("missing", "%s", "player").Message; got != "missing player" {
 		t.Fatalf("NotFoundf message = %q", got)
 	}
-	if got := Conflictf("duplicate %s", "", "stat").Message; got != "duplicate stat" {
+	if got := Conflictf("duplicate", "%s", "stat").Message; got != "duplicate stat" {
 		t.Fatalf("Conflictf message = %q", got)
 	}
-	if got := Validationf("invalid %s", "", "name").Message; got != "invalid name" {
+	if got := Validationf("invalid", "%s", "name").Message; got != "invalid name" {
 		t.Fatalf("Validationf message = %q", got)
 	}
 }

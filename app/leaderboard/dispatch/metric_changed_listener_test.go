@@ -69,7 +69,7 @@ func TestMetricChangedLeaderboardListenerExecute_DoesNotPersistWhenNoBoardRefere
 	deaths := mustStat(t, "deaths", nil, nil)
 	region := mustAttribute(t, "region", "NA", "EU")
 	platform := mustAttribute(t, "platform", "PC", "Console")
-	board := mustBoard(t, "kills board", []leaderboard.ColumnDto{statColumn("kills"), attributeColumn("region")}, statFormula("kills"), []metric.Stat{kills, deaths}, []metric.Attribute{region, platform})
+	board := mustBoard(t, "kills board", []leaderboard.NewColumnDto{statColumn("kills", "Kills", ranking.SumAggregator.String()), attributeColumn("region", ranking.SumAggregator.String())}, statFormula("kills"), []metric.Stat{kills, deaths}, []metric.Attribute{region, platform})
 
 	boards := &fakeBoardRepo{boards: []leaderboard.Board{board}}
 	stats := &fakeStatsRepo{stats: []metric.Stat{kills, deaths}}
@@ -90,7 +90,7 @@ func TestMetricChangedLeaderboardListenerExecute_RenamesStatColumnsAndFormulaRef
 	kills := mustStat(t, "kills", nil, nil)
 	eliminations := mustStat(t, "eliminations", nil, nil)
 	region := mustAttribute(t, "region", "NA", "EU")
-	board := mustBoard(t, "score board", []leaderboard.ColumnDto{statColumn("kills"), attributeColumn("region")}, statFormula("kills"), []metric.Stat{kills}, []metric.Attribute{region})
+	board := mustBoard(t, "score board", []leaderboard.NewColumnDto{statColumn("kills", "Kills", ranking.SumAggregator.String()), attributeColumn("region", ranking.SumAggregator.String())}, statFormula("kills"), []metric.Stat{kills}, []metric.Attribute{region})
 
 	boards := &fakeBoardRepo{boards: []leaderboard.Board{board}}
 	stats := &fakeStatsRepo{stats: []metric.Stat{eliminations}}
@@ -117,7 +117,7 @@ func TestMetricChangedLeaderboardListenerExecute_RenamesAttributeColumns(t *test
 	kills := mustStat(t, "kills", nil, nil)
 	region := mustAttribute(t, "region", "NA", "EU")
 	shard := mustAttribute(t, "shard", "NA", "EU")
-	board := mustBoard(t, "regional board", []leaderboard.ColumnDto{attributeColumn("region"), statColumn("kills")}, statFormula("kills"), []metric.Stat{kills}, []metric.Attribute{region})
+	board := mustBoard(t, "regional board", []leaderboard.NewColumnDto{attributeColumn("region", ranking.SumAggregator.String()), statColumn("kills", "Kills", ranking.SumAggregator.String())}, statFormula("kills"), []metric.Stat{kills}, []metric.Attribute{region})
 
 	boards := &fakeBoardRepo{boards: []leaderboard.Board{board}}
 	stats := &fakeStatsRepo{stats: []metric.Stat{kills}}
@@ -139,7 +139,7 @@ func TestMetricChangedLeaderboardListenerExecute_RenamesAttributeColumns(t *test
 func TestMetricChangedLeaderboardListenerExecute_RemovesDeletedAttributeColumn(t *testing.T) {
 	kills := mustStat(t, "kills", nil, nil)
 	region := mustAttribute(t, "region", "NA", "EU")
-	board := mustBoard(t, "regional board", []leaderboard.ColumnDto{attributeColumn("region"), statColumn("kills")}, statFormula("kills"), []metric.Stat{kills}, []metric.Attribute{region})
+	board := mustBoard(t, "regional board", []leaderboard.NewColumnDto{attributeColumn("region", ranking.SumAggregator.String()), statColumn("kills", "Kills", ranking.SumAggregator.String())}, statFormula("kills"), []metric.Stat{kills}, []metric.Attribute{region})
 
 	boards := &fakeBoardRepo{boards: []leaderboard.Board{board}}
 	stats := &fakeStatsRepo{stats: []metric.Stat{kills}}
@@ -161,7 +161,7 @@ func TestMetricChangedLeaderboardListenerExecute_RemovesDeletedAttributeColumn(t
 func TestMetricChangedLeaderboardListenerExecute_DisablesBoardWhenDeletedStatIsUsedByFormula(t *testing.T) {
 	kills := mustStat(t, "kills", nil, nil)
 	assists := mustStat(t, "assists", nil, nil)
-	board := mustBoard(t, "score board", []leaderboard.ColumnDto{statColumn("kills"), statColumn("assists")}, addFormula("kills", "assists"), []metric.Stat{kills, assists}, nil)
+	board := mustBoard(t, "score board", []leaderboard.NewColumnDto{statColumn("kills", "Kills", ranking.SumAggregator.String()), statColumn("assists", "Assists", ranking.SumAggregator.String())}, addFormula("kills", "assists"), []metric.Stat{kills, assists}, nil)
 
 	boards := &fakeBoardRepo{boards: []leaderboard.Board{board}}
 	stats := &fakeStatsRepo{stats: []metric.Stat{assists}}
@@ -184,7 +184,7 @@ func TestMetricChangedLeaderboardListenerExecute_DisablesBoardWhenDeletedStatIsU
 func TestMetricChangedLeaderboardListenerExecute_DisablesBoardWhenChangedBoardNoLongerValidates(t *testing.T) {
 	kills := mustStat(t, "kills", nil, nil)
 	deaths := mustStat(t, "deaths", ptrFloat(1), nil)
-	board := mustBoard(t, "ratio board", []leaderboard.ColumnDto{statColumn("kills")}, divideFormula("kills", "deaths"), []metric.Stat{kills, deaths}, nil)
+	board := mustBoard(t, "ratio board", []leaderboard.NewColumnDto{statColumn("kills", "Kills", ranking.SumAggregator.String())}, divideFormula("kills", "deaths"), []metric.Stat{kills, deaths}, nil)
 
 	boards := &fakeBoardRepo{boards: []leaderboard.Board{board}}
 	stats := &fakeStatsRepo{stats: []metric.Stat{kills, mustStat(t, "deaths", ptrFloat(0), nil)}}
@@ -228,7 +228,7 @@ func TestMetricChangedLeaderboardListenerExecute_PropagatesUpsertError(t *testin
 	upsertErr := errors.New("upsert failed")
 	kills := mustStat(t, "kills", nil, nil)
 	eliminations := mustStat(t, "eliminations", nil, nil)
-	board := mustBoard(t, "kills board", []leaderboard.ColumnDto{statColumn("kills")}, statFormula("kills"), []metric.Stat{kills}, nil)
+	board := mustBoard(t, "kills board", []leaderboard.NewColumnDto{statColumn("kills", "Kills", ranking.SumAggregator.String())}, statFormula("kills"), []metric.Stat{kills}, nil)
 
 	boards := &fakeBoardRepo{boards: []leaderboard.Board{board}, upsertErr: upsertErr}
 	stats := &fakeStatsRepo{stats: []metric.Stat{eliminations}}
@@ -255,7 +255,7 @@ func singleUpsertedBoard(t *testing.T, repo *fakeBoardRepo) leaderboard.Board {
 	return repo.upsertedBoards[0]
 }
 
-func mustBoard(t *testing.T, name string, columns []leaderboard.ColumnDto, formula ranking.NewFormulaDto, stats []metric.Stat, attributes []metric.Attribute) leaderboard.Board {
+func mustBoard(t *testing.T, name string, columns []leaderboard.NewColumnDto, formula ranking.NewFormulaDto, stats []metric.Stat, attributes []metric.Attribute) leaderboard.Board {
 	t.Helper()
 	statsByName := map[string]metric.Stat{}
 	for _, stat := range stats {
@@ -308,12 +308,23 @@ func mustMetric(t *testing.T, metricType metric.MetricType, name string) metric.
 	return m
 }
 
-func statColumn(name string) leaderboard.ColumnDto {
-	return leaderboard.ColumnDto{MetricType: metric.StatMetric.String(), Name: name}
+func statColumn(name, label, aggregator string) leaderboard.NewColumnDto {
+	return leaderboard.NewColumnDto{
+		Metric: metric.MetricDto{
+			MetricType: metric.StatMetric.String(),
+			Name:       name,
+		},
+	}
 }
 
-func attributeColumn(name string) leaderboard.ColumnDto {
-	return leaderboard.ColumnDto{MetricType: metric.AttributeMetric.String(), Name: name}
+func attributeColumn(name, aggregator string) leaderboard.NewColumnDto {
+	return leaderboard.NewColumnDto{
+		Metric: metric.MetricDto{
+			MetricType: metric.AttributeMetric.String(),
+			Name:       name,
+		},
+		Aggregator: &aggregator,
+	}
 }
 
 func statFormula(name string) ranking.NewFormulaDto {

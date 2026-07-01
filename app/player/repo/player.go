@@ -63,11 +63,11 @@ func (r PlayerRepo) UpdatePlayer(ctx context.Context, p player.Player) (player.P
 
 	err := r.playerDb.UpdatePlayer(ctx, p.Dto())
 	if err != nil {
-		if lerr.IsNoRows(err) || lerr.Is(err, lerr.KindNotFound) {
+		if lerr.IsNotFound(err) {
 			logger.Warn("failed to update player because player was not found", "player_id", p.Id().UUID(), llog.ErrorKey, err)
-		} else {
-			logger.Error("failed to update player", "player_id", p.Id().UUID(), llog.ErrorKey, err)
+			return player.Player{}, lerr.NotFoundf("player not found", "ensure player %q is correct", p.Id().UUID())
 		}
+		logger.Error("failed to update player", "player_id", p.Id().UUID(), llog.ErrorKey, err)
 		return player.Player{}, err
 	}
 

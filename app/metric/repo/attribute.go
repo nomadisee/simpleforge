@@ -39,11 +39,11 @@ func (c AttributeRepo) GetAttributeByName(ctx context.Context, name generic.Name
 	err = lctx.WithinTx(ctx, func(ctx context.Context) error {
 		attributeDto, err := c.attributeDb.GetAttributeByName(ctx, name.String())
 		if err != nil {
-			if lerr.IsNoRows(err) || lerr.Is(err, lerr.KindNotFound) {
+			if lerr.IsNotFound(err) {
 				logger.Warn("failed to get attribute by name because attribute was not found", "attribute_name", name.String(), llog.ErrorKey, err)
-			} else {
-				logger.Error("failed to get attribute by name", "attribute_name", name.String(), llog.ErrorKey, err)
+				return lerr.NotFoundf("attribute not found", "ensure attribute %q is correct", name.String())
 			}
+			logger.Error("failed to get attribute by name", "attribute_name", name.String(), llog.ErrorKey, err)
 			return err
 		}
 
@@ -71,20 +71,26 @@ func (c AttributeRepo) GetAttributes(ctx context.Context) ([]metric.Attribute, e
 	err := lctx.WithinTx(ctx, func(ctx context.Context) error {
 		attributeDtos, err := c.attributeDb.GetAttributes(ctx)
 		if err != nil {
+			if lerr.IsNoRows(err) {
+				logger.Warn("failed to get attributes because no attributes were found", llog.ErrorKey, err)
+			}
 			logger.Error("failed to get attributes", llog.ErrorKey, err)
 			return err
 		}
 
 		optionDtosMap, err := c.attributeDb.GetAttributeOptions(ctx)
 		if err != nil {
-			logger.Error("failed to get attributes", llog.ErrorKey, err)
+			logger.Error("failed to get attribute options while attributes exist", llog.ErrorKey, err)
+			if lerr.IsNoRows(err) {
+				return lerr.NotFoundf("attribute options not found", "options not found though %q attributes exist - contact support", len(attributeDtos))
+			}
 			return err
 		}
 
 		for _, attributeDto := range attributeDtos {
 			optionDtos, ok := optionDtosMap[attributeDto.Id]
 			if !ok {
-				return lerr.NotFoundf("attribute options not found for attribute %q", attributeDto.Name)
+				return lerr.NotFoundf("attribute options not found", "ensure attribute option %q is correct", attributeDto.Name)
 			}
 
 			attributeDto.Options = optionDtos

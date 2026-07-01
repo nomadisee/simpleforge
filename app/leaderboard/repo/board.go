@@ -64,11 +64,12 @@ func (c BoardRepo) GetBoard(ctx context.Context, name generic.Name) (leaderboard
 
 	boardDto, err := c.boardDb.GetBoard(ctx, name.String())
 	if err != nil {
-		if lerr.IsNoRows(err) || lerr.Is(err, lerr.KindNotFound) {
+		if lerr.IsNotFound(err) {
 			logger.Warn("failed to get board because board was not found", "board_name", name.String(), llog.ErrorKey, err)
-		} else {
-			logger.Error("failed to get board", "board_name", name.String(), llog.ErrorKey, err)
+			return leaderboard.Board{}, lerr.NotFoundf("leaderboard not found", "ensure leaderboard %s is correct", name.String())
 		}
+
+		logger.Error("failed to get board", "board_name", name.String(), llog.ErrorKey, err)
 		return leaderboard.Board{}, err
 	}
 

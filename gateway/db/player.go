@@ -63,11 +63,7 @@ func (d PlayerDb) UpdatePlayer(
 	}
 
 	if result.RowsAffected() == 0 {
-		return lerr.NotFoundf(
-			"player %s not found",
-			"inspect player name",
-			model.Id,
-		)
+		return lerr.NotFound("", "")
 	}
 
 	return nil

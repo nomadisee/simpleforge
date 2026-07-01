@@ -62,7 +62,8 @@ func (c UpsertAttributeValueCmd) Execute(ctx context.Context, input UpsertAttrib
 		option, ok = attribute.GetOptionByName(generic.Name(input.OptionName))
 		if !ok {
 			return lerr.NotFoundf(
-				"attribute option %q does not exist on attribute %q",
+				"attribute option does not exist on attribute",
+				"ensure option %q exists on attribute %q",
 				input.OptionName,
 				input.AttributeName,
 			)

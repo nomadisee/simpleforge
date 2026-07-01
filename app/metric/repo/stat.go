@@ -40,8 +40,9 @@ func (c StatRepo) GetStatByName(ctx context.Context, name generic.Name) (metric.
 
 	statDto, err := c.statDb.GetStatByName(ctx, name.String())
 	if err != nil {
-		if lerr.IsNoRows(err) || lerr.Is(err, lerr.KindNotFound) {
+		if lerr.IsNotFound(err) {
 			logger.Warn("failed to get stat by name because stat was not found", "stat_name", name.String(), llog.ErrorKey, err)
+			return metric.Stat{}, lerr.NotFoundf("stat not found", "ensure stat %q is correct", name.String())
 		} else {
 			logger.Error("failed to get stat by name", "stat_name", name.String(), llog.ErrorKey, err)
 		}
@@ -56,6 +57,10 @@ func (c StatRepo) GetStats(ctx context.Context) ([]metric.Stat, error) {
 
 	statDtos, err := c.statDb.GetStats(ctx)
 	if err != nil {
+		if lerr.IsNoRows(err) {
+			logger.Warn("failed to get stats because no stats were found", llog.ErrorKey, err)
+			return nil, lerr.NotFound("no stats found", "ensure stats exist")
+		}
 		logger.Error("failed to get stats", llog.ErrorKey, err)
 		return nil, err
 	}

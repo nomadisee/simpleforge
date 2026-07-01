@@ -25,6 +25,8 @@ type HandlerConfig[TRequest, TResponse any] struct {
 
 	logPretty bool
 	logLevels map[slog.Level]struct{}
+
+	disableAuth bool // for dev only
 }
 
 func (c HandlerConfig[TRequest, TResponse]) WithQueryParams(params ...string) HandlerConfig[TRequest, TResponse] {
@@ -54,8 +56,12 @@ func (c HandlerConfig[TRequest, TResponse]) Build(cfg config.Config, db *ldb.DB)
 	}
 
 	c.db = db
+
 	c.logPretty = cfg.LogPretty
 	c.logLevels = logLevels
+
+	c.disableAuth = cfg.DisableAuth
+
 	return NewEndpoint(c)
 }
 

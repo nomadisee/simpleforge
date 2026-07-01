@@ -70,6 +70,10 @@ func (r StatEventRepo) GetStatEventsByPlayer(ctx context.Context, playerId uuid.
 
 	statEvents, err := r.statEventDb.GetStatEventsByPlayer(ctx, playerId, statName, limit, offset)
 	if err != nil {
+		if lerr.IsNotFound(err) {
+			logger.Warn("failed to get stat events by player because player was not found", "player_id", playerId, llog.ErrorKey, err)
+			return nil, lerr.NotFoundf("player not found", "ensure player %q is correct", playerId)
+		}
 		logger.Error("failed to get stat events by player", llog.ErrorKey, err)
 		return nil, err
 	}

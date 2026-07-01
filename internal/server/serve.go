@@ -27,6 +27,6 @@ func Serve(app App) error {
 `)
 	fmt.Printf("startup completed in %dms\n", time.Since(app.StartTime).Milliseconds())
 	fmt.Println(fmt.Sprintf("listening on :%d", app.Cfg.Port))
-	fmt.Println("forge is hot")
+	fmt.Println("forge is hot 🔥")
 	return http.ListenAndServe(fmt.Sprintf(":%d", app.Cfg.Port), nil)
 }

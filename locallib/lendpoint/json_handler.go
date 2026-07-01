@@ -67,18 +67,21 @@ func JSONHandler[TRequest any, TResponse any](
 		func(ctx context.Context, r *http.Request) (any, error) {
 			if tenant := r.PathValue(Tenant); tenant != "" {
 				ctx = context.WithValue(ctx, lctx.TenantCtxKey{}, tenant)
-				apiKey := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-				if apiKey == "" {
-					return nil, lerr.Unauthorized("unauthorized", "ensure your authorization header is valid for the tenant")
-				}
 
-				matched, err := CheckApiKey(ctx, config.db, tenant, apiKey)
-				if err != nil {
-					return nil, err
-				}
+				if !config.disableAuth {
+					apiKey := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+					if apiKey == "" {
+						return nil, lerr.Unauthorized("unauthorized", "ensure your authorization header is valid for the tenant")
+					}
 
-				if !matched {
-					return nil, lerr.Unauthorized("unauthorized", "ensure your authorization header is valid for the tenant")
+					matched, err := CheckApiKey(ctx, config.db, tenant, apiKey)
+					if err != nil {
+						return nil, err
+					}
+
+					if !matched {
+						return nil, lerr.Unauthorized("unauthorized", "ensure your authorization header is valid for the tenant")
+					}
 				}
 			}
 

@@ -15,11 +15,15 @@ func NotFound(message, suggestion string) Error {
 }
 
 func NotFoundf(message, suggestion string, args ...any) Error {
-	return New(KindNotFound, KindNotFound.Message(fmt.Sprintf(message, args...)), KindNotFound.Suggestion(suggestion))
+	return New(KindNotFound, KindNotFound.Message(message), KindNotFound.Suggestion(fmt.Sprintf(suggestion, args...)))
+}
+
+func IsNotFound(err error) bool {
+	return IsNoRows(err) || Is(err, KindNotFound)
 }
 
 func Conflictf(message, suggestion string, args ...any) Error {
-	return New(KindConflict, KindConflict.Message(fmt.Sprintf(message, args...)), KindConflict.Suggestion(suggestion))
+	return New(KindConflict, KindConflict.Message(message), KindConflict.Suggestion(fmt.Sprintf(suggestion, args...)))
 }
 
 func Conflict(message, suggestion string) Error {
@@ -31,7 +35,7 @@ func Internal(err error) Error {
 }
 
 func Validationf(message, suggestion string, args ...any) Error {
-	return New(KindValidation, KindValidation.Message(fmt.Sprintf(message, args...)), KindValidation.Suggestion(suggestion))
+	return New(KindValidation, KindValidation.Message(message), KindValidation.Suggestion(fmt.Sprintf(suggestion, args...)))
 }
 
 func Validation(message, suggestion string) Error {

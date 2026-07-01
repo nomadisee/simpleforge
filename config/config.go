@@ -17,8 +17,9 @@ type Config struct {
 		Host string `yaml:"host"`
 		Port int    `yaml:"port"`
 	} `yaml:"cache"`
-	LogPretty bool     `yaml:"log_pretty"`
-	LogLevels []string `yaml:"log_levels"`
+	LogPretty   bool     `yaml:"log_pretty"`
+	LogLevels   []string `yaml:"log_levels"`
+	DisableAuth bool     `yaml:"disable_auth"`
 }
 
 func LoadDefault() (Config, error) {
