@@ -3,13 +3,14 @@ package query
 import (
 	"context"
 	"errors"
-	"github.com/google/uuid"
 	"simpleforge/domain/generic"
 	"simpleforge/domain/leaderboard"
 	"simpleforge/domain/metric"
 	"simpleforge/domain/ranking"
 	"testing"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 type boardRepoFake struct {
@@ -29,7 +30,28 @@ func queryBoard() leaderboard.Board {
 	op := ranking.OperatorDto("add")
 	c := 1.0
 	end := time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)
-	return leaderboard.ReconstituteBoard(leaderboard.BoardDto{Id: uuid.New(), Disabled: true, Name: "daily", Columns: []leaderboard.ColumnDto{{MetricType: metric.StatMetric.String(), Name: "kills"}, {MetricType: metric.AttributeMetric.String(), Name: "class"}}, Formula: ranking.FormulaDto{Root: ranking.ExpressionDto{Operator: &op, Args: []ranking.ExpressionDto{{Stat: &stat}, {Constant: &c}}}}, StartDate: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), EndDate: &end, LowestWins: true})
+	sumAggregator := ranking.SumAggregator
+	return leaderboard.ReconstituteBoard(
+		leaderboard.BoardDto{
+			Id:       uuid.New(),
+			Disabled: true,
+			Name:     "daily",
+			Columns: []leaderboard.ColumnDto{
+				{Metric: metric.MetricDto{
+					MetricType: metric.StatMetric.String(),
+					Name:       "kills",
+				},
+					Label:      "Kills",
+					Aggregator: ,
+				}
+				{MetricType: metric.StatMetric.String(),
+					Name: "kills"},
+				{MetricType: metric.AttributeMetric.String(),
+					Name: "class"}},
+			Formula: ranking.FormulaDto{Root: ranking.ExpressionDto{Operator: &op,
+				Args: []ranking.ExpressionDto{{Stat: &stat},
+					{Constant: &c}}}},
+			StartDate: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), EndDate: &end, LowestWins: true})
 }
 func TestGetBoardQueryExecuteMapsBoardShape(t *testing.T) {
 	board := queryBoard()
