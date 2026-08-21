@@ -23,7 +23,7 @@ func Serve(app App) error {
 |__________________________|_/
       \     /|,        /
        \__\____/_____/
-		 [      ]
+         [      ]
 `)
 	fmt.Printf("startup completed in %dms\n", time.Since(app.StartTime).Milliseconds())
 	fmt.Println(fmt.Sprintf("listening on :%d", app.Cfg.Port))
